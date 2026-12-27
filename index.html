@@ -2703,7 +2703,7 @@
   }
   const tipFactor=c=>(+c.oddSum||0)/c.bets;
   function factorHtml(list,title){ // list: [{name,mine,bets,wins,oddSum,last}]
-    const rows=list.filter(c=>+c.bets>0).sort((a,b)=>tipFactor(b)-tipFactor(a)||b.wins-a.wins||b.bets-a.bets||String(a.name).localeCompare(String(b.name)));
+    const rows=list.filter(c=>+c.bets>0).sort((a,b)=>tipFactor(b)-tipFactor(a)||b.wins-a.wins||a.bets-b.bets||String(a.name).localeCompare(String(b.name)));
     if(!rows.length) return "";
     const max=Math.max(2,...rows.map(tipFactor)), one=100/max;
     return `<h2>${title}</h2><p class="fnote">Quoten der gewonnenen Tipps geteilt durch alle Tipps. Über 1,00 heißt: besser als die Quoten.</p>
