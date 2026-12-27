@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Drinkico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <style>
@@ -143,6 +143,15 @@
   .segment button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;font-size:14px;font-weight:500;color:var(--ink-2);border-bottom:2px solid transparent;}
   .segment button .ic{width:19px;height:19px;}
   .segment button.on{color:var(--red);font-weight:600;border-bottom-color:var(--red);}
+  .segment button{flex-direction:column;gap:2px;min-height:54px;font-size:13px;padding:5px 1px;} /* fünf Disziplinen nebeneinander */
+  .dvboard{position:relative;margin:0 var(--pad) 12px;aspect-ratio:648/390;background:linear-gradient(135deg,#eef1f3,#fbfcfc 45%,#e6ebee);border:5px solid #aab2ba;border-radius:4px;box-shadow:inset 0 1px 5px rgba(20,30,40,.22);}
+  .dvboard .odd-btn,.dvboard .tag2{position:absolute;transform:translate(-50%,-50%);width:13.4%;height:18.5%;min-height:0;}
+  .dvboard .odd-btn{background:none;border:1.5px dashed #b4bdc5;font-size:14px;} .dvboard .odd-btn::after{content:"";position:absolute;inset:-4px -2px;}
+  .dvboard .odd-btn .val{font-size:14px;} .dvboard .tag2,.dvboard .own,.ini,.final .big.pen{font-family:'Permanent Marker','Marker Felt','Comic Sans MS',cursive;font-weight:400;}
+  .dvboard .tag2{display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;white-space:nowrap;} .dvboard .own{display:none;font-size:22px;line-height:1;color:var(--red);}
+  .dvboard .odd-btn.selected{background:none;border:0;border-bottom:3px solid var(--red);border-radius:0;} .dvboard .selected .val{display:none;} .dvboard .selected .own{display:block;}
+  .dvinfo{margin:0;padding:0 var(--pad) 12px;font-size:14px;line-height:1.45;color:var(--ink-2);}
+  .dvh{padding:10px var(--pad) 6px;font-weight:600;} .ini{font-size:19px;line-height:1;width:58px;flex:none;color:var(--ink);} .entry.rank.out .ini{text-decoration:line-through;opacity:.5;} .entry.rank.out{opacity:.75;}
   .invite{display:flex;align-items:center;gap:12px;padding:12px var(--pad);border-top:1px solid var(--line);}
   .invite b{font:700 26px/1 var(--cond);letter-spacing:2px;display:block;margin-top:2px;}
   .invite .btn{width:auto;min-height:42px;margin-left:auto;font-size:15px;}
@@ -256,6 +265,7 @@
   <symbol id="i-shoe" viewBox="0 0 24 24"><path d="M6 20.5h3.4V18C7.8 15.8 7.2 13.6 7.2 11.2a4.8 4.8 0 0 1 9.6 0c0 2.4-.6 4.6-2.2 6.8v2.5H18c2-2.7 3-6 3-9.3a9 9 0 0 0-18 0c0 3.3 1 6.6 3 9.3z"/><path d="M5.2 11h.01M7 6.7h.01M12 4.7h.01M17 6.7h.01M18.8 11h.01" stroke-width="2.2"/></symbol>
   <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3v5.6M12 15.4V21M3 12h5.6M15.4 12H21M5.64 5.64l3.96 3.96M14.4 14.4l3.96 3.96M18.36 5.64L14.4 9.6M9.6 14.4l-3.96 3.96"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.2 8.3l12.6-4.1 2 6-12.6 4.1zM17.2 8.2l3.2-1 .9 2.8-3.2 1M9.8 12.8l1.5 4.7H4M4 14.8V20"/><circle cx="13.6" cy="7.6" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M12 6a6 6 0 0 1 6 6"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12.5V20h14v-7.5"/></symbol>
@@ -288,6 +298,7 @@
       <button id="iconHorses"><svg class="ic"><use href="#i-shoe"/></svg>Pferde</button>
       <button id="iconRoulette"><svg class="ic"><use href="#i-wheel"/></svg>Roulette</button>
       <button id="iconCctv"><svg class="ic"><use href="#i-cam"/></svg>CCTV</button>
+      <button id="iconDvd"><svg class="ic"><use href="#i-disc"/></svg>DVD</button>
     </nav>
     <div id="matchListBody"></div>
   </main>
@@ -824,6 +835,71 @@
       notes:[{t:0,text:"Die Kugel rollt …"},{t:4,text:"Nichts geht mehr!"},{t:7.2,text:"Sie fällt …"},{t:SPIN_SECONDS,text:number===0?"Null! Nur wer auf die Null gesetzt hat, gewinnt.":`${number}, ${numText(number)}`}]};
   }
 
+  /* ---------------- DVD-Logo am Whiteboard ----------------
+     Jeder schreibt seine Initialen auf einen freien Platz. Das Logo prallt von Rand zu Rand, was es berührt, ist raus.
+     Die letzten Initialen gewinnen. Startpunkt und Winkel kommen aus dem Seed, der Rest ist reine Geometrie. */
+  const BOARD={x:26,y:14,w:648,h:376}, LOGO={w:96,h:50}, SPOT={cols:6,rows:4,hw:28,hh:16,ix:92,iy:68}, FREE_W=BOARD.w-LOGO.w, FREE_H=BOARD.h-LOGO.h, PATH_MAX=16000, CELLS=SPOT.cols*SPOT.rows;
+  const CLASS=[["Hausmeister Willi","HW"],["Herr Müller","HM"],["Kevin","KE"],["Chantal","CH"],["Frau Dr. Korn","FK"],["Opa Horst","OH"],["Der Neue","DN"],["Streber Tim","ST"],["Mandy","MA"],["Referendar","RE"],["Schulhund Bello","SB"]];
+  const cellAt=c=>({x:BOARD.x+SPOT.ix+(c%SPOT.cols)*(BOARD.w-2*SPOT.ix)/(SPOT.cols-1),y:BOARD.y+SPOT.iy+Math.floor(c/SPOT.cols)*(BOARD.h-2*SPOT.iy)/(SPOT.rows-1)});
+  const bounce=(u,len)=>{ const m=((u%(2*len))+2*len)%(2*len); return m<=len?m:2*len-m; };
+  function logoPath(rnd){ const a=(33+rnd()*15)*Math.PI/180; return {x:rnd()*FREE_W,y:rnd()*FREE_H,dx:Math.cos(a)*(rnd()<.5?1:-1),dy:Math.sin(a)*(rnd()<.5?1:-1)}; }
+  const logoAt=(p,s)=>({x:BOARD.x+LOGO.w/2+bounce(p.x+p.dx*s,FREE_W),y:BOARD.y+LOGO.h/2+bounce(p.y+p.dy*s,FREE_H)}); // Mitte des Logos nach s Pixeln Weg
+  function firstTouch(p,cells,max){ // Weglänge bis zur ersten Berührung je Platz, Infinity = nie bis max
+    const RX=LOGO.w/2-5+SPOT.hw, RY=LOGO.h/2-4+SPOT.hh, res=cells.map(()=>Infinity), pts=cells.map(cellAt); let s=0, x=p.x, y=p.y, dx=p.dx, dy=p.dy, left=cells.length;
+    while(s<max&&left){
+      const len=Math.min(dx>0?(FREE_W-x)/dx:-x/dx,dy>0?(FREE_H-y)/dy:-y/dy), cx0=BOARD.x+LOGO.w/2+x, cy0=BOARD.y+LOGO.h/2+y;
+      pts.forEach((q,i)=>{ if(res[i]<Infinity) return; const a=(q.x-RX-cx0)/dx, b=(q.x+RX-cx0)/dx, c=(q.y-RY-cy0)/dy, d=(q.y+RY-cy0)/dy, t0=Math.max(0,Math.min(a,b),Math.min(c,d)), t1=Math.min(len,Math.max(a,b),Math.max(c,d)); if(t0<=t1){ res[i]=s+t0; left--; } });
+      s+=len; x+=dx*len; y+=dy*len; if(x<1e-6||x>FREE_W-1e-6){ dx=-dx; x=x<1?0:FREE_W; } if(y<1e-6||y>FREE_H-1e-6){ dy=-dy; y=y<1?0:FREE_H; }
+    }
+    return res;
+  }
+  function dvdOdds(bots,others){ // viele Läufe: Wie oft überlebt ein Platz alle anderen? Die Mitspieler sitzen dabei auf zufälligen freien Plätzen
+    const rnd=mulberry32(90210), all=Array.from({length:CELLS},(_,c)=>c), free=all.filter(c=>!bots.includes(c)), runs=Array(CELLS).fill(0), wins=Array(CELLS).fill(0), m=Math.min(others,free.length-1);
+    for(let i=0;i<5000;i++){
+      const t=firstTouch(logoPath(rnd),all,PATH_MAX), bt=bots.map(c=>t[c]), botMax=Math.max(...bt); if(bt.some(x=>x<START_GAP)) continue;
+      const ok=free.filter(c=>t[c]>=START_GAP).sort((a,b)=>t[a]-t[b]); // buildDvd lost neu aus, wenn jemand sofort getroffen würde
+      ok.forEach((c,k)=>{ if(t[c]===Infinity&&botMax===Infinity) return; runs[c]++; if(t[c]<=botMax) return; let q=1; for(let j=0;j<m;j++) q*=Math.max(0,k-j)/Math.max(1,ok.length-1-j); wins[c]+=q; });
+    }
+    const odds={}; free.forEach(c=>{ odds["P"+c]=probToOdd(Math.max(.02,wins[c]/runs[c])); }); return odds;
+  }
+  const START_GAP=150, DVD_FILL=6;
+  function drawDvd(){
+    const multi=mode==="multi"&&room&&room.players, people=multi?Math.max(1,online(room).length):1, count=multi?Math.max(1,DVD_FILL-people):5;
+    const mix=l=>l.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]), cells=mix(Array.from({length:CELLS},(_,c)=>c)), who=[CLASS[0],...mix(CLASS.slice(1))];
+    const corner=c=>(c%SPOT.cols===0||c%SPOT.cols===SPOT.cols-1)&&(c<SPOT.cols||c>=CELLS-SPOT.cols), taken=cells.filter((c,i)=>!corner(c)||c===cells.find(corner)); // höchstens eine Ecke ist schon weg
+    const bots=Array.from({length:count},(_,i)=>({n:who[i][0],i:who[i][1],c:taken[i]}));
+    return {dvd:{bots},odds:dvdOdds(bots.map(b=>b.c),people-1)};
+  }
+  function initialsOf(r){ // je Person eindeutig, auf jedem Gerät gleich
+    const used=new Set((r.dvd.bots||[]).map(b=>b.i)), res={};
+    named(r).forEach(pid=>{ const w=String(mode==="single"&&myName||r.players[pid].name).toUpperCase().replace(/[^\p{L}\p{N} ]/gu,"").split(/\s+/).filter(Boolean), all=w.join("")||"X", list=[w.length>1?w.slice(0,3).map(x=>[...x][0]).join(""):[...all].slice(0,2).join(""),[...all].slice(0,3).join("")];
+      for(let i=2;i<30;i++) list.push([...all][0]+i); res[pid]=list.find(x=>!used.has(x)); used.add(res[pid]); });
+    return res;
+  }
+  function dvdEntries(r){ // wer steht wo; zwei auf demselben Platz teilen sich Sieg und Pleite
+    const ini=initialsOf(r), res=(r.dvd.bots||[]).map(b=>({c:b.c,ini:b.i,name:b.n,bot:true}));
+    named(r).filter(pid=>hasBet(r,pid)).forEach(pid=>{ const c=+r.players[pid].pick.slice(1), there=res.find(e=>e.c===c&&!e.bot), name=pid===uid&&mode==="single"?"Du":r.players[pid].name; if(there){ there.ini+="+"+ini[pid]; there.name+=" und "+name; there.pids.push(pid); } else res.push({c,ini:ini[pid],name,pids:[pid]}); });
+    return res;
+  }
+  function buildDvd(r){
+    const rnd=mulberry32(r.seed), list=dvdEntries(r), cells=list.map(e=>e.c); let path,hit,order,last;
+    for(let k=0;k<200;k++){ path=logoPath(rnd); hit=firstTouch(path,cells,PATH_MAX); order=list.map((e,i)=>i).sort((a,b)=>hit[a]-hit[b]); last=hit[order[order.length-2]]||0; if(last<Infinity&&hit[order[0]]>=START_GAP) break; }
+    const time=Math.max(17,Math.min(32,last/92)), v=last/time, out=order.slice(0,-1).map(i=>({e:list[i],t:hit[i]/v})), winner=list[order[order.length-1]], pick=l=>l[Math.floor(rnd()*l.length)];
+    const notes=[{t:0,text:"Beamer an. Das Logo ist unterwegs!"}], add=(t,text,gap)=>{ if(notes.every(n=>Math.abs(n.t-t)>gap)) notes.push({t,text}); };
+    const mine=e=>!e.bot&&e.pids.includes(uid), many=e=>/ und /.test(e.name);
+    out.forEach((o,k)=>{ // der Zufall wird auf jedem Gerät gleich oft gezogen, auch wenn der eigene Text anders lautet
+      const left=out.length-k, joke=pick([`Tschüss, ${o.e.name}!`,"Voll erwischt.","Weggewischt!","Das war's.","Ab auf die Strafbank."]);
+      notes.push({t:o.t,text:left===1?(mine(winner)?"Du bist als Letztes übrig. Gewonnen!":`${winner.name} ${many(winner)?"gewinnen":"gewinnt"}!`)
+        :`${mine(o.e)?"Dich hat's erwischt!":`${o.e.ini} ist raus.`} ${left===2?"Finale: nur noch zwei!":left===3?"Nur noch drei!":mine(o.e)?"":joke}`.trim()});
+    });
+    // Kommentare: knapp vorbei, knapp an der Ecke
+    const corners=[]; let corner=null; for(let s=0;s<last;s+=5){ const p=logoAt(path,s), t=s/v, ex=Math.min(p.x-LOGO.w/2-BOARD.x,BOARD.x+BOARD.w-p.x-LOGO.w/2), ey=Math.min(p.y-LOGO.h/2-BOARD.y,BOARD.y+BOARD.h-p.y-LOGO.h/2);
+      if(ex<12&&ey<12&&(corner===null||t-corner>2)){ corner=t; if(ex+ey<9) corners.push(t); add(t,ex+ey<9?"ECKE! Genau in die Ecke!":"Fast in die Ecke!",.9); }
+      if(s%10===0) list.forEach((e,i)=>{ if(hit[i]<=s+260) return; const q=cellAt(e.c), gx=Math.abs(q.x-p.x)-LOGO.w/2-SPOT.hw, gy=Math.abs(q.y-p.y)-LOGO.h/2-SPOT.hh; if(Math.max(gx,gy)<7) add(t,pick([`Haarscharf an ${e.ini} vorbei!`,`${e.ini} hat gerade noch Glück.`,`Puh, ${e.ini}!`]),1.6); }); }
+    notes.sort((a,b)=>a.t-b.t);
+    return {end:time+3.2,notes,path,v,list,out,winner,stop:time,corners,final:{cell:winner.c,winner:winner.name,ini:winner.ini,bot:!!winner.bot,many:/ und /.test(winner.name)}};
+  }
+
   /* ---------------- CCTV: zählen, was die Kamera zeigt ----------------
      Jede Kamera hat feste Zeitfenster. Ob in einem Fenster jemand kommt, entscheidet der Seed mit der
      Wahrscheinlichkeit "busy". Daraus lassen sich die Quoten exakt ausrechnen. */
@@ -1182,16 +1258,18 @@
     football:{icon:"i-ball",title:"Fußball",count:"Anpfiff in",build:r=>buildFootball(r)},
     horses:{icon:"i-shoe",title:"Pferderennen",count:"Start in",build:buildHorses},
     roulette:{icon:"i-wheel",title:"Roulette",count:"Die Kugel rollt in",build:buildRoulette},
-    cctv:{icon:"i-cam",title:"CCTV",count:"Aufnahme startet in",build:buildCctv}
+    cctv:{icon:"i-cam",title:"CCTV",count:"Aufnahme startet in",build:buildCctv},
+    dvd:{icon:"i-disc",title:"DVD",count:"Der Beamer startet in",build:buildDvd}
   };
   const gameOf=r=>GAMES[r.game]?r.game:"football";
   const buildTimeline=r=>GAMES[gameOf(r)].build(r);
   // Jede Runde setzt auch die Felder der anderen Disziplinen zurück
   function drawRound(game,special){
-    const base={game,home:null,away:null,horses:null,race:null,cctv:null,odds:null,seed:newSeed(),special:special||null};
+    const base={game,home:null,away:null,horses:null,race:null,cctv:null,dvd:null,odds:null,seed:newSeed(),special:special||null};
     if(game==="horses") return Object.assign(base,drawHorses());
     if(game==="cctv") return Object.assign(base,drawCctv());
     if(game==="roulette") return base;
+    if(game==="dvd") return Object.assign(base,drawDvd());
     return Object.assign(base,drawMatch(special));
   }
   // Eine Spielrunde: jede Disziplin kommt höchstens MAX_PER_GAME-mal dran, danach geht es von vorn los
@@ -1209,7 +1287,7 @@
 
   function pickOdd(r,pick){
     const g=gameOf(r), o=r.odds||{};
-    const v=g==="roulette" ? (ROULETTE[pick]||{}).odd : g==="horses"||g==="cctv" ? o[pick] : PICKS[pick]&&o[PICKS[pick].odd];
+    const v=g==="roulette" ? (ROULETTE[pick]||{}).odd : g==="horses"||g==="cctv"||g==="dvd" ? o[pick] : PICKS[pick]&&o[PICKS[pick].odd];
     return typeof v==="number"?v:0;
   }
   const hasBet=(r,pid)=>!!(r.players&&r.players[pid]) && pickOdd(r,r.players[pid].pick)>0;
@@ -1218,6 +1296,7 @@
     const g=gameOf(r);
     if(g==="roulette") return ROULETTE[pick].label;
     if(g==="cctv") return cctvLabel(r,pick);
+    if(g==="dvd"){ const ini=initialsOf(r), hush=r.special==="secret"&&r.state&&(r.state.phase==="lobby"||r.state.phase==="reveal"), own=named(r).filter(pid=>r.players[pid].pick===pick&&(!hush||pid===uid)).map(pid=>ini[pid]); return `Initialen ${esc((own.length?own:[ini[uid]||"?"]).join("+"))}`; }
     if(g==="horses") return `${esc(r.horses[pick.slice(1)].name)} (${HORSE_BETS[pick[0]]})`;
     const team=r[{"1":"home",FH:"home","2":"away",FA:"away"}[pick]];
     if(team) return pick[0]==="F"?`Erstes Tor ${esc(team.name)}`:esc(team.name);
@@ -1227,6 +1306,7 @@
     const g=gameOf(r);
     if(g==="roulette") return ROULETTE[pick].test(f.number);
     if(g==="cctv") return cctvWon(r,pick,f);
+    if(g==="dvd") return f.cell===+pick.slice(1);
     if(g==="horses"){
       const place=f.order.indexOf(+pick.slice(1));
       return pick[0]==="W"?place===0:pick[0]==="T"?place<3:place===f.order.length-1;
@@ -1393,6 +1473,7 @@
   $("iconHorses").addEventListener("click",()=>startSingleGame("horses"));
   $("iconRoulette").addEventListener("click",()=>startSingleGame("roulette"));
   $("iconCctv").addEventListener("click",()=>startSingleGame("cctv"));
+  $("iconDvd").addEventListener("click",()=>startSingleGame("dvd"));
 
   function showHome(tab){
     homeTab=tab; offers=[];
@@ -1530,7 +1611,7 @@
   }
 
   /* ---------------- Zentrale Reaktion auf Raum-Änderungen ---------------- */
-  let shownRound=null;
+  let shownRound=null, shownBoard="";
   function onRoomUpdate(r){
     room=r;
     const phase=r.state.phase;
@@ -1582,6 +1663,7 @@
     const rows=(list,lbl)=>list.filter(([,ps])=>pickOdd(r,ps[0])).map(([title,ps])=>
       sec(title,`<div class="odds-row ${ps.length%2===0?"two":"three"}">${ps.map(p=>btn(p,lbl(p))).join("")}</div>`)).join("");
     const g=gameOf(r);
+    if(g==="dvd") return dvdMarkets(r);
     if(g==="horses") return sec("Zieleinlauf",`<div class="hrow hd"><span></span>${Object.values(HORSE_BETS).map(l=>`<span>${l}</span>`).join("")}</div>`+
       r.horses.map((h,i)=>`<div class="hrow"><div class="hname"><span class="nr" style="background:${LANE_COLORS[i]};color:${LANE_TEXT[i]};">${i+1}</span>${esc(h.name)}</div>${Object.keys(HORSE_BETS).map(k=>btn(k+i,"", " c")).join("")}</div>`).join(""));
     if(g==="roulette") return rows(ROULETTE_MARKETS,p=>p==="RED"||p==="BLACK"?`<span class="swatch"><i style="background:${numColor(p==="RED"?1:2)};"></i>${ROULETTE[p].label}</span>`:ROULETTE[p].label)+
@@ -1620,7 +1702,7 @@
           <div class="mid">${l?`<div class="score">${l.curH}:${l.curA}</div><div class="min"><span class="livedot"></span>${l.minute}. Minute</div>`:"gegen"}</div>
           <div class="t">${sh.away}<span>${esc(r.away.name)}</span></div></div>`;
       } else {
-        const headline=g==="horses"?[esc(r.race),"Sechs Pferde, ein Sieger"]:g==="cctv"?[camOf(r).places[r.cctv.place],camBrief(r).when]:["Roulette","Fällt die Null, gewinnt nur die Null"];
+        const headline=g==="horses"?[esc(r.race),"Sechs Pferde, ein Sieger"]:g==="cctv"?[camOf(r).places[r.cctv.place],camBrief(r).when]:g==="dvd"?["Das DVD-Logo","Wer als Letztes berührt wird, gewinnt"]:["Roulette","Fällt die Null, gewinnt nur die Null"];
         $("eventHead").innerHTML=`<div class="race">${icon(GAMES[g].icon)}<div><b>${headline[0]}</b><span>${headline[1]}</span></div>${g==="cctv"&&!multi?`<button id="camSwap">Andere Kamera</button>`:""}</div>`;
       }
       renderSpecial("lobbySpecial",r);
@@ -1629,6 +1711,10 @@
       setBar("s-lobby");
     }
     if(hasBet(r,uid)){ selectedPick=me().pick; stake=clampStake(me().stake); }
+    if(gameOf(r)==="dvd"){ // die Tafel füllt sich, während die anderen tippen
+      if(!hasBet(r,uid)&&selectedPick&&dvdTaken(r)[selectedPick]){ selectedPick=null; toast("Der Platz ist gerade weggegangen"); }
+      const html=dvdMarkets(r); if(html!==shownBoard){ shownBoard=html; $("markets").innerHTML=html; }
+    } else shownBoard="";
     updateBetForm();
     showScreen("s-lobby");
     if(!multi){ ["gamePick","roundLine","startRoundBtn","startHint"].forEach(id=>show(id,false)); return; }
@@ -2971,7 +3057,77 @@
       row(C.firstTitle,!first?"noch offen":C.firsts?C.firsts[first.color][0]:`<span class="swatch"><i style="background:${CAM_COLORS[first.color][2]};"></i>${CAM_COLORS[first.color][0]}</span>`,"C")+
       row(C.visitTitle||"Wer kommt noch vorbei?",came?C.visits[f.special]:t>=CAM_SECONDS?(C.delay?"Nichts":"Niemand"):"noch offen","S");
   }
-  const STAGE={cctv:{setup:setupCctv,frame:frameCctv},horses:{setup:setupHorses,frame:frameHorses},roulette:{setup:setupRoulette,frame:frameRoulette}};
+  /* ---------------- Darstellung: DVD-Logo ----------------
+     Ein Whiteboard im Klassenzimmer, der Beamer wirft das Logo darauf. Alles ist eine reine Funktion der Zeit. */
+  const BEAM=["#e2001a","#1f6fff","#0a9d4f","#e08700","#a02be0","#e6007e","#0097a7"], INK=["#1d3fbb","#15803d","#23262b","#7a2ea0"], PEN="'Permanent Marker','Marker Felt','Comic Sans MS',cursive";
+  const DVD_MARK=`<text x="0" y="6" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-style="italic" font-size="44" textLength="82" lengthAdjust="spacingAndGlyphs">DVD</text><ellipse cy="16.5" rx="46" ry="8"/><text y="20.2" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="10" letter-spacing="3.5" fill="#f6f8fa">PROST</text>`;
+  const inkAt=c=>INK[(c*5+(c>>2))%INK.length], inkOf=e=>e.pids&&e.pids.includes(uid)?"#d0021b":inkAt(e.c), tilt=c=>((c*37)%11-5)*1.5;
+  const iniSize=s=>{ const n=[...s].length; return n<3?35:n===3?26:n<6?18:13; };
+  let dvdSpots=[], dvdHeads=[];
+  function setupDvd(){
+    const B=BOARD, rnd=mulberry32(room.seed+7), R=(a,b)=>a+rnd()*(b-a);
+    $("pitchBase").innerHTML=`<defs>
+        <linearGradient id="dvWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56606b"></stop><stop offset="1" stop-color="#3f4852"></stop></linearGradient>
+        <linearGradient id="dvBoard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9edf0"></stop><stop offset=".45" stop-color="#f7f9fa"></stop><stop offset="1" stop-color="#dfe5e9"></stop></linearGradient>
+        <linearGradient id="dvAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd5da"></stop><stop offset="1" stop-color="#8d959d"></stop></linearGradient>
+        <radialGradient id="dvHot" cx=".5" cy=".46" r=".72"><stop offset="0" stop-color="#fff" stop-opacity=".9"></stop><stop offset="1" stop-color="#b9cadb" stop-opacity=".28"></stop></radialGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#dvWall)"></rect>
+      <rect x="${B.x-9}" y="${B.y-9}" width="${B.w+18}" height="${B.h+18}" rx="5" fill="url(#dvAlu)"></rect>
+      <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" fill="url(#dvBoard)"></rect>
+      <g stroke-linecap="round" fill="none">${Array.from({length:7},()=>{ const x=R(80,560), y=R(50,350); return `<path d="M${x|0} ${y|0}q${R(20,60)|0} ${R(-24,24)|0} ${R(70,130)|0} ${R(-12,12)|0}" stroke="${INK[rnd()*4|0]}" stroke-opacity=".045" stroke-width="${R(9,22)|0}"></path>`; }).join("")}</g>
+      <rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" fill="url(#dvHot)"></rect>
+      <rect x="${B.x+70}" y="${B.y+B.h+6}" width="250" height="8" rx="2" fill="#aab2ba"></rect>
+      ${["#d0021b","#1d3fbb","#15803d","#23262b"].map((c,i)=>`<rect x="${B.x+90+i*44}" y="${B.y+B.h+1}" width="34" height="6" rx="2.5" fill="#f2f4f5"></rect><rect x="${B.x+90+i*44}" y="${B.y+B.h+1}" width="11" height="6" rx="2.5" fill="${c}"></rect>`).join("")}
+      <rect x="${B.x+274}" y="${B.y+B.h-2}" width="36" height="9" rx="2" fill="#39424c"></rect>`;
+    const crowd=[]; for(let x=-6;x<W+20;x+=R(50,66)) crowd.push([x,R(424,434),R(15,19),rnd()*6.28,rnd()]);
+    $("shapeLayer").innerHTML=`<g id="dvSpots">${tl.list.map((e,i)=>{
+        const p=cellAt(e.c), fs=iniSize(e.ini), me=inkOf(e)==="#d0021b";
+        return `<g transform="translate(${p.x},${p.y})"><g class="dvw"><g transform="rotate(${tilt(e.c)})"><text class="dvt" y="${(fs*.36).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-family="${PEN}" fill="${inkOf(e)}">${esc(e.ini)}</text>${me?`<path d="M-25 21q24 -6 50 -2" stroke="#d0021b" stroke-width="3" stroke-linecap="round" fill="none"></path>`:""}</g></g>
+          <path class="dvx" d="M-25 15Q-4 2 26 -15M-22 -13Q4 -1 24 16" stroke="#6f7881" stroke-width="4.5" stroke-linecap="round" fill="none" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></path></g>`; }).join("")}</g>
+      <g id="dvRing" transform="translate(${cellAt(tl.winner.c).x},${cellAt(tl.winner.c).y})" fill="none" stroke="#d0021b" stroke-width="5" stroke-linecap="round"><path d="M38 -12C30 -36 -34 -38 -44 -8C-52 22 -10 36 18 32C46 27 56 0 34 -22" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></path></g>
+      <g id="dvBeam" style="mix-blend-mode:multiply;">${[3,7,11,15,19].map(q=>`<rect x="${-LOGO.w/2-q}" y="${-LOGO.h/2-q}" width="${LOGO.w+2*q}" height="${LOGO.h+2*q}" rx="${9+q}" opacity=".055"></rect>`).join("")}<g id="dvMark">${DVD_MARK}</g></g>
+      <g id="dvBits"></g>
+      <g id="dvHeads">${crowd.map(([x,y,s,,q])=>`<g><path d="M${(x-s*1.75).toFixed(1)} ${H+30}q0 ${-(H+30-y-s*.7).toFixed(1)} ${(s*1.75).toFixed(1)} ${-(H+30-y-s*.7).toFixed(1)}t${(s*1.75).toFixed(1)} ${(H+30-y-s*.7).toFixed(1)}z" fill="#15191e"></path><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}" fill="#1c2127"></circle>${q<.35?`<circle cx="${(x+s*.7).toFixed(1)}" cy="${(y-s*.9).toFixed(1)}" r="${(s*.42).toFixed(1)}" fill="#1c2127"></circle>`:""}<path class="arm" d="M${(x-s*1.3).toFixed(1)} ${H+6}l-5 ${-(H+6-y+s*1.7).toFixed(1)}M${(x+s*1.3).toFixed(1)} ${H+6}l5 ${-(H+6-y+s*1.7).toFixed(1)}" stroke="#1c2127" stroke-width="7" stroke-linecap="round" fill="none"></path></g>`).join("")}</g>`;
+    dvdSpots=[...$("dvSpots").children].map((g,i)=>({w:g.querySelector(".dvw"),t:g.querySelector(".dvt"),x:g.querySelector(".dvx"),out:(tl.out.find(o=>o.e===tl.list[i])||{t:Infinity}).t,p:cellAt(tl.list[i].c)}));
+    dvdHeads=[...$("dvHeads").children].map((g,i)=>({g,arm:g.querySelector(".arm"),ph:crowd[i][3],q:crowd[i][4]}));
+  }
+  function frameDvd(t){
+    const run=Math.max(0,Math.min(t,tl.stop)), s=run*tl.v, p=logoAt(tl.path,s), c01=x=>Math.max(0,Math.min(1,x));
+    // Jeder Abpraller wechselt die Farbe
+    const n=Math.abs(Math.floor((tl.path.x+tl.path.dx*s)/FREE_W))+Math.abs(Math.floor((tl.path.y+tl.path.dy*s)/FREE_H));
+    $("dvBeam").setAttribute("transform",`translate(${p.x.toFixed(2)},${p.y.toFixed(2)})`); $("dvBeam").setAttribute("fill",BEAM[(n+room.seed%7)%7]);
+    dvdSpots.forEach(o=>{
+      const u=t-o.out, near=u<0&&t<tl.stop?c01(1-Math.max(Math.abs(p.x-o.p.x)-LOGO.w/2-SPOT.hw,Math.abs(p.y-o.p.y)-LOGO.h/2-SPOT.hh)/26):0;
+      const k=u>=0?Math.max(0,1-u/.45):0, sh=near*1.6*Math.sin(t*41)+k*5*Math.sin(t*60); // Zittern, wenn es knapp wird
+      o.w.setAttribute("transform",`translate(${sh.toFixed(1)},0) scale(${(1+k*.25).toFixed(3)})`);
+      o.t.setAttribute("opacity",u<0?1:(1-.72*c01((u-.15)/.5)).toFixed(2)); o.x.setAttribute("stroke-dashoffset",(100*(1-c01(u/.3))).toFixed(0)); o.x.setAttribute("opacity",u<0?0:(1-.45*c01((u-.6)/.8)).toFixed(2));
+    });
+    const e=t-tl.stop; $("dvRing").firstElementChild.setAttribute("stroke-dashoffset",(100*(1-c01((e-.15)/.6))).toFixed(0)); $("dvRing").setAttribute("opacity",e>0?1:0);
+    // Die Klasse zuckt bei jedem Treffer und reißt bei der Ecke und am Ende die Arme hoch
+    const hit=tl.out.reduce((m,o)=>t>=o.t&&t-o.t<.7?Math.max(m,1-(t-o.t)/.7):m,0), cor=tl.corners.reduce((m,x)=>t>=x&&t-x<1.6?1:m,0), party=e>0?1:cor;
+    dvdHeads.forEach(h=>{ const y=-(party?Math.abs(Math.sin(t*6.5+h.ph))*(5+h.q*6):hit*4*(h.q>.4?1:0)+Math.sin(t*.9+h.ph)*.7); h.g.setAttribute("transform",`translate(0,${y.toFixed(1)})`); h.arm.setAttribute("opacity",party&&h.q>.3?1:0); });
+    const from=e>0?tl.stop:cor?tl.corners.filter(x=>x<=t).pop():null; let bits="";
+    if(from!==null){ const u=t-from, r2=mulberry32(room.seed+Math.round(from*100)), q=e>0?cellAt(tl.winner.c):p;
+      if(u<2.4) for(let i=0;i<(e>0?46:26);i++){ const a=r2()*6.283, v=70+r2()*190, x=q.x+Math.cos(a)*v*u/(1+u*.6), y=q.y+Math.sin(a)*v*u/(1+u*.6)-60*u+95*u*u, c=BEAM[r2()*7|0], z=3+r2()*4; bits+=`<rect x="${(-z).toFixed(1)}" y="${(-z*.5).toFixed(1)}" width="${(2*z).toFixed(1)}" height="${z.toFixed(1)}" fill="${c}" opacity="${c01((2.4-u)/.8).toFixed(2)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(a*57+u*400*(r2()-.5)).toFixed(0)})"></rect>`; } }
+    if(bits||$("dvBits").firstChild) $("dvBits").innerHTML=bits;
+  }
+  function dvdTable(t){ // oben, wer noch steht; darunter die Rausgeflogenen, zuletzt Getroffene zuerst
+    const gone=tl.out.filter(o=>o.t<=t), row=(e,place)=>{ const me=!e.bot&&e.pids.includes(uid); return `<div class="entry rank${me?" mine":""}${place>1?" out":""}"><b>${place?place+".":""}</b><span class="ini"${me?` style="color:#d0021b;"`:""}>${esc(e.ini)}</span>${esc(e.name)}${place===1?`<em>Gewonnen</em>`:me&&e.name!=="Du"?"<em>Du</em>":""}</div>`; };
+    const alive=tl.list.filter(e=>!gone.some(o=>o.e===e)), over=alive.length===1;
+    return `<div class="dvh">${over?"Endstand":`Noch dabei: ${alive.length} von ${tl.list.length}`}</div>`+alive.map(e=>row(e,over?1:0)).join("")+gone.map((o,k)=>row(o.e,tl.list.length-k)).reverse().join("");
+  }
+  function dvdMarkets(r){ // das Whiteboard zum Antippen; die Tipps der anderen stehen schon dran, außer bei geheimen Wetten
+    const ini=initialsOf(r), pos=c=>{ const p=cellAt(c); return `left:${((p.x-BOARD.x)/BOARD.w*100).toFixed(2)}%;top:${((p.y-BOARD.y)/BOARD.h*100).toFixed(2)}%;`; }, seat=c=>`Reihe ${Math.floor(c/SPOT.cols)+1}, Platz ${c%SPOT.cols+1}`;
+    const taken=dvdTaken(r), bots=r.dvd.bots||[];
+    return `<section class="sec"><h2>Wo schreibst du deine Initialen hin?</h2><div class="dvboard">${bots.map(b=>`<span class="tag2" style="${pos(b.c)}color:${inkAt(b.c)};transform:translate(-50%,-50%) rotate(${tilt(b.c)}deg);">${esc(b.i)}</span>`).join("")}${Object.keys(r.odds).map(k=>{
+        const c=+k.slice(1); if(taken[k]) return `<span class="tag2" style="${pos(c)}color:${inkAt(c)};transform:translate(-50%,-50%) rotate(${tilt(c)}deg);">${esc(taken[k].map(p=>ini[p]).join("+"))}</span>`;
+        return `<button class="odd-btn c" data-pick="${k}" style="${pos(c)}" aria-label="${seat(c)}, Quote ${fmtOdd(r.odds[k])}"><span class="val">${fmtOdd(r.odds[k])}</span><span class="own">${esc(ini[uid]||"")}</span></button>`; }).join("")}</div>
+      <p class="dvinfo">Das Logo prallt von Rand zu Rand. Wessen Initialen es berührt, der ist raus. Wer als Letztes übrig ist, gewinnt. In den Ecken kommt es am seltensten vorbei, darum sind die Quoten dort kleiner.</p>
+      <p class="dvinfo">Schon an der Tafel: ${bots.map(b=>`${esc(b.n)} (${esc(b.i)})`).join(", ")}.</p></section>`;
+  }
+  function dvdTaken(r){ const res={}; if(r.special==="secret") return res; named(r).forEach(pid=>{ if(pid!==uid&&hasBet(r,pid)&&r.players[pid].pick!==(hasBet(r,uid)?r.players[uid].pick:"")) (res[r.players[pid].pick]=res[r.players[pid].pick]||[]).push(pid); }); return res; }
+
+  const STAGE={cctv:{setup:setupCctv,frame:frameCctv},dvd:{setup:setupDvd,frame:frameDvd},horses:{setup:setupHorses,frame:frameHorses},roulette:{setup:setupRoulette,frame:frameRoulette}};
   let rafId=0;
   function animate(){
     if(!loopTimer) return;
@@ -2986,6 +3142,7 @@
     }
     if(gameOf(room)==="horses"){ const html=rankingHtml(t); if(html!==lastRanking){ lastRanking=html; $("matchLog").innerHTML=html; } }
     else if(gameOf(room)==="cctv"){ const html=cctvTally(t)+betRows(); if(html!==lastRanking){ lastRanking=html; $("matchLog").innerHTML=html; } }
+    else if(gameOf(room)==="dvd"){ const html=dvdTable(t); if(html!==lastRanking){ lastRanking=html; $("matchLog").innerHTML=html; } }
     else if(dirty) renderBetList();
     if(dirty){ dirty=false; renderBetChip(); }
   }
@@ -3081,11 +3238,12 @@
     const s=settle(r,tl,uid);
     showScreen("s-result");
     const g=gameOf(r);
-    $("finalScore").classList.toggle("name",g==="horses");
+    $("finalScore").classList.toggle("name",g==="horses"); $("finalScore").classList.toggle("pen",g==="dvd");
     if(g==="horses"){
       $("finalScore").textContent=r.horses[f.order[0]].name;
       $("finalTeams").textContent=f.order.slice(1).map((h,k)=>`${k+2}. ${r.horses[h].name}`).join(", ");
     } else if(g==="roulette"){ $("finalScore").textContent=f.number; $("finalTeams").textContent=numText(f.number); }
+    else if(g==="dvd"){ $("finalScore").textContent=f.ini; $("finalTeams").textContent=f.winner==="Du"?"Du bist als Letztes übrig":`${f.winner} ${f.many?"sind":"ist"} als Letztes übrig`; }
     else if(g==="cctv"){ const D=camOf(r).delay; $("finalScore").textContent=D?delaySign(f.n):f.n; $("finalTeams").textContent=`${D?(f.n>=NEVER?"Kein Zug":f.n<60?camUnits(r,f.n)+" Verspätung":"Stunden Verspätung"):camUnits(r,f.n)}${g==="cctv"&&r.cctv.cam==="club"?" ":", "}${sidesOf(camOf(r)).result(f.left,f.right)}`; }
     else { $("finalScore").textContent=`${f.h}:${f.a}`; $("finalTeams").textContent=`${r.home.name} – ${r.away.name}`; }
     const box=$("outcomeBox");
