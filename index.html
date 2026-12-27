@@ -881,7 +881,17 @@
       clock:"4:08", see:"Eine Wildkamera im Wald. Jedes Tier zählt, das über die Linie in der Mitte läuft. Manche trauen sich nicht und drehen um. Menschen zählen nicht.",
       busy:[[0.4,[["Nacht auf Sonntag", "Im Nachbardorf ist Schützenfest, der Lärm hält viele Tiere fern."], ["Nacht auf Dienstag", "Hier war gerade erst jemand mit Hund, die Tiere sind vorsichtig."], ["Nacht auf Montag", "Es ist kalt, die meisten bleiben im Dickicht."]]],
         [0.5,[["Nacht auf Mittwoch", "Normale Nacht am Wildwechsel."], ["Nacht auf Freitag", "Es ist ruhig im Wald, ab und zu knackt es."], ["Nacht auf Donnerstag", "Die üblichen Verdächtigen drehen ihre Runde."]]],
-        [0.6,[["Nacht auf Samstag", "Vollmond, da ist der halbe Wald auf den Beinen."], ["Nacht auf Montag", "Nach dem Grillfest liegen hier noch Reste. Das riecht man weit."], ["Nacht auf Donnerstag", "Jemand hat eine Kiste Äpfel stehen lassen. Buffet!"]]]], start:"Psst. Gleich kommt was."}
+        [0.6,[["Nacht auf Samstag", "Vollmond, da ist der halbe Wald auf den Beinen."], ["Nacht auf Montag", "Nach dem Grillfest liegen hier noch Reste. Das riecht man weit."], ["Nacht auf Donnerstag", "Jemand hat eine Kiste Äpfel stehen lassen. Buffet!"]]]], start:"Psst. Gleich kommt was."},
+    bahnhof:{delay:true, unit:["Minute","Minuten"], countTitle:"Wie viel Verspätung?", exactTitle:"Wie schlimm wird es?", visitTitle:"Was passiert sonst noch?", none:"Nichts Besonderes am Gleis",
+      stages:["1 bis 5 Minuten","6 bis 29 Minuten","30 bis 59 Minuten","1 bis 2 Stunden","Über 2 Stunden","Zug fällt aus"],
+      firstTitle:"Welcher Grund wird durchgesagt?", firsts:[["Signalstörung","Signalstörung","",0.28],["Personal fehlt","Das Personal fehlt","",0.24],["Weiche klemmt","Die Weiche klemmt","",0.2],["Laub auf Schienen","Laub auf den Schienen","",0.18],["Zug vergessen","Der Zug wurde vergessen","",0.1]], first:c=>`Grund: ${c[0]}`, counted:0,
+      sides:{title:"Aussteigen oder einsteigen?",short:["Mehr raus","Mehr rein"],long:["Mehr steigen aus als ein","Mehr steigen ein als aus"],even:"Gleich viele steigen aus und ein",tally:["Ausgestiegen","Eingestiegen"],result:(l,r)=>l+r?`${l} raus, ${r} rein`:"niemand ein- oder ausgestiegen"},
+      visits:["Güterzug voll Bier","Fußballfans singen","Kuh im Gleis","Nichts davon"], says:["Ein Güterzug voll Bier! Und er hält nicht an.","Die Fans sind da. Und sie singen.","Eine Kuh im Gleis. Sie hat es nicht eilig."],
+      places:["Hintertupfing","Bad Promille","Kater an der Saale","Umsteigen-West"],
+      clock:"17:04", see:"Ein Bahnsteig im Zeitraffer, der Zug soll um 17:04 Uhr kommen. Die Prognose auf der Tafel kann steigen und wieder sinken, es gilt die Zeit bei der Einfahrt. Fällt er aus, gewinnt Über, und niemand steigt ein oder aus.",
+      busy:[[[.32,.31,.17,.09,.05,.06],[["Sonntag", "Kaum Züge unterwegs, heute könnte es fast klappen."], ["Mittwoch", "Der Bahnchef fährt heute selbst mit, da geben sich alle Mühe."], ["Dienstag", "Im Stellwerk gab es Kuchen, die Laune ist gut."]]],
+        [[.2,.29,.23,.12,.07,.09],[["Montag", "Ganz normaler Tag bei der Bahn. Also mit Verspätung."], ["Donnerstag", "Der Zug kommt aus dem Süden und war dort schon spät dran."], ["Samstag", "Eine kleine Baustelle auf der Strecke, das Übliche eben."]]],
+        [[.1,.22,.25,.2,.11,.12],[["Freitag", "Halb Deutschland will ins Wochenende, und gebaut wird auch noch."], ["Montag", "Drei Blätter sind auf die Schienen gefallen. Alarmstufe Rot."], ["Samstag", "Ein Fußballzug steckt vor ihm fest, und der Lokführer sucht noch seinen Schlüssel."]]]], start:"17:01 Uhr. Noch ist er pünktlich."}
   };
   const sidesOf=C=>C.sides||LEFT_RIGHT, firstsOf=C=>C.firsts||CAM_COLORS;
   // Zeitfenster: t = Zeitpunkt des Zählens, dir = Richtung ("?" wird ausgelost), sure = immer besetzt, q = Schlange an der Ampel
@@ -903,13 +913,14 @@
     const d=STOP_LINE+QUEUE_GAP*k, go=(lane==="S"?GREEN.side:GREEN.main2+(lane==="R"?0.35:0))+0.45+0.85*k, ramp=CAR_V*CAR_V/(2*CAR_A);
     return {rest:-d, go, stop:lane==="S"?-1+k*1.8:13.8+k*1.8, t:go+(d<=ramp?Math.sqrt(2*d/CAR_A):CAR_V/CAR_A+(d-ramp)/CAR_V)};
   }
-  const camMean=(cam,busy)=>Math.round(CAM_SLOTS[cam].reduce((a,s)=>a+(s.sure?1:busy),0)); // so viele sind im Schnitt zu erwarten
+  const camMean=(cam,busy)=>CAMS[cam].delay?usualDelay(busy):Math.round(CAM_SLOTS[cam].reduce((a,s)=>a+(s.sure?1:busy),0)); // so viele sind im Schnitt zu erwarten
   function camBrief(r){ // vor dem Wetten: was man sieht, was zählt und warum die Quoten so stehen
     const c=r.cctv, C=camOf(r), [p,why]=C.busy[c.busy], [day,text]=why[c.why||0], n=camMean(c.cam,p), usual=camMean(c.cam,C.busy[1][0]);
-    const amount=c.cam==="club"?`etwa ${n} von 10 kommen rein`:`etwa ${n} ${C.unit[1]}`;
+    const amount=C.delay?`etwa ${inWords(n)} Verspätung`:c.cam==="club"?`etwa ${n} von 10 kommen rein`:`etwa ${n} ${C.unit[1]}`;
     return {when:`${day}, ${C.clock} Uhr${SKIES[c.cam==="crossing"&&c.sky||0]}`, see:C.see, why:text, expect:`Erwartet: ${amount}, ${n===usual?"so viel wie üblich":`sonst sind es ${usual}`}.`};
   }
   function camOdds(cam,busy){
+    if(CAMS[cam].delay) return trainOdds(busy);
     let total=[1], diff={0:1};
     CAM_SLOTS[cam].forEach(s=>{
       const p=s.sure?1:busy, next=Array(total.length+1).fill(0), nd={};
@@ -1051,7 +1062,69 @@
     if(cam==="markt") marketTrips(rnd,pick,seen,extras,used,res);
     return res;
   }
+  /* Bahnhof: Hier wird nicht gezählt, sondern gewartet. Die Stufe der Verspätung hat feste Wahrscheinlichkeiten,
+     innerhalb der Stufe ist jede Minute gleich wahrscheinlich. Vielfache von 15 kommen nie vor, damit keine Linie genau getroffen wird. */
+  const DELAY=[[1,5],[6,29],[31,59],[61,119],[121,240]].map(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i).filter(n=>n%15)), CANCELLED=5, NEVER=999, RIDERS=8;
+  const inWords=n=>n<60?`${n} Minuten`:n===60?"1 Stunde":n===90?"1½ Stunden":`${n/60} Stunden`;
+  const delayText=n=>n>=NEVER?"Zug fällt aus":n<60?`${n} ${n===1?"Minute":"Minuten"}`:`${Math.floor(n/60)} Std. ${n%60} Min.`;
+  const delaySign=n=>n>=NEVER?"Fällt aus":n<60?`+${n}`:`+${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`;
+  function trainOdds(ps){
+    const over=m=>ps[CANCELLED]+DELAY.reduce((a,l,i)=>a+ps[i]*l.filter(n=>n>m).length/l.length,0), all=[15,30,45,60,90,120], odds={};
+    const best=(list,p)=>list.reduce((a,b)=>Math.abs(over(b)-p)<Math.abs(over(a)-p)?b:a), line=best(all.slice(0,-1),.5), lines=[line,best(all.filter(m=>m>line),.25)];
+    lines.forEach((m,i)=>{ odds["O"+i]=probToOdd(over(m)); odds["U"+i]=probToOdd(1-over(m)); });
+    ps.forEach((p,i)=>{ odds["E"+i]=probToOdd(p); });
+    const bin=Array.from({length:RIDERS+1},(_,k)=>{ let c=1; for(let i=0;i<k;i++) c=c*(RIDERS-i)/(i+1); return c/2**RIDERS; }), even=bin.reduce((a,p)=>a+p*p,0), runs=1-ps[CANCELLED];
+    odds.L=odds.R=probToOdd(runs*(1-even)/2); odds.D=probToOdd(runs*even+ps[CANCELLED]); // fällt der Zug aus, steht es 0 zu 0
+    CAMS.bahnhof.firsts.forEach((c,i)=>{ odds["C"+i]=probToOdd(c[3]); }); CAM_SPECIAL.forEach((p,i)=>{ odds["S"+i]=probToOdd(p); });
+    return {odds,lines};
+  }
+  function usualDelay(ps){ // Mitte der Verteilung, auf 5 Minuten gerundet
+    let left=.5; for(let i=0;i<5;i++){ if(left<=ps[i]){ const l=DELAY[i]; return Math.max(5,Math.round(l[Math.floor(left/ps[i]*(l.length-1))]/5)*5); } left-=ps[i]; } return 240;
+  }
+  const TRAIN_DOORS=[-2.4,1.6,5.6], TRAIN_EDGE=1.5, STEP_T=[3,6.8,10.6,14.4,17.2];
+  function buildTrain(r){
+    const rnd=mulberry32(r.seed), C=CAMS.bahnhof, ps=C.busy[r.cctv.busy][0], pick=l=>l[Math.floor(rnd()*l.length)];
+    const stage=weighted(ps,rnd()), out=stage===CANCELLED, color=weighted(C.firsts.map(c=>c[3]),rnd()), special=weighted(CAM_SPECIAL,rnd()), arrive=18.8+rnd()*1.3;
+    const goal=out?pick(DELAY[1+Math.floor(rnd()*3)]):pick(DELAY[stage]), n=out?NEVER:goal;
+    // Durchsagen: Die Prognose wächst, liegt manchmal zu hoch und wird dann wieder kleiner. Erst die letzte stimmt.
+    const f=[.05+rnd()*.3,.2+rnd()*.35,.45+rnd()*.35,.65+rnd()*.35], high=rnd()<(stage===0?.6:.35)?1+Math.floor(rnd()*3):-1, round=v=>v<10?Math.max(1,Math.round(v)):Math.round(v/5)*5;
+    const said=f.map((q,i)=>round(i===high?goal*(1.15+rnd()*.4)+(goal<30?4+rnd()*9:0):goal*q)); for(let i=1;i<4;i++) if(i!==high&&said[i]<said[i-1]&&i-1!==high) said[i]=said[i-1]; said.push(goal);
+    const steps=STEP_T.map((t,i)=>({t,n:said[i]})); if(out) steps.push({t:arrive,n:NEVER});
+    // Zeitraffer: Jede Durchsage kommt, wenn die zuletzt versprochene Zeit um ist
+    const clock=[[0,-3],[STEP_T[0],0]]; for(let i=1;i<5;i++) clock.push([STEP_T[i],Math.max(clock[i][1]+.03,Math.min(said[i-1],goal*.95))]); clock.push([arrive,Math.max(goal,clock[5][1]+.03)]);
+    // Fahrgäste: je acht könnten aussteigen und einsteigen
+    const riders=[], groan=["Echt jetzt?","Ich nehm das Rad.","War ja klar.","Taxi!","Nie wieder.","Mit mir nicht!"];
+    for(let i=0;i<RIDERS;i++){ const come=rnd()<.5, look=rnd(), col=Math.floor(rnd()*5), side=rnd()<.5?1:-1, lane=-2.2+rnd()*1.9; if(!come||out) continue;
+      const door=i%3, t=arrive+1.3+Math.floor(i/3)*1.05+door*.27; riders.push({t,dir:"L",look,color:col,kind:null,slot:i,door,path:makePath(TRAIN_DOORS[door],4,[go(TRAIN_DOORS[door],TRAIN_EDGE),MARK,go(TRAIN_DOORS[door]+side*.3,.2),go(TRAIN_DOORS[door]+side*1.6,lane),go(side*40,lane)],t,1.45)}); }
+    const waiting=[];
+    for(let i=0;i<RIDERS;i++){ const come=rnd()<.5, look=rnd(), col=Math.floor(rnd()*5), q=rnd(), z0=-1.7+rnd()*1.7, z1=-1.6+rnd()*1.5, move=.2+rnd()*.5, side=rnd()<.5?1:-1, away=rnd();
+      let x0=-3.9+i*1.32+rnd()*.5, x1=x0+(rnd()-.5)*3; [x0,x1]=[x0,x1].map(x=>{ const d=TRAIN_DOORS.find(d=>Math.abs(x-d)<.55); return d===undefined?x:d+(x<d?-.6:.6); });
+      const o={t:arrive+5.1+Math.floor(i/3)*1.05+(i%3)*.27,dir:"R",look,color:col,kind:null,slot:i,door:i%3}, v=1.45, len=(...p)=>p.slice(1).reduce((a,b,j)=>a+Math.hypot(b[0]-p[j][0],b[1]-p[j][1]),0)/v, D=TRAIN_DOORS[o.door];
+      const stay=(T,end)=>{ const free=T+6-len([x0,z0],[x1,z1])-end; return [wait(free*move,UP),go(x1,z1),wait(free*(1-move),UP)]; };
+      if(come&&!out){ o.path=makePath(x0,z0,[...stay(o.t,len([x1,z1],[D,.3],[D,TRAIN_EDGE])),go(D,.3),go(D,TRAIN_EDGE),MARK,go(D,5)],o.t,v); riders.push(o); }
+      else { // steigt nicht ein, oder der Zug kommt gar nicht
+        const T=out?arrive+1.3+away*3.2:arrive+5.6+away*2; o.t=T; o.path=makePath(x0,z0,[...stay(T,0),MARK,go(x1+side*.8,-1.5-away*.8),go(side*40,-1.5-away*.8)],T,v); o.stays=true;
+        if(out?i%2===0:i%5===2) o.path.waits.push({a:T-1.1,b:T+.8,say:out?groan[(i+Math.floor(q*6))%6]:pick(["Falscher Zug!","Zu voll.","Ich lauf lieber."])}); }
+      if(i%3===0) o.path.waits.push({a:STEP_T[1+i/3]+.5,b:STEP_T[1+i/3]+2.3,say:pick(["Schon wieder?","Schatz, wird später.","Klassiker.","Bier?","Ich hatte Pläne."])});
+      waiting.push(o);
+    }
+    riders.sort((a,b)=>a.t-b.t); const count={L:0,R:0}; riders.forEach(o=>{ o.no=++count[o.dir]; });
+    const visit=special===0?5+rnd()*4.4:special===2?5.5+rnd()*4:5+rnd()*8, other=special===0||rnd()<.35?null:6.5+rnd()*4.5;
+    const why=C.firsts[color], notes=[{t:0,text:C.start},{t:STEP_T[0],text:`${why[1]}: etwa ${delayText(said[0])} später.`}];
+    for(let i=1;i<5;i++){ const a=said[i-1], b=said[i]; notes.push({t:STEP_T[i],text:b>a?pick(["Jetzt plus X.","Aus wenigen Minuten werden X.","Neue Prognose: X."]).replace("X",delayText(b)):b<a?`Er holt auf! Nur noch ${delayText(b)}.`:`Es bleibt bei ${delayText(b)}. Angeblich.`}); }
+    if(special<3) notes.push({t:visit+(special===0?.6:.2),text:C.says[special]}); if(other) notes.push({t:other+.4,text:"Da kommt einer! Falsches Gleis."});
+    notes.push(...(out?[{t:arrive,text:"Zug fällt aus. Wir bitten um Entschuldigung."},{t:arrive+4,text:"Schienenersatzverkehr? Auch ausgefallen."}]
+      :[{t:arrive-.9,text:"Einfahrt! Vorsicht an der Bahnsteigkante."},{t:arrive+1.5,text:"Erst aussteigen lassen!"},{t:arrive+5,text:"Jetzt rein da!"},{t:arrive+8.5,text:"Zurückbleiben, bitte!"}]));
+    notes.sort((a,b)=>a.t-b.t); const calm=notes.filter((x,i)=>STEP_T.includes(x.t)||x.t>=arrive-1||C.says.includes(x.text)||notes.every((y,j)=>j===i||Math.abs(y.t-x.t)>1.5));
+    const final={n,stage,left:count.L,right:count.R,color,special};
+    calm.push({t:CAM_SECONDS,text:out?"Schluss! Der Zug kam nie.":`Schluss! ${delayText(n)} Verspätung.`});
+    return {end:CAM_SECONDS+1.5,seen:riders,hits:steps,steps,clock,waiting,arrive,out,other,slow:[],extras:[],late:[],decoys:[],opens:[],inn:[],visit,notes:calm,final};
+  }
+  const announced=t=>tl.steps.reduce((a,s)=>t>=s.t?s.n:a,0);
+  function trainMinute(t){ const c=tl.clock; if(t<=0) return c[0][1]; for(let i=1;i<c.length;i++) if(t<c[i][0]) return c[i-1][1]+(c[i][1]-c[i-1][1])*(t-c[i-1][0])/(c[i][0]-c[i-1][0]); return c[c.length-1][1]+(t-c[c.length-1][0])*.25; }
+  const trainClock=t=>{ const m=Math.floor(17*60+4+trainMinute(t)); return `${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
   function buildCctv(r){
+    if(camOf(r).delay) return buildTrain(r);
     const rnd=mulberry32(r.seed), cam=r.cctv.cam, C=CAMS[cam], busy=C.busy[r.cctv.busy][0], queue={};
     const seen=[], slow=[], free=[], firsts=firstsOf(C);
     CAM_SLOTS[cam].forEach((s,i)=>{
@@ -1090,15 +1163,17 @@
   }
   function cctvWon(r,pick,f){
     const k=pick[0], n=+pick.slice(1);
-    return k==="O"?f.n>r.cctv.lines[n]:k==="U"?f.n<=r.cctv.lines[n]:k==="E"?f.n===n:k==="C"?f.color===n:k==="S"?f.special===n:
+    return k==="O"?f.n>r.cctv.lines[n]:k==="U"?f.n<=r.cctv.lines[n]:k==="E"?(camOf(r).delay?f.stage:f.n)===n:k==="C"?f.color===n:k==="S"?f.special===n:
       k==="L"?f.left>f.right:k==="R"?f.right>f.left:f.left===f.right;
   }
   function cctvLabel(r,pick,short){
     const C=camOf(r), k=pick[0], n=+pick.slice(1), u=C.noun||C.unit[1];
+    if(C.delay&&(k==="O"||k==="U")) return `${k==="O"?"Über":"Unter"} ${inWords(r.cctv.lines[n])}`;
+    if(C.delay&&k==="E") return C.stages[n];
     if(k==="O"||k==="U") return `${k==="O"?"Über":"Unter"} ${r.cctv.lines[n]},5${short?"":" "+u}`;
     if(k==="E") return short?String(n):`Genau ${n} ${u}`;
     if(k==="C") return short?firstsOf(C)[n][0]:C.first(firstsOf(C)[n]);
-    if(k==="S") return short||n<3?C.visits[n]:"Kein besonderer Besuch";
+    if(k==="S") return short||n<3?C.visits[n]:C.none||"Kein besonderer Besuch";
     const side=sidesOf(C); return k==="D"?(short?"Gleich viele":side.even):side[short?"short":"long"][k==="L"?0:1];
   }
 
@@ -1516,8 +1591,8 @@
       const exact=Object.keys(r.odds).filter(k=>k[0]==="E").sort((a,b)=>a.slice(1)-b.slice(1));
       const b=camBrief(r);
       return `<section class="sec brief"><p><b>Das siehst du</b>${b.see}</p><p><b>Die Lage heute</b>${b.why} <strong>${b.expect}</strong></p></section>`+sec(C.countTitle||`Wie viele ${C.unit[1]}?`,`<div class="odds-row two">${["O0","U0","O1","U1"].map(p=>btn(p,lbl(p))).join("")}</div>`)+
-        rows([[sidesOf(C).title,["L","D","R"]],[C.firstTitle,firstsOf(C).map((_,i)=>"C"+i)],["Wer kommt noch vorbei?",["S0","S1","S2","S3"]]],lbl)+
-        sec("Genaue Anzahl",`<div class="odds-row exact">${exact.map(p=>btn(p,lbl(p))).join("")}</div>`);
+        rows([[sidesOf(C).title,["L","D","R"]],[C.firstTitle,firstsOf(C).map((_,i)=>"C"+i)],[C.visitTitle||"Wer kommt noch vorbei?",["S0","S1","S2","S3"]]],lbl)+
+        sec(C.exactTitle||"Genaue Anzahl",`<div class="odds-row ${C.delay?"two":"exact"}">${exact.map(p=>btn(p,lbl(p))).join("")}</div>`);
     }
     return rows(MARKETS,p=>p==="1"||p==="FH"?esc(r.home.name):p==="2"||p==="FA"?esc(r.away.name):p==="X"?"Unentschieden":PICKS[p].btn);
   }
@@ -2720,6 +2795,109 @@
     if(carry&&!behind) drawItem(item,at,v);
   }
 
+  /* ---- Bahnhof ---- */
+  const TRAIN_STOP=-8, CAR_L=19.4;
+  function trainNose(t){ // Spitze des Zugs: rollt aus, hält, fährt wieder ab
+    const go=tl.arrive+8.9; return t<tl.arrive?TRAIN_STOP+.95*(tl.arrive-t)**2:t<go?TRAIN_STOP:TRAIN_STOP-.5*(t-go)**2;
+  }
+  function trainBody(xn,z,col,cars,o={}){ // Seitenwand, Führerstand und Dach, gesehen vom Bahnsteig
+    for(let i=cars-1;i>=0;i--){
+      const x0=xn+i*(CAR_L+.6), x1=x0+CAR_L; if(x0>85||x1<eye.x-6) continue;
+      const a=spot(Math.max(x0,-3),3.5,z), b=spot(Math.max(x0,-3),-.6,z), g=cx.createLinearGradient(0,a.y,0,b.y); g.addColorStop(0,tone(col,1.18)); g.addColorStop(.12,col); g.addColorStop(.6,tone(col,.92)); g.addColorStop(1,tone(col,.5));
+      if(eye.x<x0) sideWall(x0,-.6,z,3.5,z+2.85,i?"#17191d":tone(col,.82));
+      wall(x0,-.6,x1,3.5,z,g); wall(x0,3.36,x1,3.5,z-.01,"rgba(255,255,255,.25)"); wall(x0,-.62,x1,-.1,z-.01,"#23262b");
+      if(!o.freight){ wall(x0,.12,x1,.36,z-.01,"#e9ebee"); wall(x0+2.5,1.3,x1-.5,2.5,z-.01,"#161c25"); }
+      if(!i&&eye.x<x0){ sideWall(x0-.01,1.35,z+.25,2.75,z+2.6,"#10151d"); sideWall(x0-.02,2.85,z+.75,3.2,z+2.1,"#1b1b16"); sideWall(x0-.02,.2,z+.12,.42,z+2.73,"#e9ebee"); }
+    }
+  }
+  function trainLamps(xn,z,power=1){ if(eye.x<xn-.3&&xn<90) [.45,2.4].forEach(q=>{ const s=spot(xn-.05,.72,z+q); cx.fillStyle="#fffdf0"; cx.beginPath(); cx.arc(s.x,s.y,Math.max(1.2,.14*s.k),0,7); cx.fill(); glow(s.x,s.y,Math.max(9,1.7*s.k),"255,244,205",.75*power); }); }
+  const CAR_WINDOWS=[[2.9,4.75],[6.5,8.75],[10.5,12.75],[14.5,16.4],[16.7,18.6]], CAR_DOORS=[5.6,9.6,13.6];
+  function trainDetails(xn,z,cars,lit,open){ // Fenster und Türen
+    const c=lit>.45?"#ffe2a6":"#8fa3b4";
+    for(let i=cars-1;i>=0;i--){ const x0=xn+i*(CAR_L+.6); if(x0>70||x0+CAR_L<eye.x-6) continue;
+      CAR_WINDOWS.forEach(([a,b],j)=>{ wall(x0+a,1.42,x0+b,2.38,z-.02,c); wall(x0+a,1.42,x0+b,1.62,z-.025,"rgba(40,46,60,.55)"); if((j*7+i*3)%4!==1&&x0+a<22) [.3,.7].forEach(u=>{ const s=spot(x0+a+(b-a)*u,1.72,z-.03); cx.fillStyle="rgba(28,32,44,.75)"; cx.beginPath(); cx.arc(s.x,s.y,.12*s.k,0,7); cx.fill(); }); wall(x0+a+.1,1.42,x0+a+.4,2.38,z-.03,"rgba(255,255,255,.13)"); });
+      CAR_DOORS.forEach(d=>{ const m=x0+d, w=.68, s=open*.62; wall(m-w-.06,0,m+w+.06,2.42,z-.02,"#24272d"); if(open>0) wall(m-w,0,m+w,2.34,z-.025,"#f6dfae");
+        if(open<=0||x0>12) [[m-w,m-.01],[m+.01,m+w]].forEach(([p,q])=>{ wall(p,.02,q,2.34,z-.03,"#d9dce0"); wall(p+.12,1.05,q-.12,2.15,z-.035,c); }); });
+    }
+  }
+  function doorLeaves(xn,z,open,lit){ CAR_DOORS.forEach(d=>{ const m=xn+d, w=.68, s=open*.66; [[m-w-s,m-.01-s],[m+.01+s,m+w+s]].forEach(([p,q])=>{ wall(p,.02,q,2.34,z-.04,"#d9dce0"); wall(p+.12,1.05,q-.12,2.15,z-.045,lit>.45?"#ffe2a6":"#8fa3b4"); }); }); }
+  function stationBoard(t,flash){ // Anzeigetafel
+    const x0=-1.7, x1=4.1, z=.78, y0=2.62, y1=3.72, n=announced(t), dead=n>=NEVER, late=n>5;
+    [-1.2,3.6].forEach(x=>lineTo3([x,0,z],[x,3.8,z],.09,"#3a4049"));
+    sideWall(x0,y0,z,y1,z+.25,"#0b0e14"); wall(x0-.06,y0-.06,x1+.06,y1+.06,z,"#cfd4da"); wall(x0,y0,x1,y1,z-.01,"#0d1a4a"); wall(x0,y1-.27,x1,y1,z-.015,"#16286b");
+    const L=(s,x,y,h,c,al="left")=>{ cx.save(); const a=spot(x,y,z-.02), b=spot(x+1,y,z-.02), q=spot(x,y+1,z-.02); cx.transform((b.x-a.x)/100,(b.y-a.y)/100,(a.x-q.x)/100,(a.y-q.y)/100,a.x,a.y); cx.font=`700 ${h*100}px 'Barlow Condensed',sans-serif`; cx.textAlign=al; cx.textBaseline="middle"; cx.fillStyle=c; cx.fillText(s,0,0); cx.restore(); };
+    L("Abfahrt",x0+.12,y1-.135,.2,"#aebcf0"); L("Gleis 3",x1-.12,y1-.135,.2,"#aebcf0","right");
+    L("17:04",x0+.12,y1-.52,.36,"#fff"); L("RE 5  Promillingen",x0+1.08,y1-.52,.32,dead?"#8f9ac9":"#fff");
+    if(dead) lineTo3([x0+1.05,y1-.53,z-.03],[x1-.2,y1-.53,z-.03],.035,"#ff6a5c");
+    if(n){ const c=dead?"#ff5a4c":late?"#ffcf3f":"#7dffa6"; if(flash>0){ cx.globalAlpha=flash*.55; wall(x0,y0,x1,y0+.42,z-.018,c); cx.globalAlpha=1; } L(dead?"Zug fällt aus":n<60?`ca. ${n} Min. später`:`ca. ${Math.floor(n/60)} Std. ${n%60} Min. später`,x0+.12,y0+.21,.32,c); }
+    else L("pünktlich",x0+.12,y0+.21,.32,"#7dffa6");
+    const s=spot(1.2,3.1,z); glow(s.x,s.y,3.2*s.k,"90,120,255",.1+.25*Math.max(0,flash));
+  }
+  function stationClock(t){ // Bahnhofsuhr: die Zeiger rasen im Zeitraffer
+    const x=-4.1, y=3.05, z=.6, s=spot(x,y,z), R=.44*s.k, m=17*60+4+trainMinute(t), hand=(a,l,w)=>{ cx.strokeStyle="#15171b"; cx.lineWidth=w*s.k; cx.lineCap="butt"; cx.beginPath(); cx.moveTo(s.x-Math.sin(a)*R*.18,s.y+Math.cos(a)*R*.18); cx.lineTo(s.x+Math.sin(a)*R*l,s.y-Math.cos(a)*R*l); cx.stroke(); cx.lineCap="round"; };
+    lineTo3([x,0,z],[x,2.6,z],.1,"#3a4049"); cx.fillStyle="#2b3037"; cx.beginPath(); cx.arc(s.x,s.y,R*1.12,0,7); cx.fill(); cx.fillStyle="#f7f8f4"; cx.beginPath(); cx.arc(s.x,s.y,R,0,7); cx.fill();
+    for(let i=0;i<12;i++){ const a=i*Math.PI/6; cx.strokeStyle="#15171b"; cx.lineWidth=.045*s.k; cx.beginPath(); cx.moveTo(s.x+Math.sin(a)*R*.76,s.y-Math.cos(a)*R*.76); cx.lineTo(s.x+Math.sin(a)*R*.93,s.y-Math.cos(a)*R*.93); cx.stroke(); }
+    hand(m/720*Math.PI*2,.55,.07); hand(m/60*Math.PI*2,.85,.05); glow(s.x,s.y,2.2*s.k,"235,240,255",.16);
+  }
+  Object.assign(SCENES,{
+    bahnhof:{
+      cam:"CAM 05", clock:"17:04:", time:t=>`${trainClock(t)}  Zeitraffer`, light:{glow:1,lit:.98,night:.4,side:1,cast:[.75,-.55],castA:.18,bloom:.16,mood:["#ffd9a0",.12,"#31507e",.18]},
+      value:t=>{ const n=announced(t); return n>=NEVER?["Aus","kein Zug"]:[delaySign(n),n<60?"Minuten":"Stunden"]; },
+      eye:()=>setEye(-6.6,4.1,-7.2,.55,1.28,1.2,560),
+      zone(){},
+      paint(rnd){
+        const g=cx.createLinearGradient(0,0,0,120); g.addColorStop(0,"#7fa6cf"); g.addColorStop(1,"#f0cfa4"); cx.fillStyle=g; cx.fillRect(0,0,W,H);
+        // Stadt und Bäume hinter den Gleisen
+        for(let i=0;i<22;i++){ const x=-14+i*5.4+rnd()*2, h=2.6+rnd()*3.4, w=3.5+rnd()*3, c=["#8b8f9c","#9a9490","#7d8794","#a39a8e"][i%4]; wall(x,-1,x+w,h,26+rnd()*8,c); for(let a=0;a<4;a++) for(let b=1;b<h-1;b+=1.5) if(rnd()<.6) wall(x+.4+a*w/4.4,b,x+.4+a*w/4.4+.5,b+.8,25.9,"rgba(60,70,90,.4)"); }
+        flat(-60,8.6,120,40,"#6f7f58",-.85);
+        for(let i=0;i<15;i++) bush(-9+i*3.3+rnd(),12+rnd()*3,1.5+rnd()*.8,rnd,[78,112,64],-.4);
+        // Lärmschutzwand mit Schild und Schmierereien
+        wall(-30,-.85,90,2.1,8.6,"#a59c8d"); for(let x=-30;x<90;x+=2.4){ wall(x,-.85,x+.12,2.2,8.58,"#6f6a61"); } wall(-30,2.1,90,2.22,8.55,"#d3cbbb"); for(let y=-.4;y<2.1;y+=.42) wall(-30,y,90,y+.03,8.57,"rgba(60,54,46,.25)");
+        wallText("TEE IST AUCH KEINE LÖSUNG",4.2,.95,8.5,.95,"rgba(190,60,110,.8)","italic 700 %px Barlow Condensed,sans-serif"); wallText("SV PEGEL 08",-3.6,.75,8.5,1,"rgba(40,110,150,.8)","italic 700 %px Barlow Condensed,sans-serif");
+        const nm=camOf(room).places[room.cctv.place], w=nm.length*.2+.5, X=12.6, k=1.5; [X+.5,X+w*2*k-.5].forEach(x=>lineTo3([x,-.8,7.9],[x,1.5,7.9],.12,"#4a4f57")); wall(X,.7,X+w*2*k,2.1,7.85,"#fff"); wall(X+.09,.79,X+w*2*k-.09,2.01,7.84,"#12338f"); wallText(nm,X+w*k,1.38,7.82,.9,"#fff","700 %px Barlow Condensed,sans-serif");
+        // Zwei Gleise im Schotter
+        flat(-60,1.4,120,8.6,"#7a7268",-.85); for(let i=0;i<900;i++){ const x=-10+rnd()*34, z=1.6+rnd()*6.9, s=spot(x,-.85,z); if(s.x<-5||s.x>W+5) continue; cx.fillStyle=["#8d857a","#665f56","#9c9488","#57514a"][i%4]; cx.fillRect(s.x,s.y,Math.max(1,.13*s.k),Math.max(.8,.06*s.k)); }
+        [2.95,6.6].forEach(z=>{ for(let x=-12;x<70;x+=.62) flat(x,z-1.05,x+.24,z+1.05,"#5a4a3d",-.8); [-.72,.72].forEach(d=>{ flat(-60,z+d-.05,120,z+d+.05,"#54433a",-.7); flat(-60,z+d-.02,120,z+d+.02,"#dfe3e6",-.66); }); });
+        // Bahnsteig
+        flat(-60,-16,120,1.4,"#a4a5a3"); for(let x=-14;x<60;x+=.8) flat(x,-9,x+.025,1.4,"rgba(50,52,56,.22)",.002); for(let z=-9;z<1.4;z+=.8) flat(-30,z,70,z+.025,"rgba(50,52,56,.22)",.002); speckle(4200,-12,20,-7,1.3,rnd);
+        flat(-60,1.22,120,1.4,"#c9cac6",.004); flat(-60,.72,120,.84,"#f3f3ee",.004); flat(-60,.1,120,.5,"#dcdcd4",.004); for(let x=-12;x<50;x+=.14) flat(x,.12,x+.05,.48,"rgba(90,90,84,.4)",.006);
+        // Automat, Bank, Kippenbox
+        shadow(9.6,-1.2,1,.7,0,.4); box((a,y,b)=>[9.6+a,y,-1.2+b],-.65,.65,0,2.1,-.4,.4,"#b3222b",{x:-1,z:-1}); wall(9.1,.75,9.9,1.85,-1.61,"#1c222b"); for(let a=0;a<4;a++) for(let b=0;b<4;b++) wall(9.15+a*.18,.82+b*.26,9.28+a*.18,1+b*.26,-1.62,["#f0c030","#4fa3d8","#e8e4da","#6cb35a"][(a+b)%4]); wallText("DEFEKT",9.5,1.3,-1.64,.3,"#fff","700 %px Barlow Condensed,sans-serif");
+        shadow(6.9,-2.5,1.2,.4,0,.35); for(let i=0;i<3;i++) limb([5.9,.46,-2.7+i*.17],[7.9,.46,-2.7+i*.17],.045,.045,"#8a5c34"); [6.1,7.7].forEach(x=>lineTo3([x,0,-2.5],[x,.45,-2.5],.07,"#3a4049")); limb([5.9,.85,-2.3],[7.9,.85,-2.3],.06,.06,"#8a5c34");
+      },
+      frame:frameTrain
+    }
+  });
+  function frameTrain(t){
+    const m=trainMinute(t), k=Math.min(1,Math.max(0,(m-35)/85)), dark=k*k*(3-2*k), hit=tl.steps.reduce((a,s)=>t>=s.t?Math.max(a,1-(t-s.t)/1.1):a,0), sp=tl.final.special;
+    const night=a=>{ if(a<=.01) return; cx.save(); cx.globalCompositeOperation="multiply"; cx.fillStyle=`rgb(${Math.round(255-185*a)},${Math.round(255-165*a)},${Math.round(255-115*a)})`; cx.fillRect(0,0,W,H); cx.restore(); };
+    // Fernes Gleis: Güterzug oder der falsche Zug
+    const far=sp===0?52-22*(t-tl.visit):tl.other?52-15*(t-tl.other):-200;
+    if(far>-190&&far<60){ if(sp===0){ trainBody(far,5.2,"#8d2f24",1,{freight:1}); for(let i=0;i<6;i++){ const x=far+20.6+i*13; if(x>80||x<eye.x-20) continue; const c=["#2d6fa8","#c9a227","#3f8a55","#b5473c"][i%4]; wall(x,-.7,x+12.4,-.2,5.2,"#1c1e22"); if(eye.x<x) sideWall(x+.2,-.2,5.2,2.7,8,tone(c,.7)); wall(x+.2,-.2,x+12.2,2.7,5.2,c); for(let q=x+.6;q<x+12;q+=.8) wall(q,-.1,q+.09,2.6,5.19,"rgba(0,0,0,.18)"); wallText(["BIER","NOCH MEHR BIER","KORN","PFAND"][i%4],x+6.2,1.25,5.15,1.25,"rgba(255,255,255,.9)","italic 700 %px Barlow Condensed,sans-serif"); } }
+      else trainBody(far,5.2,"#e6e8ea",2); }
+    if(sp===2&&t>tl.visit-1&&t<tl.arrive-3.5){ const u=t-tl.visit, x=u<3.2?9-2.1*u:2.28-1.9*Math.max(0,u-5), o={x,z:3.1,dir:"R",d:-1,dist:20+Math.abs(9-x),walk:u>3.2&&u<5?0:1,look:u>3.2&&u<5?1:0}; if(x>-11&&t>tl.visit-1){ eye.y+=.72; drawBeast(o,t,BEAST.cow); eye.y-=.72; if(o.look){ night(0); bubbles=[]; bubble({x:x-.9,z:3.1},"Muh.",1); } } }
+    const nose=tl.out?999:trainNose(t), here=nose<88, open=tl.out?0:Math.max(0,Math.min(easeIn((t-tl.arrive-.35)/.6),easeIn((tl.arrive+8.7-t)/.5)));
+    if(here) trainBody(nose,TRAIN_EDGE,"#c8161d",3);
+    night(dark);
+    if(sp!==0&&tl.other&&far<60&&far>-60) trainDetails(far,5.2,2,dark,0);
+    if(far<60&&far>-20) trainLamps(far,5.2);
+    const place=tl.waiting.concat(tl.seen.filter(o=>o.dir==="L")).map(o=>({o,p:pathAt(o.path,t)})).filter(q=>Math.abs(q.p.x)<16), look=o=>({...guestLook({...o,kind:null}),...(o.dir==="R"&&o.slot===4&&m>25?{beard:true,hair:m>110?"#e8e8e4":m>60?"#8f8f8c":"#4a3a2c",hat:null}:{})}), body=({o,p})=>drawPerson({...look(o),...p,dist:p.dist+40,rim:dark*.25},t);
+    if(here){
+      trainDetails(nose,TRAIN_EDGE,3,dark,open);
+      if(open>0){ TRAIN_DOORS.forEach((d,i)=>{ cx.save(); trace([[d-.68,0,TRAIN_EDGE],[d+.68,0,TRAIN_EDGE],[d+.68,2.34,TRAIN_EDGE],[d-.68,2.34,TRAIN_EDGE]]); cx.clip(); place.filter(q=>q.o.door===i&&q.p.z>TRAIN_EDGE-.05&&q.p.z<4.2&&!q.o.stays).sort((a,b)=>b.p.z-a.p.z).forEach(body); cx.restore(); }); if(nose===TRAIN_STOP) doorLeaves(nose,TRAIN_EDGE,open,dark); }
+      trainLamps(nose,TRAIN_EDGE); if(open>0) TRAIN_DOORS.forEach(d=>pool(d,.7,1.1,.7,"255,220,150",.3*open*(.3+dark)));
+    }
+    const depth=p=>toView([p.x,0,p.z])[2], list=place.filter(q=>q.p.z<=TRAIN_EDGE-.05).map(q=>({d:depth(q.p),draw:()=>body(q)}));
+    if(sp===1){ const u=1.25*(t-tl.visit); for(let i=0;i<6;i++){ const x=13-u*1.15-i*.62+(i%2)*.2, z=-2.35+(i%3)*.42; if(Math.abs(x)<14) list.push({d:toView([x,0,z])[2],draw:()=>drawPerson({x,z,ang:Math.PI,dist:u*1.15+i*.4,sway:.9,look:.13*i+.05,coat:i%2?"#1d5fb4":"#f2f2f2",stripes:i%2?"#f2f2f2":"#1d5fb4",pants:"#2a3140",skin:"#e0ac86",hair:"#5a3418",hat:i%3===0?"#1d5fb4":null,plain:1},t)}); } }
+    list.push({d:toView([-4.1,0,.6])[2],draw:()=>stationClock(t)},{d:toView([1.2,0,.78])[2],draw:()=>stationBoard(t,hit)});
+    list.sort((a,b)=>b.d-a.d).forEach(q=>q.draw()); night(dark*.32);
+    // Laternen gehen in der Dämmerung an
+    if(dark>.05) [-3,3.4,9.8,17].forEach(x=>{ const s=spot(x,4.3,-.9); glow(s.x,s.y,2.6*s.k,"255,232,190",.35*dark); pool(x,-.7,3.4,1.7,"255,222,170",.3*dark); });
+    if(hit>0||dark>.2) { const s=spot(1.2,2.85,.78); glow(s.x,s.y,2.6*s.k,announced(t)>=NEVER?"255,80,60":"255,205,80",.22*Math.max(hit,0)+.08*dark); }
+    thoughts(place,t); if(sp===1){ const x=13-1.25*1.15*(t-tl.visit)-1; if(x>-7&&x<7) bubble({x,z:-2.1},"Olé, olé, olé!",1); }
+    return place.filter(q=>q.o.no).map(({o,p})=>({no:o.no,label:o.dir==="L"?"raus":"rein",at:o.t,pts:[[-.34,0],[.34,0],[-.34,1.85],[.34,1.85]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"",lead:-.01,hold:.75}));
+  }
+
   /* ---- Kamera-Rahmen: Zähler, Uhr, Körnung ---- */
   function layer(draw){ const c=document.createElement("canvas"); c.width=Math.round(W*camScale); c.height=Math.round(H*camScale); const old=cx; cx=c.getContext("2d"); cx.scale(camScale,camScale); draw(); cx=old; return c; }
   function setupCctv(sharp){ // sharp: Obergrenze der Auflösung, sinkt auf langsamen Geräten
@@ -2778,20 +2956,20 @@
     cx.drawImage(camScene.glass,0,0,W,H);
     const label=(s,x,y,size,align,color)=>{ cx.font=`600 ${size}px 'Barlow Condensed',monospace`; cx.textAlign=align; cx.textBaseline="alphabetic"; cx.lineWidth=3; cx.lineJoin="round"; cx.strokeStyle="rgba(0,0,0,.6)"; cx.strokeText(s,x,y); cx.fillStyle=color||"#f2f4f5"; cx.fillText(s,x,y); };
     label(`${S.cam}  ${camOf(room).places[room.cctv.place]}`,18,33,23,"left");
-    label(`${S.clock}${String(Math.floor(Math.max(0,t))).padStart(2,"0")}`,18,58,20,"left","rgba(242,244,245,.8)");
+    label(S.time?S.time(t):`${S.clock}${String(Math.floor(Math.max(0,t))).padStart(2,"0")}`,18,58,20,"left","rgba(242,244,245,.8)");
     label("REC",W-18,33,23,"right"); if(!over&&Math.floor(now*1.6)%2===0){ cx.fillStyle="#ff3b30"; cx.beginPath(); cx.arc(W-66,25,7,0,7); cx.fill(); }
     const n=tl.hits.filter(o=>o.t<=t).length, left=Math.min(CAM_SECONDS,Math.ceil(CAM_SECONDS-t)), pop=1+.22*Math.max(0,hit)**2;
     cx.fillStyle="rgba(8,10,13,.66)"; cx.beginPath(); cx.roundRect(W-112,H-92,96,76,6); cx.fill();
-    cx.save(); cx.translate(W-64,H-31); cx.scale(pop,pop); cx.font="700 62px 'Barlow Condensed',sans-serif"; cx.textAlign="center"; cx.fillStyle=hit>0?"#6dffa8":"#fff"; cx.fillText(n,0,0); cx.restore();
+    cx.save(); cx.translate(W-64,H-31); cx.scale(pop,pop); const shown=S.value?S.value(t):[n]; cx.font=`700 ${S.value?String(shown[0]).length>3?37:54:62}px 'Barlow Condensed',sans-serif`; cx.textAlign="center"; cx.fillStyle=shown[0]==="Aus"?"#ff6a5c":hit>0?(S.value?"#ffcf3f":"#6dffa8"):"#fff"; cx.fillText(shown[0],0,S.value?-13:0); if(shown[1]){ cx.font="600 17px 'Barlow Condensed',sans-serif"; cx.fillStyle="rgba(255,255,255,.75)"; cx.fillText(shown[1],0,6); } cx.restore();
     if(!over){ cx.fillStyle="rgba(255,255,255,.25)"; cx.fillRect(18,H-24,W-150,4); cx.fillStyle=left<=5?"#ff4b40":"#fff"; cx.fillRect(18,H-24,(W-150)*Math.max(0,t)/CAM_SECONDS,4); label(`noch ${left} s`,18,H-33,21,"left",left<=5?"#ff7a70":"#f2f4f5"); }
-    else { cx.save(); cx.globalAlpha=Math.min(1,(now-CAM_SECONDS)*5); cx.textAlign="center"; cx.font="italic 700 108px 'Barlow Condensed',sans-serif"; cx.fillStyle="#fff"; cx.fillText(tl.final.n,W/2,H/2+18); cx.font="600 30px Barlow,sans-serif"; cx.fillText(camUnits(room,tl.final.n),W/2,H/2+60); cx.restore(); }
+    else { cx.save(); cx.globalAlpha=Math.min(1,(now-CAM_SECONDS)*5); cx.textAlign="center"; cx.font="italic 700 108px 'Barlow Condensed',sans-serif"; cx.fillStyle="#fff"; cx.fillText(S.value?delaySign(tl.final.n):tl.final.n,W/2,H/2+18); cx.font="600 30px Barlow,sans-serif"; cx.fillText(S.value?(tl.out?"Wir bitten um Entschuldigung":delayText(tl.final.n)+" Verspätung"):camUnits(room,tl.final.n),W/2,H/2+60); cx.restore(); }
   }
   function cctvTally(t){
-    const s=tl.seen.filter(o=>o.t<=t), C=camOf(room), first=s[0], f=tl.final, came=f.special<3&&t>=tl.visit-.6, mine=hasBet(room,uid)?me().pick[0]:"", side=sidesOf(C).tally;
+    const s=tl.seen.filter(o=>o.t<=t), C=camOf(room), first=C.delay?(t>=STEP_T[0]?tl.final:null):s[0], f=tl.final, came=f.special<3&&t>=tl.visit-.6, mine=hasBet(room,uid)?me().pick[0]:"", side=sidesOf(C).tally;
     const row=(name,val,keys)=>`<div class="row${keys.includes(mine)&&mine?" mine":""}"><span class="nm">${name}</span><span class="st">${val}</span></div>`, count=d=>s.filter(o=>o.dir===d).length;
     return row(side[0],count("L"),"LDR")+row(side[1],count("R"),"LDR")+(room.cctv.cam==="crossing"?row("Aus der Seitenstraße",count("S"),""):"")+
       row(C.firstTitle,!first?"noch offen":C.firsts?C.firsts[first.color][0]:`<span class="swatch"><i style="background:${CAM_COLORS[first.color][2]};"></i>${CAM_COLORS[first.color][0]}</span>`,"C")+
-      row("Wer kommt noch vorbei?",came?C.visits[f.special]:t>=CAM_SECONDS?"Niemand":"noch offen","S");
+      row(C.visitTitle||"Wer kommt noch vorbei?",came?C.visits[f.special]:t>=CAM_SECONDS?(C.delay?"Nichts":"Niemand"):"noch offen","S");
   }
   const STAGE={cctv:{setup:setupCctv,frame:frameCctv},horses:{setup:setupHorses,frame:frameHorses},roulette:{setup:setupRoulette,frame:frameRoulette}};
   let rafId=0;
@@ -2908,7 +3086,7 @@
       $("finalScore").textContent=r.horses[f.order[0]].name;
       $("finalTeams").textContent=f.order.slice(1).map((h,k)=>`${k+2}. ${r.horses[h].name}`).join(", ");
     } else if(g==="roulette"){ $("finalScore").textContent=f.number; $("finalTeams").textContent=numText(f.number); }
-    else if(g==="cctv"){ $("finalScore").textContent=f.n; $("finalTeams").textContent=`${camUnits(r,f.n)}${g==="cctv"&&r.cctv.cam==="club"?" ":", "}${sidesOf(camOf(r)).result(f.left,f.right)}`; }
+    else if(g==="cctv"){ const D=camOf(r).delay; $("finalScore").textContent=D?delaySign(f.n):f.n; $("finalTeams").textContent=`${D?(f.n>=NEVER?"Kein Zug":f.n<60?camUnits(r,f.n)+" Verspätung":"Stunden Verspätung"):camUnits(r,f.n)}${g==="cctv"&&r.cctv.cam==="club"?" ":", "}${sidesOf(camOf(r)).result(f.left,f.right)}`; }
     else { $("finalScore").textContent=`${f.h}:${f.a}`; $("finalTeams").textContent=`${r.home.name} – ${r.away.name}`; }
     const box=$("outcomeBox");
     box.className="outcome"+(s.status==="won"?" win":s.status==="lost"?" lose":"");
