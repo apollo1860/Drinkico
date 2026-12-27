@@ -612,9 +612,14 @@
     while(out.length<n) out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
     return out;
   }
+  // Im Raum: Bundesliga oder ein Länderspiel mit Deutschland. Gegner, bei denen alles klar wäre, fallen raus.
+  function drawGermany(){
+    const all=LEAGUES["Länderspiele"], de=all.find(t=>t.name==="Deutschland"), foe=pickFrom(all.filter(t=>t!==de&&de.elo-t.elo<400));
+    return Math.random()<0.5?[de,foe]:[foe,de];
+  }
   function drawMatch(special){
     for(let i=0;;i++){
-      const [home,away]=drawTeams(2,pickFrom(Object.keys(LEAGUES)));
+      const [home,away]=Math.random()<1/3?drawGermany():drawTeams(2,"Bundesliga");
       if(special!=="underdog" || Math.abs(home.elo-away.elo)>=150 || i>200) return fixture(home,away,special);
     }
   }
@@ -1478,11 +1483,14 @@
     return rows(MARKETS,p=>p==="1"||p==="FH"?esc(r.home.name):p==="2"||p==="FA"?esc(r.away.name):p==="X"?"Unentschieden":PICKS[p].btn);
   }
 
-  // Der Host kann die Disziplin tauschen, solange noch niemand getippt hat
-  $("eventHead").addEventListener("click",e=>{ if(e.target.id==="camSwap") patch(drawRound("cctv",room.special)); });
+  // Der Host kann die Disziplin tauschen (nicht die Kamera), solange noch niemand getippt hat
+  $("eventHead").addEventListener("click",e=>{ if(e.target.id==="camSwap"&&mode==="single") patch(drawRound("cctv",room.special)); });
   $("gamePick").addEventListener("click",e=>{
     const b=e.target.closest("button"); if(!b||b.disabled||b.dataset.game===gameOf(room)||timesPlayed(room.played,b.dataset.game)>=MAX_PER_GAME) return;
-    patch(drawRound(b.dataset.game,room.special));
+    const upd=drawRound(b.dataset.game,room.special), plan=room.cctv||room.camPlan||null;
+    // Die Kamera ist je Wette ausgelost: Hin- und Herschalten bringt keine andere
+    if(b.dataset.game==="cctv"&&plan) Object.assign(upd,{cctv:plan,odds:camOdds(plan.cam,CAMS[plan.cam].busy[plan.busy][0]).odds});
+    patch(Object.assign(upd,{camPlan:upd.cctv||plan}));
   });
 
   function renderLobby(){
@@ -1499,7 +1507,7 @@
           <div class="t">${sh.away}<span>${esc(r.away.name)}</span></div></div>`;
       } else {
         const headline=g==="horses"?[esc(r.race),"Sechs Pferde, ein Sieger"]:g==="cctv"?[camOf(r).places[r.cctv.place],camBrief(r).when]:["Roulette","Fällt die Null, gewinnt nur die Null"];
-        $("eventHead").innerHTML=`<div class="race">${icon(GAMES[g].icon)}<div><b>${headline[0]}</b><span>${headline[1]}</span></div>${g==="cctv"?`<button id="camSwap">Andere Kamera</button>`:""}</div>`;
+        $("eventHead").innerHTML=`<div class="race">${icon(GAMES[g].icon)}<div><b>${headline[0]}</b><span>${headline[1]}</span></div>${g==="cctv"&&!multi?`<button id="camSwap">Andere Kamera</button>`:""}</div>`;
       }
       renderSpecial("lobbySpecial",r);
       $("lobbyCode").textContent=roomCode||"";
@@ -1517,7 +1525,6 @@
       return `<div class="row${p.online?"":" off"}"><span class="nm">${esc(p.name)}${pid===uid?" (du)":""}</span>${pid===host?`<span class="tag">Host</span>`:""}<span class="st${p.online&&bet?" ok":""}">${st}</span></div>`;
     }).join("");
     $("readyCount").textContent=`${ready.length} von ${on.length} bereit`;
-    if($("camSwap")) show("camSwap",host===uid && !named(r).some(pid=>hasBet(r,pid)));
     show("roundLine",true); show("gamePick",host===uid && !named(r).some(pid=>hasBet(r,pid)),"flex");
     $("roundLine").textContent=`Wette ${roundPos(r)} von ${ROUND_LENGTH}`;
     $("gamePick").innerHTML=Object.keys(GAMES).map(g=>`<button data-game="${g}" class="${g===gameOf(r)?"on":""}"${timesPlayed(r.played,g)>=MAX_PER_GAME?` disabled title="Schon ${MAX_PER_GAME}-mal gespielt"`:""}>${icon(GAMES[g].icon)}${GAMES[g].title}</button>`).join("");
@@ -2918,7 +2925,7 @@
   $("newRoundBtn").addEventListener("click",()=>{
     const r=room, round=(r.round||1)+1, played=playedAfter(r);
     const keys=Object.keys(SPECIALS).filter(k=>k!=="last"||online(r).length>1);
-    const upd=Object.assign({},drawRound(nextGame(gameOf(r),played),rollSpecial(round,r.special,keys)),{round, played, state:{phase:"lobby"}, gifts:null});
+    const upd=Object.assign({},drawRound(nextGame(gameOf(r),played),rollSpecial(round,r.special,keys)),{round, played, camPlan:null, state:{phase:"lobby"}, gifts:null});
     Object.keys(r.players||{}).forEach(pid=>{
       if(!r.players[pid].online){ upd[`players/${pid}`]=null; return; } // kann mit dem Code jederzeit zurückkommen
       ["pick","stake","betAt","confirmedReveal","confirmedResult"].forEach(k=>{ upd[`players/${pid}/${k}`]=null; });
