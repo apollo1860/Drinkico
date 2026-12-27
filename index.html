@@ -98,6 +98,7 @@
   .odd-btn.selected{background:var(--red);color:#fff;}
   .odd-btn.selected .val{color:#fff;}
   .odds-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 var(--pad) 14px;}
+  .brief{padding:13px var(--pad) 14px;} .brief p{margin:0;font-size:15px;line-height:1.42;color:var(--ink-2);} .brief p+p{margin-top:10px;} .brief b{display:block;font-weight:600;color:var(--ink);} .brief strong{font-weight:600;color:var(--ink);}
   .odds-row.exact{grid-template-columns:repeat(4,minmax(0,1fr));} .odds-row.exact .odd-btn{padding:0 9px;}
   .odd-btn span{text-align:left;}
   .odds-row.three .odd-btn span{text-align:center;}
@@ -825,33 +826,52 @@
   /* visits: drei Überraschungen; counted = so viele davon zählen mit, die übrigen laufen nur durchs Bild.
      sides: was die Richtungen L und R in dieser Aufnahme bedeuten. */
   const LEFT_RIGHT={title:"Mehr von",short:["links","rechts"],long:["Mehr von links","Mehr von rechts"],even:"Links und rechts gleich viele",tally:["Von links","Von rechts"],result:(l,r)=>`davon ${l} von links und ${r} von rechts`};
+  // busy: je Stufe die Wahrscheinlichkeit pro Zeitfenster und Gründe [Tag, Lage], die genau dazu passen
   const CAMS={
     crossing:{unit:["Fahrzeug","Fahrzeuge"], firstTitle:"Farbe des ersten Fahrzeugs", first:c=>`Erstes Fahrzeug ${c[1]}`, counted:3,
       visits:["Polizei","Traktor","Döner auf Scooter","Nichts davon"], says:["Blaulicht! Da hat es jemand eilig.","Ein Traktor! Und er gibt Vollgas.","Der Döner fährt heute Scooter. Zählt mit!"],
       places:["Ampel vorm Getränkemarkt","Kreuzung Bielefeld (angeblich)","Kreuzung Kater Straße","Ecke Promilleweg"],
-      busy:[[0.4,"ruhig"],[0.5,"normal"],[0.6,"Feierabend"]], about:(b,sky)=>`Alles mit Rädern zählt. Verkehr: ${b}${SKIES[sky||0]}`, start:"Die Aufnahme läuft. Mitzählen!"},
+      clock:"18:47", see:"Eine Kreuzung mit Ampel. Alles mit Rädern zählt, sobald es in der Mitte ankommt: Autos, Busse, Zweiräder, auch der Scooter. Fußgänger zählen nicht.",
+      busy:[[0.4,[["Sonntag", "Die meisten sind längst zu Hause, auf der Straße ist wenig los."], ["Mittwoch", "Weiter oben ist eine Baustelle, viele fahren heute außen rum."], ["Montag", "In den Ferien ist die halbe Stadt verreist."]]],
+        [0.5,[["Dienstag", "Ganz normaler Berufsverkehr, nichts Besonderes los."], ["Donnerstag", "Verkehr wie immer, die Ampel hat es halbwegs im Griff."], ["Samstag", "Ein paar Einkäufe, ein paar Ausflüge, alles im Rahmen."]]],
+        [0.6,[["Freitag", "Feierabend und Wochenende gleichzeitig, alle wollen nach Hause."], ["Samstag", "Das Heimspiel ist gerade aus, das halbe Stadion rollt hier durch."], ["Donnerstag", "Getränke Holger hat Bierkästen im Angebot, alle wollen hin."]]]], start:"Die Aufnahme läuft. Mitzählen!"},
     doener:{unit:["Gast","Gäste"], firstTitle:"Jacke des ersten Gasts", first:c=>`Erster Gast in ${c[0]}`, counted:2,
       visits:["Polizist","Hasenkostüm","Fuchs","Nichts davon"], says:["Die Streife hat auch Hunger.","Ein Hase. Um diese Uhrzeit. Ohne Worte.","Der Fuchs hat die Knoblauchsoße gerochen."],
       places:["Dönerwetter","Spießbürger","Scharf mit alles","Spieß um Spieß"],
-      busy:[[0.4,"müde"],[0.5,"normal"],[0.6,"Disco gerade aus"]], about:b=>`3 Uhr nachts. Es zählt, wer reingeht. Andrang: ${b}`, start:"3 Uhr nachts. Wer hat noch Hunger?"},
+      clock:"3:12", see:"Der Eingang eines Dönerladens. Es zählt, wer durch die Tür reingeht. Wer nur vorbeiläuft oder draußen isst, zählt nicht.",
+      busy:[[0.4,[["Nacht auf Mittwoch", "Mitten in der Woche ist um diese Zeit kaum jemand unterwegs."], ["Nacht auf Montag", "Morgen müssen alle früh raus, die Straßen sind leer."], ["Nacht auf Dienstag", "Es nieselt, und die Bars haben heute zu."]]],
+        [0.5,[["Nacht auf Freitag", "Ein paar Leute kommen aus den Kneipen, wie immer donnerstags."], ["Nacht auf Samstag", "Übliches Wochenende, der Spieß dreht sich, die Leute kommen."], ["Nacht auf Donnerstag", "Die Spätschicht hat Feierabend und Hunger."]]],
+        [0.6,[["Nacht auf Sonntag", "Die Disco nebenan hat gerade zugemacht, jetzt haben alle Hunger."], ["Nacht auf Donnerstag", "1-€-Shot-Aktion in der Bar gegenüber. Die Folgen stehen jetzt hier an."], ["Nacht auf Samstag", "Das Stadtfest ist vorbei, und der Döner kostet heute nur 4 €."]]]], start:"3 Uhr nachts. Wer hat noch Hunger?"},
     blitzer:{unit:["Blitzer-Foto","Blitzer-Fotos"], firstTitle:"Farbe des ersten Rasers", first:c=>`Erster Raser ${c[1]}`, counted:2,
       visits:["Polizei geblitzt","Traktor geblitzt","Kuh","Nichts davon"], says:["Geblitzt: die Polizei. Das wird peinlich.","Ein Traktor mit über 100? Respekt.","Eine Kuh! Sie hält sich ans Tempolimit."],
       places:["Starenkasten Günther","Bitte lächeln, B 299","Blitzdings am Ortsausgang","Landstraße Bleifuß"],
-      busy:[[0.3,"brav"],[0.4,"normal"],[0.5,"Bleifuß"]], about:b=>`Erlaubt sind 100. Es zählt, wer geblitzt wird. Fahrweise: ${b}`, start:"Der Blitzer ist scharf."},
+      clock:"14:26", see:"Eine Landstraße mit Blitzer, erlaubt sind 100. Es zählt nur, wer schneller ist und geblitzt wird. Wer sich ans Limit hält, fährt einfach durch.",
+      busy:[[0.3,[["Mittwoch", "Im Radio wurde vor dem Blitzer gewarnt, fast alle bremsen."], ["Sonntag", "Ausflugswetter, die meisten zuckeln gemütlich vorbei."], ["Dienstag", "Hinter der Kurve steht eine Streife, das spricht sich rum."]]],
+        [0.4,[["Donnerstag", "Normaler Nachmittag, ein paar haben es immer eilig."], ["Samstag", "Wer hier wohnt, kennt den Blitzer. Der Rest nicht."], ["Montag", "Übliche Mischung aus Brav und Bleifuß."]]],
+        [0.5,[["Freitag", "Alle wollen ins Wochenende, und zwar sofort."], ["Montag", "Der Blitzer steht erst seit heute hier, das weiß noch niemand."], ["Samstag", "In zehn Minuten ist Anpfiff, und alle sind spät dran."]]]], start:"Der Blitzer ist scharf."},
     club:{unit:["Gast kommt rein","Gäste kommen rein"], countTitle:"Wie viele kommen rein?", noun:"Gäste", firstTitle:"Jacke der ersten Person", first:c=>`Erste Person in ${c[0]}`, counted:2,
       sides:{title:"Der Türsteher",short:["Mehr rein","Mehr raus"],long:["Mehr rein als abgewiesen","Mehr abgewiesen als rein"],even:"Gleich viele rein wie abgewiesen",tally:["Reingelassen","Abgewiesen"],result:(l,r)=>`und ${r} abgewiesen`},
       visits:["Braut in spe","Mann im Bademantel","Oma mit Rollator","Nichts davon"], says:["Junggesellinnenabschied! Die Braut ist da.","Im Bademantel? Mutig.","Die Oma zieht um die Häuser."],
       places:["Club Pegelstand","Schall & Rausch","Zum letzten Taxi","Filmriss"],
-      busy:[[0.4,"streng"],[0.5,"normal"],[0.6,"gut gelaunt"]], about:b=>`10 Leute, ein Türsteher. Laune: ${b}`, start:"Der Türsteher schaut genau hin."},
+      clock:"1:34", see:"Zehn Leute stehen vor dem Club an, der Türsteher entscheidet bei jedem einzeln. Es zählt, wer rein darf. Wer abgewiesen wird, zählt fürs Gegenteil.",
+      busy:[[0.4,[["Samstag", "Drinnen ist es schon rappelvoll, der Türsteher lässt kaum jemanden rein."], ["Freitag", "Sein Verein hat verloren. Entsprechend ist die Laune."], ["Mittwoch", "Geschlossene Gesellschaft, eigentlich nur mit Einladung."]]],
+        [0.5,[["Freitag", "Normaler Abend, der Türsteher schaut auf Schuhe und Pegel."], ["Samstag", "Gut besucht, aber noch Platz. Mal so, mal so."], ["Donnerstag", "Der Türsteher ist neu und würfelt innerlich."]]],
+        [0.6,[["Mittwoch", "1-€-Shot-Aktion, der Chef will die Hütte voll haben."], ["Donnerstag", "Studentenparty, fast alle dürfen rein."], ["Dienstag", "Drinnen tanzen erst drei Leute, da wird jeder Gast gebraucht."]]]], start:"Der Türsteher schaut genau hin."},
     markt:{unit:["Person","Personen"], countTitle:"Wie viele kommen raus?", firstTitle:"Was schleppt die erste Person raus?", firsts:GOODS, first:c=>`Zuerst: ${c[0]}`, counted:2,
       sides:{title:"Wer ist in der Überzahl?",short:["Mehr Frauen","Mehr Männer"],long:["Mehr Frauen als Männer","Mehr Männer als Frauen"],even:"Gleich viele Frauen und Männer",tally:["Frauen","Männer"],result:(l,r)=>`davon ${l} ${l===1?"Frau":"Frauen"} und ${r} ${r===1?"Mann":"Männer"}`},
       visits:["Ladendiebstahl","Jemand im Pyjama","Wagen haut ab","Nichts davon"], says:["Alarm! Da hat jemand das Bezahlen vergessen.","Im Pyjama zum Einkaufen. Vorbildlich.","Da macht sich ein Einkaufswagen selbstständig!"],
       places:["Kaufrausch","Pfandtastisch","Prost & Preis","Korn & Kümmel"],
-      busy:[[0.4,"ruhig"],[0.5,"normal"],[0.6,"Feierabend"]], about:b=>`Es zählt, wer aus dem Supermarkt rauskommt. Andrang: ${b}`, start:"Gleich geht die Tür auf."},
+      clock:"17:52", see:"Vorn am Supermarkt sind zwei Türen. Es zählt nur, wer aus dem Ausgang kommt. Wer beim Eingang reingeht, zählt nicht.",
+      busy:[[0.4,[["Mittwoch", "Mitten in der Woche ist abends wenig los."], ["Montag", "Alle haben am Samstag groß eingekauft, die Kühlschränke sind voll."], ["Dienstag", "Die Kartenzahlung streikt, an der Kasse geht es kaum voran."]]],
+        [0.5,[["Donnerstag", "Normaler Feierabend, zwei Kassen sind offen."], ["Dienstag", "Die üblichen Einkäufe auf dem Heimweg."], ["Samstag", "Der große Ansturm war mittags, jetzt läuft es normal."]]],
+        [0.6,[["Freitag", "Morgen ist Feiertag, alle kaufen ein, als käme der Weltuntergang."], ["Samstag", "Heute Abend ist Länderspiel, Bier und Chips gehen weg wie nichts."], ["Donnerstag", "Bier im Angebot für 9,99 €, das hat sich rumgesprochen."]]]], start:"Gleich geht die Tür auf."},
     wild:{unit:["Tier","Tiere"], firstTitle:"Welches Tier kommt zuerst?", firsts:BEASTS, first:c=>`${c[0]} zuerst`, counted:2,
       visits:["Einhorn","Bigfoot","Verirrter Wanderer","Nichts davon"], says:["Ein Einhorn! Wer hat was getrunken?","Bigfoot! Und wieder ist das Bild unscharf.","Da sucht jemand den Heimweg."],
       places:["Wildkamera Hinterholz 8","Lichtung Kräuterschnaps","Hirschtränke","Revier Waidmannsdurst"],
-      busy:[[0.4,"still"],[0.5,"normal"],[0.6,"tierisch was los"]], about:b=>`Nachts im Wald. Jedes Tier zählt. Betrieb: ${b}`, start:"Psst. Gleich kommt was."}
+      clock:"4:08", see:"Eine Wildkamera im Wald. Jedes Tier zählt, das über die Linie in der Mitte läuft. Menschen zählen nicht.",
+      busy:[[0.4,[["Nacht auf Sonntag", "Im Nachbardorf ist Schützenfest, der Lärm hält viele Tiere fern."], ["Nacht auf Dienstag", "Hier war gerade erst jemand mit Hund, die Tiere sind vorsichtig."], ["Nacht auf Montag", "Es ist kalt, die meisten bleiben im Dickicht."]]],
+        [0.5,[["Nacht auf Mittwoch", "Normale Nacht am Wildwechsel."], ["Nacht auf Freitag", "Es ist ruhig im Wald, ab und zu knackt es."], ["Nacht auf Donnerstag", "Die üblichen Verdächtigen drehen ihre Runde."]]],
+        [0.6,[["Nacht auf Samstag", "Vollmond, da ist der halbe Wald auf den Beinen."], ["Nacht auf Montag", "Nach dem Grillfest liegen hier noch Reste. Das riecht man weit."], ["Nacht auf Donnerstag", "Jemand hat eine Kiste Äpfel stehen lassen. Buffet!"]]]], start:"Psst. Gleich kommt was."}
   };
   const sidesOf=C=>C.sides||LEFT_RIGHT, firstsOf=C=>C.firsts||CAM_COLORS;
   // Zeitfenster: t = Zeitpunkt des Zählens, dir = Richtung ("?" wird ausgelost), sure = immer besetzt, q = Schlange an der Ampel
@@ -872,6 +892,12 @@
   function queueCar(k,lane){
     const d=STOP_LINE+QUEUE_GAP*k, go=(lane==="S"?GREEN.side:GREEN.main2+(lane==="R"?0.35:0))+0.45+0.85*k, ramp=CAR_V*CAR_V/(2*CAR_A);
     return {rest:-d, go, stop:lane==="S"?-1+k*1.8:13.8+k*1.8, t:go+(d<=ramp?Math.sqrt(2*d/CAR_A):CAR_V/CAR_A+(d-ramp)/CAR_V)};
+  }
+  const camMean=(cam,busy)=>Math.round(CAM_SLOTS[cam].reduce((a,s)=>a+(s.sure?1:busy),0)); // so viele sind im Schnitt zu erwarten
+  function camBrief(r){ // vor dem Wetten: was man sieht, was zählt und warum die Quoten so stehen
+    const c=r.cctv, C=camOf(r), [p,why]=C.busy[c.busy], [day,text]=why[c.why||0], n=camMean(c.cam,p), usual=camMean(c.cam,C.busy[1][0]);
+    const amount=c.cam==="club"?`etwa ${n} von 10 kommen rein`:`etwa ${n} ${C.unit[1]}`;
+    return {when:`${day}, ${C.clock} Uhr${SKIES[c.cam==="crossing"&&c.sky||0]}`, see:C.see, why:text, expect:`Erwartet: ${amount}, ${n===usual?"so viel wie üblich":`sonst sind es ${usual}`}.`};
   }
   function camOdds(cam,busy){
     let total=[1], diff={0:1};
@@ -898,7 +924,7 @@
   function drawCctv(){
     if(!camBag.length) camBag=Object.keys(CAMS).sort(()=>Math.random()-0.5);
     const cam=camBag.pop(), busy=Math.floor(Math.random()*3), {odds,lines}=camOdds(cam,CAMS[cam].busy[busy][0]);
-    return {cctv:{cam,busy,lines,sky:Math.floor(Math.random()*SKIES.length),place:Math.floor(Math.random()*CAMS[cam].places.length)}, odds};
+    return {cctv:{cam,busy,lines,sky:Math.floor(Math.random()*SKIES.length),why:Math.floor(Math.random()*3),place:Math.floor(Math.random()*CAMS[cam].places.length)}, odds};
   }
   const camOf=r=>CAMS[(r.cctv||{}).cam]||CAMS.crossing;
   const camUnits=(r,n)=>camOf(r).unit[n===1?0:1];
@@ -1352,7 +1378,8 @@
     if(g==="cctv"){
       const C=camOf(r), lbl=p=>p[0]==="C"&&!C.firsts?`<span class="swatch"><i style="background:${CAM_COLORS[p[1]][2]};"></i>${cctvLabel(r,p,true)}</span>`:cctvLabel(r,p,true);
       const exact=Object.keys(r.odds).filter(k=>k[0]==="E").sort((a,b)=>a.slice(1)-b.slice(1));
-      return sec(C.countTitle||`Wie viele ${C.unit[1]}?`,`<div class="odds-row two">${["O0","U0","O1","U1"].map(p=>btn(p,lbl(p))).join("")}</div>`)+
+      const b=camBrief(r);
+      return `<section class="sec brief"><p><b>Das siehst du</b>${b.see}</p><p><b>Die Lage heute</b>${b.why} <strong>${b.expect}</strong></p></section>`+sec(C.countTitle||`Wie viele ${C.unit[1]}?`,`<div class="odds-row two">${["O0","U0","O1","U1"].map(p=>btn(p,lbl(p))).join("")}</div>`)+
         rows([[sidesOf(C).title,["L","D","R"]],[C.firstTitle,firstsOf(C).map((_,i)=>"C"+i)],["Wer kommt noch vorbei?",["S0","S1","S2","S3"]]],lbl)+
         sec("Genaue Anzahl",`<div class="odds-row exact">${exact.map(p=>btn(p,lbl(p))).join("")}</div>`);
     }
@@ -1379,7 +1406,7 @@
           <div class="mid">${l?`<div class="score">${l.curH}:${l.curA}</div><div class="min"><span class="livedot"></span>${l.minute}. Minute</div>`:"gegen"}</div>
           <div class="t">${sh.away}<span>${esc(r.away.name)}</span></div></div>`;
       } else {
-        const headline=g==="horses"?[esc(r.race),"Sechs Pferde, ein Sieger"]:g==="cctv"?[camOf(r).places[r.cctv.place],camOf(r).about(camOf(r).busy[r.cctv.busy][1],r.cctv.sky)]:["Roulette","Fällt die Null, gewinnt nur die Null"];
+        const headline=g==="horses"?[esc(r.race),"Sechs Pferde, ein Sieger"]:g==="cctv"?[camOf(r).places[r.cctv.place],camBrief(r).when]:["Roulette","Fällt die Null, gewinnt nur die Null"];
         $("eventHead").innerHTML=`<div class="race">${icon(GAMES[g].icon)}<div><b>${headline[0]}</b><span>${headline[1]}</span></div>${g==="cctv"?`<button id="camSwap">Andere Kamera</button>`:""}</div>`;
       }
       renderSpecial("lobbySpecial",r);
