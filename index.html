@@ -1259,7 +1259,7 @@
     horses:{icon:"i-shoe",title:"Pferderennen",count:"Start in",build:buildHorses},
     roulette:{icon:"i-wheel",title:"Roulette",count:"Die Kugel rollt in",build:buildRoulette},
     cctv:{icon:"i-cam",title:"CCTV",count:"Aufnahme startet in",build:buildCctv},
-    dvd:{icon:"i-disc",title:"DVD",count:"Der Beamer startet in",build:buildDvd}
+    dvd:{icon:"i-disc",title:"DVD",max:1,count:"Der Beamer startet in",build:buildDvd}
   };
   const gameOf=r=>GAMES[r.game]?r.game:"football";
   const buildTimeline=r=>GAMES[gameOf(r)].build(r);
@@ -1272,8 +1272,8 @@
     if(game==="dvd") return Object.assign(base,drawDvd());
     return Object.assign(base,drawMatch(special));
   }
-  // Eine Spielrunde: jede Disziplin kommt höchstens MAX_PER_GAME-mal dran, danach geht es von vorn los
-  const MAX_PER_GAME=2, ROUND_LENGTH=MAX_PER_GAME*Object.keys(GAMES).length;
+  // Eine Spielrunde: jede Disziplin kommt höchstens maxPlays-mal dran (zweimal, DVD einmal), danach geht es von vorn los
+  const maxPlays=g=>GAMES[g].max||2, ROUND_LENGTH=Object.keys(GAMES).reduce((n,g)=>n+maxPlays(g),0);
   const timesPlayed=(played,g)=>+(played||{})[g]||0;
   const roundPos=r=>Object.keys(GAMES).reduce((n,g)=>n+timesPlayed(r.played,g),0)+1;
   function playedAfter(r){ // Stand nach der laufenden Wette, leer = neue Spielrunde
@@ -1281,7 +1281,7 @@
     return Object.assign({},r.played,{[gameOf(r)]:timesPlayed(r.played,gameOf(r))+1});
   }
   function nextGame(cur,played){ // was am seltensten dran war, möglichst nicht zweimal nacheinander
-    const free=Object.keys(GAMES).filter(g=>timesPlayed(played,g)<MAX_PER_GAME), other=free.filter(g=>g!==cur), list=other.length?other:free, min=Math.min(...list.map(g=>timesPlayed(played,g)));
+    const free=Object.keys(GAMES).filter(g=>timesPlayed(played,g)<maxPlays(g)), other=free.filter(g=>g!==cur), list=other.length?other:free, min=Math.min(...list.map(g=>timesPlayed(played,g)));
     return pickFrom(list.filter(g=>timesPlayed(played,g)===min));
   }
 
@@ -1682,7 +1682,7 @@
   // Der Host kann die Disziplin tauschen (nicht die Kamera), solange noch niemand getippt hat
   $("eventHead").addEventListener("click",e=>{ if(e.target.id==="camSwap"&&mode==="single") patch(drawRound("cctv",room.special)); });
   $("gamePick").addEventListener("click",e=>{
-    const b=e.target.closest("button"); if(!b||b.disabled||b.dataset.game===gameOf(room)||timesPlayed(room.played,b.dataset.game)>=MAX_PER_GAME) return;
+    const b=e.target.closest("button"); if(!b||b.disabled||b.dataset.game===gameOf(room)||timesPlayed(room.played,b.dataset.game)>=maxPlays(b.dataset.game)) return;
     const upd=drawRound(b.dataset.game,room.special), plan=room.cctv||room.camPlan||null;
     // Die Kamera ist je Wette ausgelost: Hin- und Herschalten bringt keine andere
     if(b.dataset.game==="cctv"&&plan) Object.assign(upd,{cctv:plan,odds:camOdds(plan.cam,CAMS[plan.cam].busy[plan.busy][0]).odds});
@@ -1727,7 +1727,7 @@
     $("readyCount").textContent=`${ready.length} von ${on.length} bereit`;
     show("roundLine",true); show("gamePick",host===uid && !named(r).some(pid=>hasBet(r,pid)),"flex");
     $("roundLine").textContent=`Wette ${roundPos(r)} von ${ROUND_LENGTH}`;
-    $("gamePick").innerHTML=Object.keys(GAMES).map(g=>`<button data-game="${g}" class="${g===gameOf(r)?"on":""}"${timesPlayed(r.played,g)>=MAX_PER_GAME?` disabled title="Schon ${MAX_PER_GAME}-mal gespielt"`:""}>${icon(GAMES[g].icon)}${GAMES[g].title}</button>`).join("");
+    $("gamePick").innerHTML=Object.keys(GAMES).map(g=>`<button data-game="${g}" class="${g===gameOf(r)?"on":""}"${timesPlayed(r.played,g)>=maxPlays(g)?` disabled title="Schon ${maxPlays(g)}-mal gespielt"`:""}>${icon(GAMES[g].icon)}${GAMES[g].title}</button>`).join("");
     // Nur der Host startet — so können Freunde in Ruhe beitreten.
     const open=on.length-ready.length;
     show("startRoundBtn",host===uid && ready.length>0,"flex");
