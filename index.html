@@ -1226,7 +1226,9 @@
     else if(navigator.clipboard) navigator.clipboard.writeText(text+" "+url).then(()=>toast("Einladung kopiert"),()=>toast(`Dein Code: ${roomCode}`));
     else toast(`Dein Code: ${roomCode}`);
   });
-  function roomError(e){ console.error(e); $("roomErr").textContent="Verbindung fehlgeschlagen. Bitte versuche es noch einmal."; }
+  function roomError(e){ console.error(e); $("roomErr").textContent=/permission/i.test(`${e&&e.code} ${e&&e.message}`)
+    ?"Die Datenbank lehnt den Zugriff ab. Das liegt nicht an deinem Internet, sondern an den Firebase-Regeln."
+    :"Verbindung fehlgeschlagen. Bitte versuche es noch einmal."; }
 
   // Beitreten geht jederzeit. Wer mitten in einer Runde kommt, schaut bis zur nächsten zu;
   // wer schon im Raum war (Neuladen, Akku leer), bekommt seine Wette zurück.
