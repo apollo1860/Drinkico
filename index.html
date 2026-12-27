@@ -839,7 +839,7 @@
      Die letzten Initialen gewinnen und verteilen den doppelten Einsatz. Wer das ist, wird zuerst gleichmäßig ausgelost,
      danach wird eine echte Flugbahn gesucht, bei der genau diese Initialen übrig bleiben. So ist kein Platz besser als ein anderer. */
   const BOARD={x:26,y:14,w:648,h:376}, LOGO={w:96,h:50}, SPOT={hw:28,hh:16}, FREE_W=BOARD.w-LOGO.w, FREE_H=BOARD.h-LOGO.h, DVD_ODD=2, DVD_BOTS=5, DVD_SPEED=98, START_GAP=150, DVD_MIN=1250, DVD_MAX=3000;
-  const CLASS=[["Hausmeister Willi","HW"],["Herr Müller","HM"],["Kevin","KE"],["Chantal","CH"],["Frau Dr. Korn","FK"],["Opa Horst","OH"],["Der Neue","DN"],["Streber Tim","ST"],["Mandy","MA"],["Referendar","RE"],["Schulhund Bello","SB"]];
+  const CLASS=[["Kevin","KE"],["Chantal","CH"],["Mandy","MA"],["Tim","TI"],["Lena","LE"],["Jonas","JO"],["Ali","AL"],["Sophie","SO"],["Emre","EM"],["Paul","PA"],["Nina","NI"]];
   const overlaps=(a,b)=>Math.abs(a.x-b.x)<60&&Math.abs(a.y-b.y)<37;
   const fitSpot=(x,y)=>({x:Math.round(Math.max(SPOT.hw+7,Math.min(BOARD.w-SPOT.hw-7,x))),y:Math.round(Math.max(SPOT.hh+7,Math.min(BOARD.h-SPOT.hh-7,y)))}); // nicht über den Rand schreiben
   // Ein Tipp ist die Stelle auf der Tafel samt Person: P120_85_uid
