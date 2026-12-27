@@ -191,9 +191,30 @@
   .giftrow .gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:'Oswald',sans-serif;font-weight:600;}
   .giftrow b{min-width:26px;text-align:center;font-size:18px;}
   #giftBox{margin-bottom:14px;}
+  .gamepick{display:flex;gap:8px;margin-bottom:14px;}
+  .gamepick button{flex:1 1 auto;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font-family:'Oswald',sans-serif;font-size:13px;font-weight:600;cursor:pointer;padding:6px 4px;}
+  .gamepick button.on{background:#1a1a1a;border-color:#1a1a1a;color:#fff;}
+  .gamebox{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.4;}
+  .gamebox b{display:block;font-family:'Oswald',sans-serif;font-size:19px;color:var(--text);}
+  .nr{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-family:'Oswald',sans-serif;font-weight:700;font-size:12px;margin-right:7px;flex-shrink:0;}
+  .horsebet{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 62px;gap:6px;align-items:center;margin-bottom:8px;}
+  .horsebet .hname{display:flex;align-items:center;font-family:'Oswald',sans-serif;font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere;}
+  .horsebet .odd-btn{padding:7px 2px;}
+  .horsebet .odd-btn .lbl{font-size:10px;letter-spacing:0;margin-bottom:2px;}
+  .horsebet .odd-btn .val{font-size:15px;}
+  .numgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:16px;}
+  .numgrid .num{color:#fff;font-family:'Oswald',sans-serif;font-weight:700;font-size:16px;padding:9px 0;}
+  .numgrid .num.zero{grid-column:1/-1;}
+  .numgrid .num.selected{box-shadow:0 0 0 3px #fff inset,0 0 0 3px var(--red);border-color:var(--red);}
+  .horsebet.locked,.numgrid.locked{pointer-events:none;opacity:.75;}
+  .noteline{margin-top:10px;padding:10px 12px;border-radius:10px;background:#1a1a1a;color:#fff;font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;text-align:center;min-height:42px;}
+  .log.ranking{max-height:none;}
+  .log .entry.rank{display:flex;align-items:center;font-weight:600;}
+  .log .entry.rank b{width:22px;color:var(--muted);}
+  .log .entry.rank.mine{box-shadow:0 0 0 2px var(--red) inset;}
   .prow.off{opacity:.45;}
-  .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-200px);background:#1a1a1a;color:#fff;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:600;z-index:20;transition:transform .25s;max-width:92vw;text-align:center;}
-  .toast.show{transform:translate(-50%,0);}
+  .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-200px);background:#1a1a1a;color:#fff;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:600;z-index:20;transition:transform .25s,visibility .25s;visibility:hidden;max-width:92vw;text-align:center;}
+  .toast.show{visibility:visible;transform:translate(-50%,0);}
   @media (max-width:480px){ .scoreboard{gap:10px;} .scoreboard .sname{width:auto;flex:1;} }
   button.primary:disabled{background:#d5d7da;color:#5d6167;}
 </style>
@@ -202,7 +223,7 @@
 <div id="toast" class="toast" role="status"></div>
 <div id="app">
   <h1>⚽ Drinkico</h1>
-  <div class="sub">Wette auf den Ausgang – bei Gewinn verteilst du die Schlücke, bei Verlust trinkst du sie selbst.</div>
+  <div class="sub">Wetten, zuschauen, trinken – bei Gewinn verteilst du die Schlücke, bei Verlust trinkst du sie selbst.</div>
 
   <!-- MODUS -->
   <div class="screen active card" id="s-mode">
@@ -210,7 +231,7 @@
     <button class="primary" id="rejoinBtn" style="display:none;margin-bottom:10px;"></button>
     <button class="primary" id="modeSingleBtn">Einzelspieler</button>
     <button class="secondary" id="modeMultiBtn">Multiplayer (Raum mit Freunden)</button>
-    <div class="hint" style="margin-top:12px;">Multiplayer: alle im selben Raum sehen dasselbe Spiel, dieselben Aktionen, dasselbe Ergebnis.</div>
+    <div class="hint" style="margin-top:12px;">Multiplayer: alle im selben Raum wetten auf dasselbe Spiel. Jede Runde wechselt die Disziplin: Fußball, Pferderennen oder Roulette.</div>
   </div>
 
   <!-- SPORT-HOME (Tipico-Style) -->
@@ -220,12 +241,11 @@
       <div class="sport-icons">
         <div class="sport-icon live" id="iconLive"><div class="ico">🔴</div><div class="lbl2">Live</div></div>
         <div class="sport-icon" id="iconFootball"><div class="ico">⚽</div><div class="lbl2">Fußball</div></div>
-        <div class="sport-icon inert"><div class="ico">🏀</div><div class="lbl2">Basketball</div></div>
-        <div class="sport-icon inert"><div class="ico">🎾</div><div class="lbl2">Tennis</div></div>
-        <div class="sport-icon inert"><div class="ico">🏒</div><div class="lbl2">Eishockey</div></div>
+        <div class="sport-icon" id="iconHorses"><div class="ico">🏇</div><div class="lbl2">Pferderennen</div></div>
+        <div class="sport-icon" id="iconRoulette"><div class="ico">🎡</div><div class="lbl2">Roulette</div></div>
       </div>
     </div>
-    <div class="hint">Fußball ist startklar. Weitere Sportarten sind Platzhalter für später.</div>
+    <div class="hint">Wähle, worauf du wetten möchtest.</div>
     <a href="#" class="backlink" id="homeSwitchModeLink">Modus wechseln</a>
   </div>
 
@@ -237,6 +257,7 @@
 
   <!-- NAME -->
   <div class="screen card" id="s-name">
+    <a href="#" class="backlink" id="nameBackLink">&larr; Modus wechseln</a>
     <label for="nameInput">Dein Name</label>
     <input id="nameInput" type="text" maxlength="20" placeholder="z.B. Anton">
     <button class="primary" id="nameNextBtn">Weiter</button>
@@ -260,6 +281,8 @@
       <a href="#" id="switchModeLink" style="font-size:12px;color:var(--muted);text-decoration:underline;margin-left:auto;">Zurück</a>
     </div>
     <div class="special" id="lobbySpecial" style="display:none;"></div>
+    <div class="gamepick" id="gamePick" style="display:none;"></div>
+    <div class="gamebox" id="gameBox" style="display:none;"></div>
     <div class="livecard" id="liveCard" style="display:none;"></div>
     <div class="matchup" id="matchupBox">
       <div class="team home"><div class="dot" id="lHomeInit">–</div><div class="name" id="lHomeName">–</div></div>
@@ -297,7 +320,7 @@
 
   <!-- MATCH -->
   <div class="screen card" id="s-match">
-    <div class="scoreboard">
+    <div class="scoreboard" id="scoreboard">
       <div class="sname h" id="mHomeName">–</div>
       <div class="score" id="mScore">0:0</div>
       <div class="sname a" id="mAwayName">–</div>
@@ -305,9 +328,10 @@
     <div class="pitch-wrap">
       <svg id="pitchSvg" viewBox="0 0 700 440" preserveAspectRatio="xMidYMid meet"><g id="pitchBase"></g><g id="shapeLayer"></g></svg>
       <div class="sit-overlay" id="sitOverlay"></div>
-      <div class="clock"><span class="rec"></span><span id="clockText">0:00</span></div>
+      <div class="clock" id="matchClock"><span class="rec"></span><span id="clockText">0:00</span></div>
       <div class="kickoff-overlay" id="kickoffOverlay">Warte auf Anpfiff…</div>
     </div>
+    <div class="noteline" id="noteLine" style="display:none;"></div>
     <div class="betchip" id="betChip"></div>
     <div class="log" id="matchLog"></div>
   </div>
@@ -384,8 +408,8 @@
 
   const SPECIALS={
     double:   {icon:"🔥",title:"Doppelte Runde",text:`Gewinn und Verlust zählen doppelt (höchstens ${MAX_GAIN} Schlücke).`},
-    underdog: {icon:"🐺",title:"Außenseiter-Runde",text:`Favorit gegen Außenseiter: Gewonnene Wetten ab Quote ${UNDERDOG_ODD},00 bringen ${UNDERDOG_BONUS} Schlücke extra zum Verteilen.`},
-    secret:   {icon:"🤫",title:"Geheime Wetten",text:"Vor dem Anpfiff sieht niemand die Tipps der anderen."},
+    underdog: {icon:"🐺",title:"Außenseiter-Runde",text:`Gewonnene Wetten ab Quote ${UNDERDOG_ODD},00 bringen ${UNDERDOG_BONUS} Schlücke extra zum Verteilen.`},
+    secret:   {icon:"🤫",title:"Geheime Wetten",text:"Vor dem Start sieht niemand die Tipps der anderen."},
     last:     {icon:"🐌",title:"Der Letzte trinkt",text:`Wer als Letzter seine Wette bestätigt, trinkt ${LAST_SIPS} Schlücke.`}
   };
 
@@ -518,16 +542,14 @@
     ["Spielausgang",["1","X","2"]], ["Gesamttore 2,5",["O25","U25"]], ["Gesamttore 3,5",["O35","U35"]],
     ["Beide Teams treffen",["BY","BN"]], ["Erstes Tor",["FH","FA"]], ["Rote Karte im Spiel",["RY","RN"]]
   ];
-  const pickOdd=(odds,pick)=>PICKS[pick] ? (odds[PICKS[pick].odd]||0) : 0;
-  const pickLabel=pick=>PICKS[pick] ? PICKS[pick].label : "–";
   const clampStake=s=>Math.min(MAX_STAKE,Math.max(1,parseInt(s,10)||1));
   function possibleGain(r,pick,stake){
-    const odd=pickOdd(r.odds,pick);
+    const odd=pickOdd(r,pick);
     const bonus=(r.special==="underdog" && odd>=UNDERDOG_ODD)?UNDERDOG_BONUS:0;
     return Math.min(MAX_GAIN,Math.round(stake*odd)*(r.special==="double"?2:1)+bonus);
   }
   const possibleLoss=(r,stake)=>stake*(r.special==="double"?2:1);
-  function betWon(pick,f){
+  function footballWon(pick,f){
     const total=f.h+f.a;
     switch(pick){
       case "1": return f.h>f.a;   case "X": return f.h===f.a;  case "2": return f.a>f.h;
@@ -577,7 +599,7 @@
      der gemeinsamen Serverzeit ab. Langsame Handys, gesperrte Bildschirme oder ein Neuladen
      können das Ergebnis deshalb nicht mehr verändern.
      t = Sekunden seit Anpfiff inkl. Pausen, m = Sekunden auf der Spieluhr. */
-  function buildTimeline(r){
+  function buildFootball(r){
     const rnd=mulberry32(r.seed), live=r.live||null;
     const stoppage=rnd()<0.5?3:4;
     const startM=(live?live.minute:0)*REGULAR_MIN_SECONDS, endM=REGULAR_SECONDS+stoppage*STOPPAGE_MIN_SECONDS;
@@ -648,9 +670,157 @@
     return {events,end,clockAt,final:{h,a,red,first}};
   }
 
+  /* ---------------- Pferderennen ----------------
+     Zieleinlauf nach Stärke ausgelost (Plackett-Luce), Quoten exakt aus allen 720 Einläufen. */
+  const HORSE_NAMES=[
+    "Usain Colt","Heu Jackman","Mähnuel Neuer","Galoppi Goldberg","Pony Montana","Pony Soprano","Trabbi Williams",
+    "Huf Grant","Hufeisenhower","Rossputin","Gaul Pogba","Jean-Gaul Belmondo","Pferdinand","Trabzonspor","Galoppagos",
+    "Auf Wiehersehen","Pferdauungsschnaps","Fix und Pferdig","Pferdammt schnell","Pferdacht auf Kater","Pferdient gewonnen",
+    "Schimmelpilz","Heuschnupfen","Heureka","Zügellos","Sattelschlepper","Seepferdchen","Fertiglasagne","Doppelkorn",
+    "Mähne Güte","Prost Mähnzeit","Stuten Morgen","Stutegart","Hüftgold","Reitzwecke","Schnapsgaul","Jägermähne",
+    "Promillepferd","Huf Huf Hurra","Sir Galoppalot","Trojanischer Gaul","Hott Dog","Traberlgaudi","Kein Ponyhof"
+  ];
+  const RACE_NAMES=["Hufbräuhaus-Derby","Großer Preis vom Tresen","Apfelkorn-Cup","Heuballen-Trophy","Rennen um die goldene Karotte","Pferdammt-lang-her-Gedächtnisrennen"];
+  const HORSE_STRENGTH=[5,3.6,2.7,2,1.4,0.9];
+  const LANE_COLORS=["#e2001a","#2563eb","#fde100","#0fae5c","#f36c21","#8b3fd1"], LANE_TEXT=["#fff","#fff","#000","#fff","#fff","#fff"];
+  const HORSE_BETS={W:"Sieg",T:"Top 3",L:"Letzter"};
+
+  function horseOdds(s){
+    const n=s.length, win=Array(n).fill(0), top=Array(n).fill(0), last=Array(n).fill(0);
+    (function rec(left,sum,p,depth){
+      left.forEach(i=>{
+        const q=left.length===1?p:p*s[i]/sum;
+        if(depth===0) win[i]+=q;
+        if(depth<3) top[i]+=q;
+        if(left.length===1){ last[i]+=q; return; }
+        rec(left.filter(x=>x!==i),sum-s[i],q,depth+1);
+      });
+    })(s.map((_,i)=>i),s.reduce((a,b)=>a+b,0),1,0);
+    const odds={};
+    s.forEach((_,i)=>{ odds["W"+i]=probToOdd(win[i]); odds["T"+i]=probToOdd(top[i]); odds["L"+i]=probToOdd(last[i]); });
+    return odds;
+  }
+  function drawHorses(){
+    const shuffle=arr=>arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    const names=shuffle(HORSE_NAMES).slice(0,6);
+    const s=shuffle(HORSE_STRENGTH).map(v=>Math.round(v*(0.85+Math.random()*0.3)*100)/100);
+    return {horses:names.map((name,i)=>({name,s:s[i]})), race:pickFrom(RACE_NAMES), odds:horseOdds(s)};
+  }
+  function buildHorses(r){
+    const rnd=mulberry32(r.seed), hs=r.horses, n=hs.length;
+    const order=[], left=hs.map((_,i)=>i);
+    while(left.length){
+      let x=rnd()*left.reduce((a,i)=>a+hs[i].s,0), k=0;
+      while(k<left.length-1 && (x-=hs[left[k]].s)>0) k++;
+      order.push(left.splice(k,1)[0]);
+    }
+    // Zielzeiten: knapp hintereinander, damit es bis zum Schluss spannend bleibt
+    const fin=[], rank=[];
+    let f=21;
+    order.forEach((h,k)=>{ if(k) f+=(k===1?0.15:0.25)+rnd()*0.55; fin[h]=f; rank[h]=k; });
+    // Schwankungen unterwegs sorgen für Überholmanöver und sind an Start und Ziel genau null
+    const waves=hs.map(()=>{
+      const w=[1,2,3,5].map(k=>[k,(rnd()*2-1)/Math.sqrt(k)]);
+      const steep=w.reduce((a,[k,v])=>a+Math.abs(v)*k*Math.PI,0);
+      return w.map(([k,v])=>[k,v*0.75/steep]); // so läuft nie ein Pferd rückwärts
+    });
+    const pos=(h,t)=>{
+      const u=Math.max(0,t)/fin[h];
+      if(u>=1) return 1+(0.055-rank[h]*0.007)*(1-Math.exp(-(u-1)*18));
+      return u+waves[h].reduce((a,[k,v])=>a+v*Math.sin(k*Math.PI*u),0);
+    };
+    const standing=t=>t>=fin[order[n-1]]?order.slice():hs.map((_,i)=>i).sort((a,b)=>pos(b,t)-pos(a,t)||a-b);
+
+    const say=(list,a,b)=>list[Math.floor(rnd()*list.length)].replace(/\{([ab])\}/g,(_,k)=>hs[k==="a"?a:b].name);
+    const notes=[{t:0,text:"Die Boxen sind offen – und ab geht der wilde Ritt!"}];
+    let leader=standing(2.5)[0], noted=2.5;
+    notes.push({t:2.5,text:say(["{a} erwischt den besten Start!","{a} prescht sofort nach vorn!"],leader)});
+    for(let t=4;t<17;t+=0.25){
+      const now=standing(t);
+      if(t===10.5) notes.push({t,text:say(["{a} trabt gemütlich hinterher.","{a} hat wohl zu viel Hafer gefrühstückt.","{a} sucht noch den Weg."],now[n-1])});
+      else if(now[0]!==leader && standing(t+0.75)[0]===now[0] && t-noted>1.7){
+        notes.push({t,text:say(["{a} übernimmt die Führung vor {b}!","{a} galoppiert an {b} vorbei!","Was macht denn {a} da? Führung!","{a} zieht an {b} vorbei wie ein geölter Blitz!"],now[0],now[1])});
+        leader=now[0]; noted=t;
+      }
+    }
+    const last=standing(17.5);
+    notes.push({t:17.5,text:say(["Zielgerade! {a} knapp vor {b}!","Letzte Meter! {a} und {b} geben alles!"],last[0],last[1])});
+    notes.push({t:fin[order[0]],text:say(["{a} gewinnt!","{a} holt sich den Sieg!"],order[0])});
+    return {end:fin[order[n-1]]+1.5,pos,standing,notes,final:{order}};
+  }
+
+  /* ---------------- Roulette (europäisch, eine Null) ---------------- */
+  const WHEEL=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+  const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+  const numColor=n=>n===0?"#0b8a46":REDS.includes(n)?"#c8102e":"#1a1a1a";
+  const numText=n=>n===0?"Null":`${REDS.includes(n)?"Rot":"Schwarz"}, ${n%2?"ungerade":"gerade"}`;
+  const ROULETTE={
+    RED:{label:"Rot",odd:2,test:n=>REDS.includes(n)}, BLACK:{label:"Schwarz",odd:2,test:n=>n>0&&!REDS.includes(n)},
+    EVEN:{label:"Gerade",odd:2,test:n=>n>0&&n%2===0}, ODD:{label:"Ungerade",odd:2,test:n=>n%2===1},
+    LOW:{label:"1–18",odd:2,test:n=>n>=1&&n<=18}, HIGH:{label:"19–36",odd:2,test:n=>n>=19},
+    D1:{label:"1–12",odd:3,test:n=>n>=1&&n<=12}, D2:{label:"13–24",odd:3,test:n=>n>=13&&n<=24}, D3:{label:"25–36",odd:3,test:n=>n>=25}
+  };
+  for(let i=0;i<=36;i++) ROULETTE["N"+i]={label:"Zahl "+i,odd:MAX_ODD,test:n=>n===i};
+  const ROULETTE_MARKETS=[["Farbe",["RED","BLACK"]],["Gerade oder ungerade",["EVEN","ODD"]],["Hälfte",["LOW","HIGH"]],["Dutzend",["D1","D2","D3"]]];
+  const SPIN_SECONDS=10;
+  function buildRoulette(r){
+    const rnd=mulberry32(r.seed), number=Math.floor(rnd()*37);
+    const start=rnd()*360, turns=8+rnd()*2, slot=360/37;
+    const wheel=t=>start+38*t;                                   // Drehung des Kessels in Grad
+    const pocket=WHEEL.indexOf(number)*slot;
+    const ball=t=>{                                              // Kugel läuft dagegen und fällt am Ende ins Fach
+      const u=Math.min(1,Math.max(0,t)/SPIN_SECONDS), rest=Math.pow(1-u,2.4);
+      const fall=Math.min(1,Math.max(0,(u-0.72)/0.28));
+      const hop=fall>0&&fall<1?Math.abs(Math.sin(fall*Math.PI*3.5))*(1-fall)*16:0;
+      return {angle:wheel(Math.max(0,t))+pocket-360*turns*rest, radius:196-fall*52+hop};
+    };
+    return {end:SPIN_SECONDS+2,wheel,ball,final:{number},
+      notes:[{t:0,text:"Die Kugel rollt …"},{t:4,text:"Nichts geht mehr!"},{t:7.2,text:"Sie fällt …"},{t:SPIN_SECONDS,text:`${number} – ${numText(number)}!`}]};
+  }
+
+  /* ---------------- Disziplinen ---------------- */
+  const GAMES={
+    football:{icon:"⚽",title:"Fußball",count:"Anpfiff in ",build:r=>buildFootball(r)},
+    horses:{icon:"🏇",title:"Pferderennen",count:"Start in ",build:buildHorses},
+    roulette:{icon:"🎡",title:"Roulette",count:"Die Kugel rollt in ",build:buildRoulette}
+  };
+  const gameOf=r=>GAMES[r.game]?r.game:"football";
+  const buildTimeline=r=>GAMES[gameOf(r)].build(r);
+  // Jede Runde setzt auch die Felder der anderen Disziplinen zurück
+  function drawRound(game,special){
+    const base={game,home:null,away:null,horses:null,race:null,odds:null,seed:newSeed(),special:special||null};
+    if(game==="horses") return Object.assign(base,drawHorses());
+    if(game==="roulette") return base;
+    return Object.assign(base,drawMatch(special));
+  }
+  const nextGame=cur=>pickFrom(Object.keys(GAMES).filter(g=>g!==cur));
+
+  function pickOdd(r,pick){
+    const g=gameOf(r), o=r.odds||{};
+    const v=g==="roulette" ? (ROULETTE[pick]||{}).odd : g==="horses" ? o[pick] : PICKS[pick]&&o[PICKS[pick].odd];
+    return typeof v==="number"?v:0;
+  }
+  const hasBet=(r,pid)=>!!(r.players&&r.players[pid]) && pickOdd(r,r.players[pid].pick)>0;
+  function pickLabel(r,pick){ // liefert fertiges, sicheres HTML
+    if(!pickOdd(r,pick)) return "–";
+    const g=gameOf(r);
+    if(g==="roulette") return ROULETTE[pick].label;
+    if(g==="horses") return `${esc(r.horses[pick.slice(1)].name)} (${HORSE_BETS[pick[0]]})`;
+    return PICKS[pick].label;
+  }
+  function betWon(r,pick,f){
+    const g=gameOf(r);
+    if(g==="roulette") return ROULETTE[pick].test(f.number);
+    if(g==="horses"){
+      const place=f.order.indexOf(+pick.slice(1));
+      return pick[0]==="W"?place===0:pick[0]==="T"?place<3:place===f.order.length-1;
+    }
+    return footballWon(pick,f);
+  }
+
   /* ---------------- Abrechnung nach dem Abpfiff: rein aus Raumdaten berechnet, auf jedem Gerät gleich ---------------- */
   const named=r=>Object.keys(r.players||{}).filter(pid=>r.players[pid]&&r.players[pid].name).sort();
-  const bettors=r=>named(r).filter(pid=>PICKS[r.players[pid].pick]);
+  const bettors=r=>named(r).filter(pid=>hasBet(r,pid));
   const online=r=>named(r).filter(pid=>r.players[pid].online);
   function lastBettor(r){
     const b=bettors(r); if(b.length<2) return null;
@@ -660,9 +830,9 @@
     const p=r.players[pid], res={last:0,lost:0,gifts:0,amount:0,stake:0,status:"none"};
     if(r.special==="last" && lastBettor(r)===pid) res.last=LAST_SIPS;
     Object.values(r.gifts||{}).forEach(g=>{ res.gifts+=(g&&g[pid])||0; });
-    if(PICKS[p.pick]){
+    if(hasBet(r,pid)){
       res.stake=possibleLoss(r,clampStake(p.stake));
-      if(betWon(p.pick,tl.final)){ res.status="won"; res.amount=possibleGain(r,p.pick,clampStake(p.stake)); }
+      if(betWon(r,p.pick,tl.final)){ res.status="won"; res.amount=possibleGain(r,p.pick,clampStake(p.stake)); }
       else { res.status="lost"; res.lost=res.stake; }
     }
     const sum=res.last+res.lost+res.gifts;
@@ -760,16 +930,15 @@
     alert("Multiplayer ist gerade nicht erreichbar (Verbindungsproblem mit Firebase). Prüfe deine Internetverbindung oder deaktiviere kurz einen Werbeblocker — Einzelspieler funktioniert trotzdem.");
     return false;
   }
-  $("modeMultiBtn").addEventListener("click",()=>{ if(multiAvailable()){ mode="multi"; showScreen("s-home"); } });
+  $("modeMultiBtn").addEventListener("click",()=>{ if(multiAvailable()){ mode="multi"; showScreen("s-name"); } });
 
   /* ---------------- Sport-Home (Tipico-Style) ---------------- */
   $("homeSwitchModeLink").addEventListener("click",e=>{ e.preventDefault(); showScreen("s-mode"); });
-  $("iconFootball").addEventListener("click",()=>{ if(mode==="single") showMatchList(); else showScreen("s-name"); });
-  $("iconLive").addEventListener("click",()=>{
-    if(mode!=="single"){ toast("Live-Wetten gibt es bisher nur im Einzelspieler."); return; }
-    startSingle(buildLiveMatch());
-  });
-  // Basketball/Tennis/Eishockey: bewusst ohne Klick-Handler — soll vorerst nichts passieren
+  $("nameBackLink").addEventListener("click",e=>{ e.preventDefault(); showScreen("s-mode"); });
+  $("iconFootball").addEventListener("click",()=>showMatchList());
+  $("iconLive").addEventListener("click",()=>startSingle(buildLiveMatch()));
+  $("iconHorses").addEventListener("click",()=>startSingleGame("horses"));
+  $("iconRoulette").addEventListener("click",()=>startSingleGame("roulette"));
   $("matchlistBackLink").addEventListener("click",e=>{ e.preventDefault(); showScreen("s-home"); });
 
   function showMatchList(){
@@ -784,13 +953,14 @@
         row.className="matchrow";
         row.innerHTML=`
           <div class="mteams"><div class="t1">${esc(fx.home.name)}</div><div class="t2">${esc(fx.away.name)}</div>${s?`<span class="tag">${s.icon} ${s.title}</span>`:""}</div>
-          <div class="modds">${["1","X","2"].map(p=>`<div class="mo"><div class="ml">${p}</div><div class="mv">${fmtOdd(pickOdd(fx.odds,p))}</div></div>`).join("")}</div>`;
+          <div class="modds">${["1","X","2"].map(p=>`<div class="mo"><div class="ml">${p}</div><div class="mv">${fmtOdd(pickOdd(fx,p))}</div></div>`).join("")}</div>`;
         row.addEventListener("click",()=>startSingle(fx));
         body.appendChild(row);
       }
     });
     showScreen("s-matchlist");
   }
+  function startSingleGame(game){ startSingle(drawRound(game,Math.random()<0.2?pickFrom(["double","underdog"]):null)); }
   function startSingle(fx){
     room=Object.assign({},fx,{round:++singleRound, host:uid, state:{phase:"lobby"}, players:{[uid]:{name:"Du",online:true}}});
     onRoomUpdate(room);
@@ -817,7 +987,7 @@
   $("createBtn").addEventListener("click",()=>{
     const code=genCode();
     $("roomErr").textContent=connected?"":"Verbinde… Prüfe dein Internet, falls das länger dauert.";
-    db.ref("rooms/"+code).set(Object.assign(drawMatch(null),{
+    db.ref("rooms/"+code).set(Object.assign(drawRound("football",null),{
       host:uid, round:1, state:{phase:"lobby"}, createdAt:TS(),
       players:{ [uid]:{name:myName, online:true, joinedAt:TS()} }
     })).then(()=>enterRoom(code)).catch(roomError);
@@ -905,7 +1075,7 @@
 
   $("markets").addEventListener("click",e=>{
     const b=e.target.closest(".odd-btn");
-    if(!b||me().pick) return;
+    if(!b||hasBet(room,uid)) return;
     selectedPick=b.dataset.pick;
     updateBetForm();
   });
@@ -914,7 +1084,7 @@
   $("switchModeLink").addEventListener("click",e=>{ e.preventDefault(); leaveRoom(); });
 
   $("confirmBetBtn").addEventListener("click",()=>{
-    if(!selectedPick||me().pick) return;
+    if(!selectedPick||hasBet(room,uid)) return;
     const bet={[`players/${uid}/pick`]:selectedPick, [`players/${uid}/stake`]:clampStake(stake), [`players/${uid}/betAt`]:TS()};
     if(mode==="single") bet.state={phase:"match",matchStartAt:serverNow()+3200};
     patch(bet);
@@ -922,29 +1092,50 @@
   $("startRoundBtn").addEventListener("click",()=>advance("lobby",{phase:"reveal"}));
 
   function updateBetForm(){
-    const locked=!!me().pick;
-    document.querySelectorAll("#markets .odds-row").forEach(row=>row.classList.toggle("locked",locked));
+    const locked=hasBet(room,uid);
+    document.querySelectorAll("#markets .odds-row, #markets .horsebet, #markets .numgrid").forEach(row=>row.classList.toggle("locked",locked));
     document.querySelectorAll("#markets .odd-btn").forEach(b=>b.classList.toggle("selected",b.dataset.pick===selectedPick));
     $("stakeVal").textContent=stake;
     $("stakeMinus").disabled=locked||stake<=1;
     $("stakePlus").disabled=locked||stake>=MAX_STAKE;
     $("confirmBetBtn").disabled=locked||!selectedPick;
+    const gain=selectedPick?possibleGain(room,selectedPick,stake):0;
     $("payoutHint").innerHTML=selectedPick
-      ? `Bei Sieg: <b>${sips(possibleGain(room,selectedPick,stake))}</b> verteilen · bei Verlust: <b>${sips(possibleLoss(room,stake))}</b> selbst trinken.`
+      ? `<b>${pickLabel(room,selectedPick)}</b><br>Bei Sieg: <b>${sips(gain)}</b>${gain===MAX_GAIN?" (Maximum)":""} verteilen · bei Verlust: <b>${sips(possibleLoss(room,stake))}</b> selbst trinken.`
       : "Wähle einen Tipp aus, um den Gewinn zu sehen.";
   }
+
+  function marketsHtml(r){
+    const btn=(p,lbl)=>`<div class="odd-btn" data-pick="${p}"><div class="lbl">${lbl}</div><div class="val">${fmtOdd(pickOdd(r,p))}</div></div>`;
+    const rows=(list,lbl)=>list.filter(([,ps])=>pickOdd(r,ps[0])).map(([title,ps])=>
+      `<div class="market-lbl">${title}</div><div class="odds-row${ps.length===2?" odds-row2":""}">${ps.map(p=>btn(p,lbl(p))).join("")}</div>`).join("");
+    const g=gameOf(r);
+    if(g==="horses") return r.horses.map((h,i)=>`<div class="horsebet"><div class="hname"><span class="nr" style="background:${LANE_COLORS[i]};color:${LANE_TEXT[i]};">${i+1}</span>${esc(h.name)}</div>${Object.keys(HORSE_BETS).map(k=>btn(k+i,HORSE_BETS[k].toUpperCase())).join("")}</div>`).join("");
+    if(g==="roulette") return rows(ROULETTE_MARKETS,p=>ROULETTE[p].label.toUpperCase())+
+      `<div class="market-lbl">Genaue Zahl (Quote ${fmtOdd(MAX_ODD)})</div><div class="numgrid">${Array.from({length:37},(_,n)=>`<div class="odd-btn num${n===0?" zero":""}" data-pick="N${n}" style="background:${numColor(n)};">${n}</div>`).join("")}</div>`;
+    return rows(MARKETS,p=>PICKS[p].btn);
+  }
+
+  // Der Host kann die Disziplin tauschen, solange noch niemand getippt hat
+  $("gamePick").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b||b.dataset.game===gameOf(room)) return;
+    patch(drawRound(b.dataset.game,room.special));
+  });
 
   function renderLobby(){
     const r=room, multi=mode==="multi", roundKey=r.seed+":"+r.round;
     if(shownRound!==roundKey){
       shownRound=roundKey; selectedPick=null; stake=3;
-      $("markets").innerHTML=MARKETS.filter(([,ps])=>r.odds[PICKS[ps[0]].odd]).map(([title,ps])=>
-        `<div class="market-lbl">${title}</div><div class="odds-row${ps.length===2?" odds-row2":""}">`+
-        ps.map(p=>`<div class="odd-btn" data-pick="${p}"><div class="lbl">${PICKS[p].btn}</div><div class="val">${fmtOdd(pickOdd(r.odds,p))}</div></div>`).join("")+`</div>`).join("");
-      applyTeamColors(r);
-      $("lHomeName").textContent=r.home.name; $("lAwayName").textContent=r.away.name;
-      $("lHomeInit").textContent=initials(r.home.name); $("lAwayInit").textContent=initials(r.away.name);
-      show("matchupBox",!r.live,"flex"); show("liveCard",!!r.live);
+      const g=gameOf(r), football=g==="football";
+      $("markets").innerHTML=marketsHtml(r);
+      show("gameBox",!football);
+      if(!football) $("gameBox").innerHTML=`<b>${GAMES[g].icon} ${g==="horses"?esc(r.race):"Roulette"}</b>${g==="horses"?"Wer gewinnt, wer landet in den Top 3 und wer wird Letzter?":"Bei der Null verlieren alle Wetten außer der Null selbst."}`;
+      if(football){
+        applyTeamColors(r);
+        $("lHomeName").textContent=r.home.name; $("lAwayName").textContent=r.away.name;
+        $("lHomeInit").textContent=initials(r.home.name); $("lAwayInit").textContent=initials(r.away.name);
+      }
+      show("matchupBox",football&&!r.live,"flex"); show("liveCard",!!r.live);
       if(r.live) $("liveCard").innerHTML=`
         <div class="ldot"><span class="dot"></span>LIVE</div><span class="lminute">${r.live.minute}'</span>
         <div class="lteams">
@@ -958,18 +1149,20 @@
       show("lobbyCodeRow",multi,"inline"); show("lobbyPlistSection",multi);
       $("switchModeLink").textContent=multi?"Raum verlassen":"Zurück";
     }
-    if(me().pick){ selectedPick=me().pick; stake=clampStake(me().stake); }
+    if(hasBet(r,uid)){ selectedPick=me().pick; stake=clampStake(me().stake); }
     updateBetForm();
     showScreen("s-lobby");
-    if(!multi){ show("lobbyWait",false); return; }
+    if(!multi){ show("lobbyWait",false); show("gamePick",false); return; }
 
-    const host=hostId(r), on=online(r), ready=on.filter(pid=>r.players[pid].pick);
+    const host=hostId(r), on=online(r), ready=on.filter(pid=>hasBet(r,pid));
     $("lobbyPlist").innerHTML=named(r).map(pid=>{
-      const p=r.players[pid], st=!p.online?"offline":p.pick?"✓ bereit":"tippt…";
-      return `<div class="prow${p.online?"":" off"}"><span class="pname">${pid===host?"👑 ":""}${esc(p.name)}${pid===uid?" (du)":""}</span><span class="pstatus${p.online&&p.pick?" ok":""}">${st}</span></div>`;
+      const p=r.players[pid], st=!p.online?"offline":hasBet(r,pid)?"✓ bereit":"tippt…";
+      return `<div class="prow${p.online?"":" off"}"><span class="pname">${pid===host?"👑 ":""}${esc(p.name)}${pid===uid?" (du)":""}</span><span class="pstatus${p.online&&hasBet(r,pid)?" ok":""}">${st}</span></div>`;
     }).join("");
-    show("lobbyWait",!!me().pick && host!==uid);
+    show("lobbyWait",hasBet(r,uid) && host!==uid);
     $("lobbyWait").innerHTML=`<span class="spin"></span>Warte, bis ${esc((r.players[host]||{}).name||"der Host")} das Spiel startet…`;
+    show("gamePick",host===uid && !named(r).some(pid=>hasBet(r,pid)),"flex");
+    $("gamePick").innerHTML=Object.keys(GAMES).map(g=>`<button data-game="${g}" class="${g===gameOf(r)?"on":""}">${GAMES[g].icon} ${GAMES[g].title}</button>`).join("");
     // Nur der Host startet — so können Freunde in Ruhe beitreten.
     const open=on.length-ready.length;
     show("startRoundBtn",host===uid);
@@ -996,11 +1189,11 @@
     renderSpecial("revealSpecial",r);
     $("revealBody").innerHTML=named(r).map(pid=>{
       const p=r.players[pid], nm=esc(p.name)+(pid===uid?" (du)":"");
-      if(!PICKS[p.pick]) return `<tr><td>${nm}</td><td colspan="3" style="color:var(--muted);">schaut zu</td></tr>`;
+      if(!hasBet(r,pid)) return `<tr><td>${nm}</td><td colspan="3" style="color:var(--muted);">schaut zu</td></tr>`;
       if(r.special==="secret"&&pid!==uid) return `<tr><td>${nm}</td><td colspan="3">🤫 geheim</td></tr>`;
-      return `<tr><td>${nm}</td><td>${pickLabel(p.pick)}</td><td>${possibleLoss(r,clampStake(p.stake))}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
+      return `<tr><td>${nm}</td><td>${pickLabel(r,p.pick)}</td><td>${possibleLoss(r,clampStake(p.stake))}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
     }).join("");
-    const needMe=!!mine.pick && !mine.confirmedReveal;
+    const needMe=hasBet(r,uid) && !mine.confirmedReveal;
     show("revealNextBtn",needMe); show("revealWait",!needMe);
     show("revealForceBtn",!needMe && amHost());
     if(allConfirmed("confirmedReveal")) advance("reveal",startMatchState());
@@ -1090,8 +1283,75 @@
       default: return `${SITUATION_LABELS[ev.type]} – ${t}`;
     }
   }
+  /* ---------------- Darstellung: Pferderennen und Roulette ---------------- */
+  const TRACK=2700, START_X=150, LANE_Y=i=>34+i*62;
+  function setupHorses(){
+    const hs=room.horses;
+    $("pitchBase").innerHTML=`<rect width="${W}" height="${H}" fill="#24612e"></rect><rect y="28" width="${W}" height="380" fill="#5fae55"></rect>`+
+      hs.map((_,i)=>`<rect y="${LANE_Y(i)-4}" width="${W}" height="60" fill="${i%2?"#6dbb62":"#5fae55"}"></rect>`).join("");
+    let ground="";
+    for(let x=0;x<=TRACK;x+=TRACK/10) ground+=`<rect x="${START_X+x}" y="28" width="3" height="380" fill="rgba(255,255,255,.28)"></rect>`;
+    for(let x=-200;x<TRACK+900;x+=90) ground+=`<rect x="${x}" y="8" width="7" height="22" fill="#fff"></rect><rect x="${x}" y="408" width="7" height="24" fill="#fff"></rect>`;
+    for(let y=0;y<19;y++) for(let c=0;c<2;c++) ground+=`<rect x="${START_X+TRACK+c*14}" y="${28+y*20}" width="14" height="20" fill="${(y+c)%2?"#111":"#fff"}"></rect>`;
+    $("shapeLayer").innerHTML=`<g id="hGround">${ground}</g><rect y="12" width="${W}" height="5" fill="#fff"></rect><rect y="414" width="${W}" height="5" fill="#fff"></rect>`+
+      hs.map((h,i)=>`<text x="12" y="${LANE_Y(i)+34}" fill="#fff" fill-opacity=".85" font-size="24" font-weight="700" font-family="Oswald,sans-serif">${esc(h.name)}</text>`).join("")+
+      hs.map((h,i)=>`<g id="horse${i}"><g transform="scale(-1,1)"><text font-size="64" y="0">🏇</text></g>
+        <circle cx="-74" cy="-34" r="17" fill="${LANE_COLORS[i]}" stroke="#fff" stroke-width="2"></circle><text x="-74" y="-26" text-anchor="middle" font-size="24" font-weight="700" font-family="Oswald,sans-serif" fill="${LANE_TEXT[i]}">${i+1}</text></g>`).join("");
+  }
+  function frameHorses(t){
+    const xs=room.horses.map((_,i)=>START_X+tl.pos(i,t)*TRACK);
+    const cam=Math.min(START_X+TRACK-500,Math.max(0,Math.max(...xs)-540)); // Kamera folgt der Spitze bis zur Ziellinie
+    $("hGround").setAttribute("transform",`translate(${-cam},0)`);
+    const running=t>0 && t<tl.end-0.3;
+    xs.forEach((x,i)=>{
+      const step=t*10+i*1.7, hop=running?Math.abs(Math.sin(step))*7:0, tilt=running?Math.sin(step)*4:0;
+      $("horse"+i).setAttribute("transform",`translate(${(x-cam).toFixed(1)},${(LANE_Y(i)+48-hop).toFixed(1)}) rotate(${tilt.toFixed(1)} -30 -20)`);
+    });
+  }
+  function rankingHtml(t){
+    const mine=me().pick, my=hasBet(room,uid)?+mine.slice(1):-1;
+    return tl.standing(t).map((h,k)=>`<div class="entry rank${h===my?" mine":""}"><b>${k+1}.</b><span class="nr" style="background:${LANE_COLORS[h]};color:${LANE_TEXT[h]};">${h+1}</span>${esc(room.horses[h].name)}</div>`).join("");
+  }
+
+  const WX=225, WY=220;
+  const polar=(deg,rad)=>[Math.sin(deg*Math.PI/180)*rad,-Math.cos(deg*Math.PI/180)*rad];
+  function setupRoulette(){
+    const s=360/37;
+    $("pitchBase").innerHTML=`<rect width="${W}" height="${H}" fill="#0c4322"></rect><circle cx="${WX}" cy="${WY}" r="213" fill="#5b3414"></circle><circle cx="${WX}" cy="${WY}" r="203" fill="#7a4a20"></circle>`;
+    const slots=WHEEL.map((n,i)=>{
+      const [x1,y1]=polar((i-.5)*s,182),[x2,y2]=polar((i+.5)*s,182);
+      return `<path d="M0 0L${x1} ${y1}A182 182 0 0 1 ${x2} ${y2}Z" fill="${numColor(n)}" stroke="#d9b45b" stroke-width="1.5"></path><text transform="rotate(${i*s}) translate(0,-161)" text-anchor="middle" font-size="19" font-weight="700" font-family="Oswald,sans-serif" fill="#fff">${n}</text>`;
+    }).join("");
+    $("shapeLayer").innerHTML=`<g id="rWheel">${slots}<circle r="126" fill="#5b3414" stroke="#d9b45b" stroke-width="3"></circle><circle r="26" fill="#d9b45b"></circle>${[0,90,180,270].map(a=>`<rect x="-5" y="-88" width="10" height="70" rx="5" fill="#d9b45b" transform="rotate(${a})"></rect>`).join("")}</g>
+      <circle id="rBall" r="10" fill="#fff" stroke="#999" stroke-width="1.5"></circle>
+      <g id="rWait"><circle cx="575" cy="200" r="82" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-dasharray="10 9" fill="none"></circle><text x="575" y="230" text-anchor="middle" font-size="84" font-weight="700" font-family="Oswald,sans-serif" fill="rgba(255,255,255,.6)">?</text></g>
+      <g id="rResult" style="display:none;"><circle cx="575" cy="200" r="82" stroke="#fff" stroke-width="6" fill="${numColor(tl.final.number)}"></circle><text x="575" y="233" text-anchor="middle" font-size="92" font-weight="700" font-family="Oswald,sans-serif" fill="#fff">${tl.final.number}</text></g>`;
+  }
+  function frameRoulette(t){
+    const b=tl.ball(t), [x,y]=polar(b.angle,b.radius);
+    $("rWheel").setAttribute("transform",`translate(${WX},${WY}) rotate(${tl.wheel(Math.max(0,t)).toFixed(2)})`);
+    $("rBall").setAttribute("cx",(WX+x).toFixed(1)); $("rBall").setAttribute("cy",(WY+y).toFixed(1));
+    show("rResult",t>=SPIN_SECONDS); show("rWait",t<SPIN_SECONDS);
+  }
+  const STAGE={horses:{setup:setupHorses,frame:frameHorses},roulette:{setup:setupRoulette,frame:frameRoulette}};
+  let rafId=0;
+  function animate(){
+    if(!loopTimer) return;
+    rafId=requestAnimationFrame(animate);
+    if($("s-match").classList.contains("active")) STAGE[gameOf(room)].frame((serverNow()-room.state.matchStartAt)/1000);
+  }
+  function tickStage(t){
+    let k=0; while(k+1<tl.notes.length && tl.notes[k+1].t<=t) k++;
+    if(k!==lastIdx){
+      if(k===tl.notes.length-1 && t-tl.notes[k].t<1) buzz([120,60,120]);
+      lastIdx=k; $("noteLine").textContent=tl.notes[k].text;
+    }
+    if(gameOf(room)==="horses"){ const html=rankingHtml(t); if(html!==lastRanking){ lastRanking=html; $("matchLog").innerHTML=html; } }
+    if(dirty){ dirty=false; renderBetChip(); }
+  }
+
   /* ---------------- Spiel abspielen ---------------- */
-  let tl=null, tlKey=null, loopTimer=null, lastIdx=-1, dirty=true, lastGifts={}, giftDraft={}, giftKey=null;
+  let tl=null, tlKey=null, loopTimer=null, lastIdx=-1, lastRanking="", dirty=true, lastGifts={}, giftDraft={}, giftKey=null;
 
   function ensureTimeline(){
     const key=room.seed+":"+room.round;
@@ -1102,20 +1362,27 @@
     }
     return false;
   }
-  function stopMatch(){ clearInterval(loopTimer); loopTimer=null; }
+  function stopMatch(){ clearInterval(loopTimer); loopTimer=null; cancelAnimationFrame(rafId); }
+  function setupFootball(){
+    const c=applyTeamColors(room); mHomeColor=c.homeColor; mAwayColor=c.awayColor;
+    const isLight=cc=>["#ffffff","#fde100","#fedd00","#febe10","#ffc400","#fdb912"].includes(cc.toLowerCase());
+    [["mHomeName",room.home,mHomeColor],["mAwayName",room.away,mAwayColor]].forEach(([id,team,col])=>{
+      $(id).textContent=team.name;
+      $(id).classList.toggle("outline-text-dark",isLight(col));
+      $(id).classList.toggle("outline-text",!isLight(col));
+    });
+    drawPitchBase();
+  }
   function enterMatch(){
     if(ensureTimeline()||!loopTimer){
-      const c=applyTeamColors(room); mHomeColor=c.homeColor; mAwayColor=c.awayColor;
-      const isLight=cc=>["#ffffff","#fde100","#fedd00","#febe10","#ffc400","#fdb912"].includes(cc.toLowerCase());
-      [["mHomeName",room.home,mHomeColor],["mAwayName",room.away,mAwayColor]].forEach(([id,team,col])=>{
-        $(id).textContent=team.name;
-        $(id).classList.toggle("outline-text-dark",isLight(col));
-        $(id).classList.toggle("outline-text",!isLight(col));
-      });
-      drawPitchBase();
-      $("shapeLayer").innerHTML=""; $("sitOverlay").innerHTML=""; $("matchLog").innerHTML="";
+      const stage=STAGE[gameOf(room)];
+      show("scoreboard",!stage,"flex"); show("matchClock",!stage,"flex"); show("noteLine",!!stage);
+      $("shapeLayer").innerHTML=""; $("sitOverlay").innerHTML=""; $("matchLog").innerHTML=""; $("noteLine").textContent=""; lastRanking="";
+      $("matchLog").classList.toggle("ranking",gameOf(room)==="horses");
+      if(stage) stage.setup(); else setupFootball();
       lastIdx=-1;
       stopMatch(); loopTimer=setInterval(loop,200);
+      if(stage) animate();
     }
     dirty=true; loop();
   }
@@ -1127,11 +1394,12 @@
     showScreen("s-match");
     show("kickoffOverlay",t<0,"flex");
     if(t<0){
-      $("kickoffOverlay").textContent=(room.live?"Live-Übertragung startet in ":"Anpfiff in ")+Math.ceil(-t);
-      const s=tl.events[0]; $("mScore").textContent=`${s.h}:${s.a}`; $("clockText").textContent=formatMinute(s.minute);
+      $("kickoffOverlay").textContent=(room.live?"Live-Übertragung startet in ":GAMES[gameOf(room)].count)+Math.ceil(-t);
+      const s=tl.events&&tl.events[0]; if(s) $("mScore").textContent=`${s.h}:${s.a}`; if(s) $("clockText").textContent=formatMinute(s.minute);
       if(dirty){ dirty=false; renderBetChip(); }
       return;
     }
+    if(STAGE[gameOf(room)]){ tickStage(t); return; }
     let idx=lastIdx<0?0:lastIdx;
     while(idx+1<tl.events.length && tl.events[idx+1].t<=t) idx++;
     if(idx!==lastIdx){
@@ -1153,7 +1421,7 @@
   }
   function renderBetChip(){
     const p=me();
-    $("betChip").innerHTML=p.pick?`Dein Tipp: <b>${pickLabel(p.pick)}</b> · Einsatz <b>${possibleLoss(room,clampStake(p.stake))}</b>`:"Du schaust diese Runde zu.";
+    $("betChip").innerHTML=hasBet(room,uid)?`Dein Tipp: <b>${pickLabel(room,p.pick)}</b> · Einsatz <b>${possibleLoss(room,clampStake(p.stake))}</b>`:"Du schaust diese Runde zu.";
   }
 
   const others=()=>online(room).filter(pid=>pid!==uid);
@@ -1166,8 +1434,12 @@
     if(!p.name) return;
     const s=settle(r,tl,uid);
     showScreen("s-result");
-    $("finalScore").textContent=`${f.h}:${f.a}`;
-    $("finalTeams").textContent=`${r.home.name} – ${r.away.name}`;
+    const g=gameOf(r);
+    if(g==="horses"){
+      $("finalScore").textContent="🏆 "+r.horses[f.order[0]].name;
+      $("finalTeams").textContent=f.order.slice(1).map((h,k)=>`${k+2}. ${r.horses[h].name}`).join(" · ");
+    } else if(g==="roulette"){ $("finalScore").textContent=f.number; $("finalTeams").textContent=numText(f.number); }
+    else { $("finalScore").textContent=`${f.h}:${f.a}`; $("finalTeams").textContent=`${r.home.name} – ${r.away.name}`; }
     const box=$("outcomeBox");
     box.className="outcome "+(s.status==="won"?"win":"lose");
     box.textContent=s.status==="won"?`Gewonnen! Verteile ${sips(s.amount)}.`:
@@ -1192,8 +1464,8 @@
     renderGiftBox(giving,s.amount);
     $("resultNextBtn").textContent=!multi?"Neue Wette":giving?"Schlücke verteilen":"Bestätigen";
     $("resultNextBtn").disabled=giving && draftSum()!==s.amount;
-    show("resultNextBtn",!multi||(!done&&!!p.pick)); show("resultWait",multi&&(done||!p.pick));
-    show("resultForceBtn",multi && (done||!p.pick) && amHost());
+    show("resultNextBtn",!multi||(!done&&hasBet(r,uid))); show("resultWait",multi&&(done||!hasBet(r,uid)));
+    show("resultForceBtn",multi && (done||!hasBet(r,uid)) && amHost());
     if(multi && allConfirmed("confirmedResult")) finishRound();
   }
   function renderGiftBox(on,amount){
@@ -1224,7 +1496,7 @@
     renderResult();
   });
   $("resultNextBtn").addEventListener("click",()=>{
-    if(mode==="single"){ stopMatch(); showMatchList(); return; }
+    if(mode==="single"){ stopMatch(); if(gameOf(room)==="football") showMatchList(); else startSingleGame(gameOf(room)); return; }
     const upd={[`players/${uid}/confirmedResult`]:true};
     if(draftSum()>0) upd[`gifts/${uid}`]=Object.assign({},giftDraft);
     patch(upd);
@@ -1237,7 +1509,7 @@
     const r=room, timeline=tl;
     advance("match",{phase:"leader"}).then(won=>{
       if(!won) return; // ein anderes Handy war schneller und schreibt die Statistik
-      bettors(r).concat(named(r).filter(pid=>!r.players[pid].pick)).forEach(pid=>{
+      bettors(r).concat(named(r).filter(pid=>!hasBet(r,pid))).forEach(pid=>{
         const s=settle(r,timeline,pid), name=r.players[pid].name;
         if(!s.total && !s.amount && !s.stake) return;
         db.ref(`rooms/${roomCode}/stats/${pid}`).transaction(c=>{
@@ -1258,7 +1530,7 @@
     $("roundBody").innerHTML=named(r).map(pid=>{
       const p=r.players[pid], s=settle(r,tl,pid);
       const how={won:"✅",lost:"❌",none:""}[s.status];
-      return {n:s.total,h:`<tr><td>${esc(p.name)}</td><td>${p.pick?`${how} ${pickLabel(p.pick)}`:"zugeschaut"}</td><td>${s.total}</td><td>${s.amount}</td></tr>`};
+      return {n:s.total,h:`<tr><td>${esc(p.name)}</td><td>${hasBet(r,pid)?`${how} ${pickLabel(r,p.pick)}`:"zugeschaut"}</td><td>${s.total}</td><td>${s.amount}</td></tr>`};
     }).sort((x,y)=>y.n-x.n).map(x=>x.h).join("");
 
     const st=Object.values(r.stats||{}).filter(x=>x&&x.name).sort((x,y)=>y.drunk-x.drunk);
@@ -1282,7 +1554,7 @@
   $("newRoundBtn").addEventListener("click",()=>{
     const r=room, round=(r.round||1)+1;
     const keys=Object.keys(SPECIALS).filter(k=>k!=="last"||online(r).length>1);
-    const upd=Object.assign({},drawMatch(rollSpecial(round,r.special,keys)),{round, state:{phase:"lobby"}, gifts:null});
+    const upd=Object.assign({},drawRound(nextGame(gameOf(r)),rollSpecial(round,r.special,keys)),{round, state:{phase:"lobby"}, gifts:null});
     Object.keys(r.players||{}).forEach(pid=>{
       if(!r.players[pid].online){ upd[`players/${pid}`]=null; return; } // kann mit dem Code jederzeit zurückkommen
       ["pick","stake","betAt","confirmedReveal","confirmedResult"].forEach(k=>{ upd[`players/${pid}/${k}`]=null; });
