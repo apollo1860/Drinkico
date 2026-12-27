@@ -170,9 +170,45 @@
   table.lbtbl tr:first-child td{font-weight:700;color:var(--green);}
   .lbrank{color:var(--muted);width:26px;}
   h2.sec{font-family:'Oswald',sans-serif;font-size:15px;margin:18px 0 6px;color:var(--muted);letter-spacing:.5px;}
+
+  /* --- Einsatz, Aktionen im Spiel, Verteilen --- */
+  .stepper{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .stepper b{font-family:'Oswald',sans-serif;font-size:22px;min-width:34px;text-align:center;}
+  .stepbtn{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font-size:22px;font-weight:600;cursor:pointer;touch-action:manipulation;}
+  .stepbtn:disabled{opacity:.35;cursor:not-allowed;}
+  .payout-hint{font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.45;}
+  .payout-hint b{color:var(--text);}
+  .odds-row.locked{pointer-events:none;opacity:.75;}
+  .special{background:#1a1a1a;color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;line-height:1.4;}
+  .special b{display:block;font-family:'Oswald',sans-serif;font-size:16px;}
+  .tag{display:inline-block;background:#1a1a1a;color:#fff;border-radius:5px;padding:2px 7px;font-size:11px;margin-top:4px;}
+  .betchip{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0;}
+  .betchip b{color:var(--text);}
+  .drinkbanner{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card2);font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;text-align:center;}
+  .drinkbanner.me{background:var(--red);color:#fff;}
+  .action{margin-top:10px;border:2px solid var(--red);border-radius:12px;padding:12px;text-align:center;}
+  .action .atitle{font-family:'Oswald',sans-serif;font-weight:700;font-size:18px;}
+  .action .asub{font-size:13px;color:var(--muted);margin:2px 0 10px;line-height:1.4;}
+  .action .btns{display:flex;flex-wrap:wrap;gap:8px;}
+  .action .btns button{flex:1 1 40%;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation;padding:6px 8px;}
+  .action .btns button.on{background:var(--red);border-color:var(--red);color:#fff;}
+  .log .entry .eff{display:block;font-weight:600;margin-top:2px;}
+  .breakdown{font-size:14px;margin-bottom:14px;}
+  .breakdown div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line);}
+  .breakdown div.sum{font-family:'Oswald',sans-serif;font-weight:700;font-size:17px;border-bottom:none;}
+  .giftrow{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .giftrow .gn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:'Oswald',sans-serif;font-weight:600;}
+  .giftrow b{min-width:26px;text-align:center;font-size:18px;}
+  #giftBox{margin-bottom:14px;}
+  .prow.off{opacity:.45;}
+  .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-200px);background:#1a1a1a;color:#fff;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:600;z-index:20;transition:transform .25s;max-width:92vw;text-align:center;}
+  .toast.show{transform:translate(-50%,0);}
+  @media (max-width:480px){ .scoreboard{gap:10px;} .scoreboard .sname{width:auto;flex:1;} }
+  button.primary:disabled{background:#d5d7da;color:#5d6167;}
 </style>
 </head>
 <body>
+<div id="toast" class="toast" role="status"></div>
 <div id="app">
   <h1>⚽ Drinkico</h1>
   <div class="sub">Wette auf den Ausgang – bei Gewinn verteilst du die Schlücke, bei Verlust trinkst du sie selbst.</div>
@@ -180,6 +216,7 @@
   <!-- MODUS -->
   <div class="screen active card" id="s-mode">
     <label>Wie möchtet ihr spielen?</label>
+    <button class="primary" id="rejoinBtn" style="display:none;margin-bottom:10px;"></button>
     <button class="primary" id="modeSingleBtn">Einzelspieler</button>
     <button class="secondary" id="modeMultiBtn">Multiplayer (Raum mit Freunden)</button>
     <div class="hint" style="margin-top:12px;">Multiplayer: alle im selben Raum sehen dasselbe Spiel, dieselben Aktionen, dasselbe Ergebnis.</div>
@@ -204,23 +241,7 @@
   <!-- FUSSBALL MATCH-LISTE -->
   <div class="screen card" id="s-matchlist">
     <a href="#" class="backlink" id="matchlistBackLink">&larr; Sportarten</a>
-    <h2 class="sec" style="margin-top:0;">Fußball – Heute</h2>
     <div id="matchListBody"></div>
-  </div>
-
-  <!-- LIVE-WETTE -->
-  <div class="screen card" id="s-liveinfo">
-    <a href="#" class="backlink" id="liveBackLink">&larr; Sportarten</a>
-    <div class="livecard" id="liveCard"></div>
-    <div class="odds-row" id="liveOddsRow">
-      <div class="odd-btn" data-pick="1"><div class="lbl">HEIM (1)</div><div class="val" id="liveOdd1">–</div></div>
-      <div class="odd-btn" data-pick="X"><div class="lbl">UNENTSCHIEDEN</div><div class="val" id="liveOddX">–</div></div>
-      <div class="odd-btn" data-pick="2"><div class="lbl">AUSWÄRTS (2)</div><div class="val" id="liveOdd2">–</div></div>
-    </div>
-    <label for="liveStakeInput">Einsatz (Schlücke)</label>
-    <input id="liveStakeInput" type="number" min="1" max="20" value="3">
-    <div class="payout-hint" id="livePayoutHint">Wähle einen Tipp aus, um den Gewinn zu sehen.</div>
-    <button class="primary" id="liveBetBtn" disabled>Live-Wette platzieren</button>
   </div>
 
   <!-- NAME -->
@@ -236,57 +257,51 @@
     <button class="primary" id="createBtn">Raum erstellen</button>
     <div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0;">— oder —</div>
     <label for="codeInput">Raum-Code eingeben</label>
-    <input id="codeInput" type="text" maxlength="6" placeholder="z.B. AB3K9" style="text-transform:uppercase;">
+    <input id="codeInput" type="text" maxlength="6" placeholder="z.B. AB3K9" autocomplete="off" style="text-transform:uppercase;">
     <div class="err" id="roomErr"></div>
     <button class="secondary" id="joinBtn">Beitreten</button>
   </div>
 
-  <!-- LOBBY (Wette platzieren) -->
+  <!-- LOBBY (Wette platzieren, auch Live-Wette) -->
   <div class="screen card" id="s-lobby">
-    <div id="lobbyCodeRow" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <span style="font-family:'Oswald',sans-serif;font-size:13px;color:var(--muted);">Raum: <b id="lobbyCode" style="color:var(--text);"></b></span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span id="lobbyCodeRow" style="font-family:'Oswald',sans-serif;font-size:13px;color:var(--muted);">Raum: <b id="lobbyCode" style="color:var(--text);font-size:18px;letter-spacing:1px;"></b></span>
+      <a href="#" id="switchModeLink" style="font-size:12px;color:var(--muted);text-decoration:underline;margin-left:auto;">Zurück</a>
     </div>
-    <div style="text-align:right;margin:-6px 0 10px;">
-      <a href="#" id="switchModeLink" style="font-size:12px;color:var(--muted);text-decoration:underline;">Modus wechseln</a>
-    </div>
-    <div class="matchup">
+    <div class="special" id="lobbySpecial" style="display:none;"></div>
+    <div class="livecard" id="liveCard" style="display:none;"></div>
+    <div class="matchup" id="matchupBox">
       <div class="team home"><div class="dot" id="lHomeInit">–</div><div class="name" id="lHomeName">–</div></div>
       <div class="vs">VS</div>
       <div class="team away"><div class="dot" id="lAwayInit">–</div><div class="name" id="lAwayName">–</div></div>
     </div>
-    <div class="odds-row">
-      <div class="odd-btn" data-pick="1"><div class="lbl">HEIM (1)</div><div class="val" id="lOdd1">–</div></div>
-      <div class="odd-btn" data-pick="X"><div class="lbl">UNENTSCHIEDEN</div><div class="val" id="lOddX">–</div></div>
-      <div class="odd-btn" data-pick="2"><div class="lbl">AUSWÄRTS (2)</div><div class="val" id="lOdd2">–</div></div>
+    <div id="markets"></div>
+    <label>Einsatz (Schlücke)</label>
+    <div class="stepper">
+      <button class="stepbtn" id="stakeMinus" aria-label="Weniger">−</button><b id="stakeVal">3</b>
+      <button class="stepbtn" id="stakePlus" aria-label="Mehr">+</button>
     </div>
-    <div class="market-lbl">Gesamttore 2,5</div>
-    <div class="odds-row odds-row2">
-      <div class="odd-btn" data-pick="O25"><div class="lbl">ÜBER 2,5</div><div class="val" id="lOddO25">–</div></div>
-      <div class="odd-btn" data-pick="U25"><div class="lbl">UNTER 2,5</div><div class="val" id="lOddU25">–</div></div>
-    </div>
-    <div class="market-lbl">Gesamttore 3,5</div>
-    <div class="odds-row odds-row2">
-      <div class="odd-btn" data-pick="O35"><div class="lbl">ÜBER 3,5</div><div class="val" id="lOddO35">–</div></div>
-      <div class="odd-btn" data-pick="U35"><div class="lbl">UNTER 3,5</div><div class="val" id="lOddU35">–</div></div>
-    </div>
-    <label for="stakeInput">Einsatz (Schlücke)</label>
-    <input id="stakeInput" type="number" min="1" max="20" value="3">
+    <div class="payout-hint" id="payoutHint"></div>
     <button class="primary" id="confirmBetBtn" disabled>Wette bestätigen</button>
-    <div class="waiting" id="lobbyWait" style="display:none;"><span class="spin"></span>Warte auf die anderen…</div>
+    <div class="waiting" id="lobbyWait" style="display:none;"></div>
     <div id="lobbyPlistSection">
       <h2 class="sec">Mitspieler</h2>
       <div class="plist" id="lobbyPlist"></div>
+      <button class="primary" id="startRoundBtn" style="display:none;">Spiel starten</button>
+      <div class="payout-hint" id="startHint" style="margin-top:8px;text-align:center;"></div>
     </div>
   </div>
 
   <!-- REVEAL -->
   <div class="screen card" id="s-reveal">
     <h2 class="sec" style="margin-top:0;">Alle Wetten</h2>
+    <div class="special" id="revealSpecial" style="display:none;"></div>
     <table class="revtbl"><thead><tr><th>Spieler</th><th>Tipp</th><th>Einsatz</th><th>Gewinn bei Sieg</th></tr></thead>
       <tbody id="revealBody"></tbody>
     </table>
     <button class="primary" id="revealNextBtn">Weiter</button>
     <div class="waiting" id="revealWait" style="display:none;"><span class="spin"></span>Warte auf die anderen…</div>
+    <button class="secondary" id="revealForceBtn" style="display:none;">Jetzt anpfeifen</button>
   </div>
 
   <!-- MATCH -->
@@ -302,6 +317,9 @@
       <div class="clock"><span class="rec"></span><span id="clockText">0:00</span></div>
       <div class="kickoff-overlay" id="kickoffOverlay">Warte auf Anpfiff…</div>
     </div>
+    <div id="actionBox"></div>
+    <div class="drinkbanner" id="drinkBanner" style="display:none;"></div>
+    <div class="betchip" id="betChip"></div>
     <div class="log" id="matchLog"></div>
   </div>
 
@@ -310,22 +328,30 @@
     <div style="text-align:center;font-family:'Oswald',sans-serif;font-size:34px;font-weight:700;margin:6px 0 4px;" id="finalScore">0:0</div>
     <div style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:16px;" id="finalTeams">– vs –</div>
     <div class="outcome" id="outcomeBox">–</div>
+    <div id="giftBox"></div>
+    <div class="breakdown" id="breakdown"></div>
     <button class="primary" id="resultNextBtn">Bestätigen</button>
     <div class="waiting" id="resultWait" style="display:none;"><span class="spin"></span>Warte auf die anderen…</div>
+    <button class="secondary" id="resultForceBtn" style="display:none;">Nicht länger warten</button>
   </div>
 
   <!-- LEADERBOARD -->
   <div class="screen card" id="s-leader">
     <h2 class="sec" style="margin-top:0;">Diese Runde</h2>
-    <table class="revtbl"><thead><tr><th>Spieler</th><th>Tipp</th><th>Ergebnis</th></tr></thead>
+    <table class="revtbl"><thead><tr><th>Spieler</th><th>Tipp</th><th>Trinkt</th><th>Verteilt</th></tr></thead>
       <tbody id="roundBody"></tbody>
+    </table>
+    <h2 class="sec">Euer Abend</h2>
+    <table class="revtbl"><thead><tr><th>Spieler</th><th>Getrunken</th><th>Verteilt</th><th></th></tr></thead>
+      <tbody id="eveningBody"></tbody>
     </table>
     <h2 class="sec">Rangliste — meiste verteilte Schlücke</h2>
     <table class="lbtbl"><thead><tr><th></th><th>Spieler</th><th>Schlücke verteilt</th></tr></thead>
       <tbody id="leaderBody"></tbody>
     </table>
     <button class="primary" id="newRoundBtn">Neue Runde</button>
-    <button class="secondary" id="newRoomBtn">Neuen Raum starten</button>
+    <div class="waiting" id="leaderWait" style="display:none;"><span class="spin"></span>Warte, bis der Host die nächste Runde startet…</div>
+    <button class="secondary" id="newRoomBtn">Raum verlassen</button>
   </div>
 </div>
 
@@ -355,6 +381,30 @@
     console.error("Firebase konnte nicht geladen werden — Multiplayer ist deaktiviert, Einzelspieler funktioniert trotzdem:", e);
   }
 
+  /* ---------------- Spielregeln (hier drehen, um das Spiel anzupassen) ---------------- */
+  const MAX_STAKE=10;          // höchster Einsatz pro Wette
+  const MAX_GAIN=20;           // höchstens so viele Schlücke verteilt eine Wette
+  const MAX_ROUND=20;          // mehr trinkt niemand in einer Runde, egal was passiert
+  const MAX_ODD=25;            // Quoten-Obergrenze
+  const GOAL_SIPS=1;           // Tor gegen deinen Tipp
+  const BLITZ_SIPS=2;          // Elfmeter falsch oder gar nicht getippt
+  const RED_SIPS=2;            // Rote Karte: so viel trinkt die ausgewählte Person
+  const DOUBLE_COST=2;         // Verdoppeln in der Halbzeit kostet sofort
+  const LAST_SIPS=2;           // Sonderrunde "Der Letzte trinkt"
+  const UNDERDOG_BONUS=5, UNDERDOG_ODD=3;
+  const PENALTY_CONVERSION=0.6;             // Anteil verwandelter Elfmeter
+  const PENALTY_SHARE=0.18, PENALTY_SHARE_SPECIAL=0.5; // Anteil der Tore, die per Elfmeter fallen
+  const RED_CHANCE=0.3;                     // Chance auf eine Rote Karte pro Spiel
+  const SPECIAL_CHANCE=0.45;                // nie zwei Sonderrunden nacheinander, daher real ca. jede dritte
+
+  const SPECIALS={
+    double:   {icon:"🔥",title:"Torfieber",text:"Alle Schlücke aus Spielereignissen zählen doppelt."},
+    penalties:{icon:"🥅",title:"Elferkrimi",text:"Heute pfeift der Schiri viel mehr Elfmeter als sonst."},
+    underdog: {icon:"🐺",title:"Außenseiter-Runde",text:`Favorit gegen Außenseiter: Gewonnene Wetten ab Quote ${UNDERDOG_ODD},00 bringen ${UNDERDOG_BONUS} Schlücke extra zum Verteilen.`},
+    secret:   {icon:"🤫",title:"Geheime Wetten",text:"Vor dem Anpfiff sieht niemand die Tipps der anderen."},
+    last:     {icon:"🐌",title:"Der Letzte trinkt",text:`Wer als Letzter seine Wette bestätigt, trinkt ${LAST_SIPS} Schlücke.`}
+  };
+
   /* ---------------- Spieler-Identität (lokal, pro Gerät) ---------------- */
   let uid = localStorage.getItem("tipico_uid");
   if(!uid){ uid="p"+Math.random().toString(36).slice(2,10); localStorage.setItem("tipico_uid",uid); }
@@ -369,237 +419,445 @@
       return ((t ^ t>>>14) >>> 0) / 4294967296;
     };
   }
-  let rng = Math.random; // wird beim Matchstart durch mulberry32(seed) ersetzt
+  const newSeed=()=>Math.floor(Math.random()*2147483647);
+  const pickFrom=arr=>arr[Math.floor(Math.random()*arr.length)];
 
-  /* ---------------- Team-Pool (wie Einzelspieler-Version) ---------------- */
-  const TEAM_POOL = [
-    {name:"FC Bayern München",       lambda:2.55, colors:["#dc052d","#0066b2"]},
-    {name:"Bayer 04 Leverkusen",     lambda:2.00, colors:["#e2001a","#000000"]},
-    {name:"Borussia Dortmund",       lambda:1.95, colors:["#fde100","#000000"]},
-    {name:"VfB Stuttgart",           lambda:1.90, colors:["#e2231a","#ffffff"]},
-    {name:"Borussia Mönchengladbach",lambda:1.40, colors:["#000000","#ffffff"]},
-    {name:"Hamburger SV",            lambda:1.35, colors:["#0055a4","#ffffff"]},
-    {name:"FC Augsburg",             lambda:1.30, colors:["#ba3733","#046a38"]},
-    {name:"TSG 1899 Hoffenheim",     lambda:1.25, colors:["#1c63b7","#ffffff"]},
-    {name:"SV Elversberg 07",        lambda:0.80, colors:["#004b93","#ffffff"]},
-    {name:"SC Paderborn",            lambda:0.75, colors:["#1b3f8b","#000000"]},
-  ];
+  /* ---------------- Teams (lambda = erwartete Tore pro Spiel) ---------------- */
+  const LEAGUES = {
+    "Bundesliga":[
+      {name:"FC Bayern München",       lambda:2.55, colors:["#dc052d","#0066b2"]},
+      {name:"Bayer 04 Leverkusen",     lambda:2.00, colors:["#e2001a","#000000"]},
+      {name:"Borussia Dortmund",       lambda:1.95, colors:["#fde100","#000000"]},
+      {name:"VfB Stuttgart",           lambda:1.90, colors:["#e2231a","#ffffff"]},
+      {name:"RB Leipzig",              lambda:1.85, colors:["#dd0741","#001f47"]},
+      {name:"Eintracht Frankfurt",     lambda:1.80, colors:["#e1000f","#000000"]},
+      {name:"SC Freiburg",             lambda:1.50, colors:["#c8102e","#000000"]},
+      {name:"Borussia Mönchengladbach",lambda:1.40, colors:["#000000","#ffffff"]},
+      {name:"Werder Bremen",           lambda:1.40, colors:["#1d9053","#ffffff"]},
+      {name:"Hamburger SV",            lambda:1.35, colors:["#0055a4","#ffffff"]},
+      {name:"1. FC Köln",              lambda:1.35, colors:["#ed1c24","#ffffff"]},
+      {name:"1. FSV Mainz 05",         lambda:1.35, colors:["#c3141e","#ffffff"]},
+      {name:"FC Augsburg",             lambda:1.30, colors:["#ba3733","#046a38"]},
+      {name:"TSG 1899 Hoffenheim",     lambda:1.25, colors:["#1c63b7","#ffffff"]},
+      {name:"1. FC Union Berlin",      lambda:1.25, colors:["#eb1923","#fde100"]},
+      {name:"FC Schalke 04",           lambda:1.20, colors:["#004d9d","#ffffff"]},
+      {name:"SV Elversberg 07",        lambda:0.80, colors:["#004b93","#ffffff"]},
+      {name:"SC Paderborn",            lambda:0.75, colors:["#1b3f8b","#000000"]},
+    ],
+    "Europapokal":[
+      {name:"FC Barcelona",        lambda:2.50, colors:["#a50044","#004d98"]},
+      {name:"Real Madrid",         lambda:2.45, colors:["#febe10","#00529f"]},
+      {name:"Paris Saint-Germain", lambda:2.45, colors:["#004170","#da291c"]},
+      {name:"Manchester City",     lambda:2.40, colors:["#6cabdd","#1c2c5b"]},
+      {name:"FC Liverpool",        lambda:2.30, colors:["#c8102e","#00b2a9"]},
+      {name:"FC Arsenal",          lambda:2.20, colors:["#ef0107","#063672"]},
+      {name:"Inter Mailand",       lambda:2.10, colors:["#010e80","#000000"]},
+      {name:"Galatasaray",         lambda:1.80, colors:["#a90432","#fdb912"]},
+      {name:"Juventus Turin",      lambda:1.70, colors:["#000000","#ffffff"]},
+      {name:"Ajax Amsterdam",      lambda:1.60, colors:["#d2122e","#ffffff"]},
+      {name:"Celtic Glasgow",      lambda:1.30, colors:["#018749","#ffffff"]},
+      {name:"RB Salzburg",         lambda:1.20, colors:["#e40045","#001f47"]},
+    ],
+    "Länderspiele":[
+      {name:"Spanien",     lambda:2.35, colors:["#c60b1e","#ffc400"]},
+      {name:"Frankreich",  lambda:2.30, colors:["#002395","#ed2939"]},
+      {name:"Argentinien", lambda:2.20, colors:["#6cace4","#000000"]},
+      {name:"Deutschland", lambda:2.10, colors:["#000000","#dd0000"]},
+      {name:"England",     lambda:2.10, colors:["#cf081f","#00247d"]},
+      {name:"Portugal",    lambda:2.10, colors:["#c8102e","#046a38"]},
+      {name:"Brasilien",   lambda:2.00, colors:["#fedd00","#009739"]},
+      {name:"Niederlande", lambda:1.90, colors:["#f36c21","#21468b"]},
+      {name:"Italien",     lambda:1.70, colors:["#0066cc","#008c45"]},
+      {name:"Österreich",  lambda:1.45, colors:["#ed2939","#000000"]},
+      {name:"Schweiz",     lambda:1.35, colors:["#d52b1e","#ffffff"]},
+      {name:"Polen",       lambda:1.25, colors:["#dc143c","#ffffff"]},
+      {name:"Färöer",      lambda:0.60, colors:["#005eb8","#ed2939"]},
+      {name:"San Marino",  lambda:0.35, colors:["#5eb6e4","#000000"]},
+    ]
+  };
+  const HOME_ADVANTAGE=1.08;
 
+  /* ---------------- Spieluhr ---------------- */
   const REGULAR_MINUTES=90, REGULAR_MIN_SECONDS=0.5, STOPPAGE_MIN_SECONDS=1.5;
   const REGULAR_SECONDS=REGULAR_MINUTES*REGULAR_MIN_SECONDS;
-  let stoppageMinutes=3, MATCH_SECONDS=REGULAR_SECONDS+stoppageMinutes*STOPPAGE_MIN_SECONDS;
-  const SITUATION_INTERVAL=1500;
+  const SITUATION_INTERVAL=1.5;    // Sekunden zwischen zwei Spielszenen
+  const GOAL_PAUSE=1.6, RED_PAUSE=2.5, HALFTIME_PAUSE=12;
+  const BLITZ_WINDOW=6, PENALTY_REVEAL=7, PENALTY_PAUSE=9; // tippen / auflösen / weiterspielen
+  const END_DWELL=1.5;
 
   /* ---------------- Poisson / Quoten ---------------- */
-  function shuffle(arr){
-    for(let i=arr.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [arr[i],arr[j]]=[arr[j],arr[i]];
-    }
-    return arr;
-  }
   function poissonDist(lambda,maxK){const arr=[Math.exp(-lambda)];for(let k=1;k<=maxK;k++)arr.push(arr[k-1]*lambda/k);return arr;}
-  function outcomeProbs(lh,la){
-    const H=poissonDist(lh,9), A=poissonDist(la,9);
-    let pHome=0,pDraw=0,pAway=0;
-    for(let i=0;i<=9;i++) for(let j=0;j<=9;j++){const p=H[i]*A[j]; if(i>j)pHome+=p; else if(i===j)pDraw+=p; else pAway+=p;}
-    const sum=pHome+pDraw+pAway;
-    return {pHome:pHome/sum,pDraw:pDraw/sum,pAway:pAway/sum};
-  }
-  function poissonCdf(lambda,k){const arr=poissonDist(lambda,Math.max(k,1));let s=0;for(let i=0;i<=k;i++)s+=arr[i];return s;}
-  function probToOdd(p){const margin=1.07;return Math.max(1.03,Math.round((1/(p*margin))*100)/100);}
-  function initials(name){
-    return name.split(" ").filter(w=>w.length>1||/^[A-ZÄÖÜ]/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase()||name.slice(0,2).toUpperCase();
-  }
-  function oddsFor(home,away){
-    const lh=home.lambda*1.08, la=away.lambda;
-    const p=outcomeProbs(lh,la);
-    const totalLambda=lh+la;
-    const pUnder25=poissonCdf(totalLambda,2), pUnder35=poissonCdf(totalLambda,3);
-    return {
-      h:probToOdd(p.pHome), x:probToOdd(p.pDraw), a:probToOdd(p.pAway),
-      o25:probToOdd(1-pUnder25), u25:probToOdd(pUnder25),
-      o35:probToOdd(1-pUnder35), u35:probToOdd(pUnder35)
-    };
-  }
-  function drawMatch(){
-    const pool=TEAM_POOL.slice();
-    const i=Math.floor(Math.random()*pool.length);
-    const home=pool.splice(i,1)[0];
-    const j=Math.floor(Math.random()*pool.length);
-    const away=pool.splice(j,1)[0];
-    return {home,away,odds:oddsFor(home,away),seed:Math.floor(Math.random()*2147483647)};
-  }
-  function drawFixtureList(n){
-    const pool=shuffle(TEAM_POOL.slice());
-    const fixtures=[];
-    for(let i=0;i+1<pool.length && fixtures.length<n;i+=2){
-      const home=pool[i], away=pool[i+1];
-      fixtures.push({home,away,odds:oddsFor(home,away),seed:Math.floor(Math.random()*2147483647)});
-    }
-    return fixtures;
-  }
-  // Live-Quoten: bereits erzielte Tore fix, verbleibende Spielzeit skaliert die Resttore-Erwartung
-  function liveOutcomeProbs(remLh, remLa, curH, curA, maxExtra){
-    const RH=poissonDist(remLh,maxExtra), RA=poissonDist(remLa,maxExtra);
-    let pHome=0,pDraw=0,pAway=0;
-    for(let i=0;i<=maxExtra;i++) for(let j=0;j<=maxExtra;j++){
-      const p=RH[i]*RA[j];
-      const fh=curH+i, fa=curA+j;
-      if(fh>fa) pHome+=p; else if(fh===fa) pDraw+=p; else pAway+=p;
-    }
-    const sum=pHome+pDraw+pAway;
-    return {pHome:pHome/sum,pDraw:pDraw/sum,pAway:pAway/sum};
-  }
-  function buildLiveMatch(){
-    const pool=TEAM_POOL.slice();
-    const i=Math.floor(Math.random()*pool.length);
-    const home=pool.splice(i,1)[0];
-    const j=Math.floor(Math.random()*pool.length);
-    const away=pool.splice(j,1)[0];
-    const minute=35+Math.floor(Math.random()*(75-35+1));
-    const lh=home.lambda*1.08, la=away.lambda;
-    const elapsedFrac=minute/90;
-    const curH=poissonSample(lh*elapsedFrac), curA=poissonSample(la*elapsedFrac);
-    const remFrac=Math.max(0.05,(90-minute)/90);
-    const remLh=lh*remFrac, remLa=la*remFrac;
-    const p=liveOutcomeProbs(remLh,remLa,curH,curA,8);
-    const odds={h:probToOdd(p.pHome), x:probToOdd(p.pDraw), a:probToOdd(p.pAway)};
-    return {home,away,odds,seed:Math.floor(Math.random()*2147483647),minute,curH,curA};
-  }
-  function poissonSample(lambda){
-    const arr=poissonDist(lambda,10);
-    const r=Math.random();
+  function poissonCdf(lambda,k){return poissonDist(lambda,k).reduce((s,p)=>s+p,0);}
+  function poissonSample(lambda,rnd){
+    const r=rnd(), arr=poissonDist(lambda,15);
     let cum=0;
     for(let k=0;k<arr.length;k++){cum+=arr[k]; if(r<=cum) return k;}
     return arr.length-1;
   }
-  function teamColors(home,away){
-    const homeColor=home.colors[0];
-    const awayColor=(away.colors[0]===homeColor)?away.colors[1]:away.colors[0];
-    return {homeColor,awayColor};
+  // Sieg/Remis/Niederlage, optional ab einem bereits bestehenden Spielstand
+  function outcomeProbs(lh,la,curH=0,curA=0){
+    const H=poissonDist(lh,12), A=poissonDist(la,12);
+    let pHome=0,pDraw=0,pAway=0;
+    for(let i=0;i<=12;i++) for(let j=0;j<=12;j++){
+      const p=H[i]*A[j], d=(curH+i)-(curA+j);
+      if(d>0)pHome+=p; else if(d===0)pDraw+=p; else pAway+=p;
+    }
+    return {pHome,pDraw,pAway};
+  }
+  function probToOdd(p){const margin=1.07;return Math.min(MAX_ODD,Math.max(1.03,Math.round((1/(p*margin))*100)/100));}
+  function oddsFor(home,away){
+    const lh=home.lambda*HOME_ADVANTAGE, la=away.lambda, total=lh+la;
+    const p=outcomeProbs(lh,la);
+    const pUnder25=poissonCdf(total,2), pUnder35=poissonCdf(total,3);
+    const pBoth=(1-Math.exp(-lh))*(1-Math.exp(-la)), pAnyGoal=1-Math.exp(-total);
+    return {
+      h:probToOdd(p.pHome), x:probToOdd(p.pDraw), a:probToOdd(p.pAway),
+      o25:probToOdd(1-pUnder25), u25:probToOdd(pUnder25),
+      o35:probToOdd(1-pUnder35), u35:probToOdd(pUnder35),
+      by:probToOdd(pBoth), bn:probToOdd(1-pBoth),
+      fh:probToOdd(pAnyGoal*lh/total), fa:probToOdd(pAnyGoal*la/total),
+      ry:probToOdd(RED_CHANCE), rn:probToOdd(1-RED_CHANCE)
+    };
   }
 
-  /* ---------------- DOM ---------------- */
+  /* ---------------- Wettmärkte ---------------- */
+  // Tipp-Kürzel: Quoten-Schlüssel, Button-Text, Kurzname
+  const PICKS={
+    "1":{odd:"h",btn:"HEIM (1)",label:"Heim"}, "X":{odd:"x",btn:"REMIS (X)",label:"Unentschieden"}, "2":{odd:"a",btn:"AUSWÄRTS (2)",label:"Auswärts"},
+    "O25":{odd:"o25",btn:"ÜBER 2,5",label:"Über 2,5"}, "U25":{odd:"u25",btn:"UNTER 2,5",label:"Unter 2,5"},
+    "O35":{odd:"o35",btn:"ÜBER 3,5",label:"Über 3,5"}, "U35":{odd:"u35",btn:"UNTER 3,5",label:"Unter 3,5"},
+    "BY":{odd:"by",btn:"JA",label:"Beide treffen"}, "BN":{odd:"bn",btn:"NEIN",label:"Nicht beide treffen"},
+    "FH":{odd:"fh",btn:"HEIM",label:"1. Tor Heim"}, "FA":{odd:"fa",btn:"AUSWÄRTS",label:"1. Tor Auswärts"},
+    "RY":{odd:"ry",btn:"JA",label:"Rote Karte"}, "RN":{odd:"rn",btn:"NEIN",label:"Keine Rote Karte"}
+  };
+  const MARKETS=[
+    ["Spielausgang",["1","X","2"]], ["Gesamttore 2,5",["O25","U25"]], ["Gesamttore 3,5",["O35","U35"]],
+    ["Beide Teams treffen",["BY","BN"]], ["Erstes Tor",["FH","FA"]], ["Rote Karte im Spiel",["RY","RN"]]
+  ];
+  const pickOdd=(odds,pick)=>PICKS[pick] ? (odds[PICKS[pick].odd]||0) : 0;
+  const pickLabel=pick=>PICKS[pick] ? PICKS[pick].label : "–";
+  const clampStake=s=>Math.min(MAX_STAKE,Math.max(1,parseInt(s,10)||1));
+  function possibleGain(r,pick,stake){
+    const odd=pickOdd(r.odds,pick);
+    const bonus=(r.special==="underdog" && odd>=UNDERDOG_ODD)?UNDERDOG_BONUS:0;
+    return Math.min(MAX_GAIN,Math.round(stake*odd)+bonus);
+  }
+  function betWon(pick,f){
+    const total=f.h+f.a;
+    switch(pick){
+      case "1": return f.h>f.a;   case "X": return f.h===f.a;  case "2": return f.a>f.h;
+      case "O25": return total>2; case "U25": return total<3;
+      case "O35": return total>3; case "U35": return total<4;
+      case "BY": return f.h>0&&f.a>0; case "BN": return !(f.h>0&&f.a>0);
+      case "FH": return f.first==="home"; case "FA": return f.first==="away";
+      case "RY": return f.red;    case "RN": return !f.red;
+    }
+    return false;
+  }
+  // Fällt dieses Tor gegen den Tipp?
+  function goalHurts(pick,ev){
+    switch(pick){
+      case "1": return ev.team==="away";  case "2": return ev.team==="home";
+      case "X": return ev.h!==ev.a;
+      case "U25": case "U35": case "BN": return true;
+      case "FH": return ev.first&&ev.team==="away"; case "FA": return ev.first&&ev.team==="home";
+    }
+    return false;
+  }
+
+  /* ---------------- Paarungen ---------------- */
+  function fixture(home,away,special){
+    return {home,away,odds:oddsFor(home,away),seed:newSeed(),special:special||null};
+  }
+  function drawTeams(n,league){
+    const pool=LEAGUES[league].slice(), out=[];
+    while(out.length<n) out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+    return out;
+  }
+  function drawMatch(special){
+    for(let i=0;;i++){
+      const [home,away]=drawTeams(2,pickFrom(Object.keys(LEAGUES)));
+      const ratio=Math.max(home.lambda/away.lambda,away.lambda/home.lambda);
+      if(special!=="underdog" || ratio>=1.6 || i>200) return fixture(home,away,special);
+    }
+  }
+  function buildLiveMatch(){
+    for(let i=0;;i++){
+      const [home,away]=drawTeams(2,pickFrom(Object.keys(LEAGUES)));
+      const minute=35+Math.floor(Math.random()*41), played=minute/90;
+      const lh=home.lambda*HOME_ADVANTAGE, la=away.lambda;
+      const curH=poissonSample(lh*played,Math.random), curA=poissonSample(la*played,Math.random);
+      const p=outcomeProbs(lh*(1-played),la*(1-played),curH,curA);
+      const odds={h:probToOdd(p.pHome), x:probToOdd(p.pDraw), a:probToOdd(p.pAway)};
+      // Schon entschiedene Spiele sind keine Wette wert
+      if(Math.max(odds.h,odds.x,odds.a)<=15 || i>200) return {home,away,odds,seed:newSeed(),special:null,live:{minute,curH,curA}};
+    }
+  }
+  function rollSpecial(round,prev,keys){
+    if(round<2 || prev || Math.random()>=SPECIAL_CHANCE) return null;
+    return pickFrom(keys);
+  }
+
+  /* ---------------- Spielverlauf: komplett vorab aus dem Seed berechnet ----------------
+     Jedes Gerät baut aus demselben Raum exakt denselben Ablauf und spielt ihn nur noch nach
+     der gemeinsamen Serverzeit ab. Langsame Handys, gesperrte Bildschirme oder ein Neuladen
+     können das Ergebnis deshalb nicht mehr verändern.
+     t = Sekunden seit Anpfiff inkl. Pausen, m = Sekunden auf der Spieluhr. */
+  function buildTimeline(r){
+    const rnd=mulberry32(r.seed), live=r.live||null;
+    const stoppage=rnd()<0.5?3:4;
+    const startM=(live?live.minute:0)*REGULAR_MIN_SECONDS, endM=REGULAR_SECONDS+stoppage*STOPPAGE_MIN_SECONDS;
+    const left=live?(90-live.minute)/90:1;
+    const lh=r.home.lambda*HOME_ADVANTAGE*left, la=r.away.lambda*left;
+    const penShare=r.special==="penalties"?PENALTY_SHARE_SPECIAL:PENALTY_SHARE;
+
+    // Schlüsselszenen auslosen. Tore folgen genau der Verteilung, aus der die Quoten stammen.
+    const keys=[];
+    [["home",lh],["away",la]].forEach(([team,l])=>{
+      const goals=poissonSample(l,rnd);
+      for(let i=0;i<goals;i++) keys.push({type:rnd()<penShare?"penaltyGoal":"goal",team});
+      const misses=poissonSample(l*penShare*(1-PENALTY_CONVERSION)/PENALTY_CONVERSION,rnd);
+      for(let i=0;i<misses;i++) keys.push({type:"penaltyMiss",team});
+    });
+    if(rnd()<RED_CHANCE*left) keys.push({type:"redcard",team:rnd()<0.5?"home":"away"});
+
+    const slotCount=Math.floor((endM-startM-0.5)/SITUATION_INTERVAL);
+    const free=Array.from({length:slotCount},(_,i)=>i+1), slots={};
+    keys.forEach(k=>{ if(free.length) slots[free.splice(Math.floor(rnd()*free.length),1)[0]]=k; });
+
+    const events=[], pauses=[];
+    let h=live?live.curH:0, a=live?live.curA:0, offset=0, red=false, first=null;
+    const E=1e-6; // sonst springt die Uhr in Pausen durch Rundungsfehler hin und her
+    const minuteAt=m=>m<REGULAR_SECONDS-E ? Math.min(REGULAR_MINUTES,Math.floor(m/REGULAR_MIN_SECONDS+E)+1)
+      : REGULAR_MINUTES+Math.min(stoppage,Math.floor((m-REGULAR_SECONDS)/STOPPAGE_MIN_SECONDS+E)+1);
+    const add=(t,m,type,team,extra)=>events.push(Object.assign({i:events.length,t,type,team:team||null,minute:minuteAt(m),h,a,rnd:rnd(),x:rnd(),y:rnd()},extra));
+    const pause=(m,d)=>{ pauses.push([m+offset,d]); offset+=d; };
+    const goal=(t,m,team,pen)=>{
+      if(team==="home") h++; else a++;
+      const isFirst=!live && first===null;
+      if(first===null) first=team;
+      add(t,m,"goal",team,{first:isFirst,pen:!!pen});
+    };
+
+    add(0,startM,"kickoff");
+    let halftimeDone=startM>=REGULAR_SECONDS/2;
+    offset=-startM;
+    for(let s=1;s<=slotCount;s++){
+      const m=startM+s*SITUATION_INTERVAL;
+      if(!halftimeDone && m>=REGULAR_SECONDS/2){
+        halftimeDone=true;
+        const hm=REGULAR_SECONDS/2;
+        add(hm+offset,hm-0.01,"halftime"); pause(hm,HALFTIME_PAUSE);
+      }
+      const k=slots[s], t=m+offset;
+      if(!k){
+        // Vor einem Tor läuft meist schon ein Angriff des Teams, sonst eine zufällige Szene
+        const nxt=slots[s+1];
+        const lead=nxt && nxt.type!=="redcard";
+        const team=lead?nxt.team:(rnd()<lh/(lh+la)?"home":"away");
+        const x=rnd();
+        const type=(!lead && x<0.5)?"attack" : x<0.72?"danger" : x<0.86?"counter":"freekick";
+        add(t,m,type,team);
+      } else if(k.type==="goal"){ goal(t,m,k.team); pause(m,GOAL_PAUSE); }
+      else if(k.type==="redcard"){ red=true; add(t,m,"redcard",k.team); pause(m,RED_PAUSE); }
+      else {
+        add(t,m,"penalty",k.team);
+        const pen=events[events.length-1].i;
+        pause(m,PENALTY_PAUSE);
+        if(k.type==="penaltyGoal") goal(t+PENALTY_REVEAL,m,k.team,true); else add(t+PENALTY_REVEAL,m,"penaltyMiss",k.team);
+        events[events.length-1].blitz=pen;
+      }
+    }
+    const end=endM+offset;
+    add(end,endM-0.01,"fulltime");
+    const clockAt=t=>{
+      let m=t+startM;
+      pauses.forEach(([t0,d])=>{ m-=Math.min(d,Math.max(0,t-t0)); });
+      return minuteAt(Math.min(m,endM-0.01));
+    };
+    return {events,end,clockAt,final:{h,a,red,first}};
+  }
+
+  /* ---------------- Trinkregeln: rein aus Raumdaten berechnet, auf jedem Gerät gleich ---------------- */
+  const named=r=>Object.keys(r.players||{}).filter(pid=>r.players[pid]&&r.players[pid].name).sort();
+  const bettors=r=>named(r).filter(pid=>PICKS[r.players[pid].pick]);
+  const online=r=>named(r).filter(pid=>r.players[pid].online);
+  const evKey=i=>"e"+i;
+  // Wer darf nach einer Roten Karte jemanden bestimmen?
+  function redGiver(r,ev){ const b=bettors(r); return b.length?b[Math.floor(ev.rnd*b.length)]:null; }
+  function lastBettor(r){
+    const b=bettors(r); if(b.length<2) return null;
+    return b.reduce((x,y)=>(r.players[y].betAt||0)>(r.players[x].betAt||0)?y:x);
+  }
+  // Schlücke, die ein einzelnes Ereignis auslöst: {spielerId: anzahl}
+  function eventDrinks(r,tl,ev){
+    const out={}, add=(pid,n)=>{ if(n>0) out[pid]=(out[pid]||0)+n; };
+    const mult=r.special==="double"?2:1;
+    const half=tl.events.find(e=>e.type==="halftime");
+    const inPlay=pid=>!(r.players[pid].half==="out" && half && ev.i>half.i);
+    if(ev.type==="kickoff" && r.special==="last"){ const l=lastBettor(r); if(l) add(l,LAST_SIPS); }
+    if(ev.type==="goal") bettors(r).forEach(pid=>{ if(inPlay(pid) && goalHurts(r.players[pid].pick,ev)) add(pid,GOAL_SIPS*mult); });
+    if(ev.blitz!==undefined){
+      const tips=(r.blitz||{})[evKey(ev.blitz)]||{}, right=ev.type==="goal"?"goal":"miss";
+      named(r).forEach(pid=>{
+        const missed=!tips[pid] && !!PICKS[r.players[pid].pick]; // Zuschauer müssen nicht mittippen
+        if(missed || (tips[pid] && tips[pid]!==right)) add(pid,BLITZ_SIPS*mult);
+      });
+    }
+    if(ev.type==="redcard"){ const target=(r.red||{})[evKey(ev.i)]; if(target && r.players[target]) add(target,RED_SIPS*mult); }
+    if(ev.type==="halftime") bettors(r).forEach(pid=>{
+      const p=r.players[pid];
+      if(ev.h+ev.a===0) add(pid,GOAL_SIPS*mult);
+      if(p.half==="double") add(pid,DOUBLE_COST);
+      if(p.half==="out") add(pid,Math.ceil(clampStake(p.stake)/2));
+    });
+    return out;
+  }
+  function eventSum(r,tl,pid,upTo){
+    return tl.events.reduce((s,ev)=>ev.i<=upTo ? s+(eventDrinks(r,tl,ev)[pid]||0) : s,0);
+  }
+  function settle(r,tl,pid){
+    const p=r.players[pid], res={events:eventSum(r,tl,pid,Infinity),lost:0,gifts:0,amount:0,stake:0,status:"none"};
+    Object.values(r.gifts||{}).forEach(g=>{ res.gifts+=(g&&g[pid])||0; });
+    if(PICKS[p.pick]){
+      const base=clampStake(p.stake), f=p.half==="double"?2:1;
+      res.stake=base*f;
+      if(p.half==="out") res.status="out";
+      else if(betWon(p.pick,tl.final)){
+        res.status="won";
+        res.amount=Math.min(MAX_GAIN,possibleGain(r,p.pick,base)*f);
+      } else { res.status="lost"; res.lost=base*f; }
+    }
+    const sum=res.events+res.lost+res.gifts;
+    res.total=Math.min(MAX_ROUND,sum); res.waived=sum-res.total;
+    return res;
+  }
+
+  /* ---------------- DOM-Helfer ---------------- */
   const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const show=(id,on,disp)=>{ $(id).style.display=on?(disp||"block"):"none"; };
+  const sips=n=>n===1?"1 Schluck":n+" Schlücke";
+  const fmtOdd=o=>o.toFixed(2);
   function showScreen(id){
+    if($(id).classList.contains("active")) return;
     document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
     $(id).classList.add("active");
+    window.scrollTo(0,0);
+  }
+  let toastTimer=null;
+  function toast(msg){
+    $("toast").textContent=msg; $("toast").classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3500);
+  }
+  function buzz(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){} }
+  function initials(name){
+    return name.split(" ").filter(w=>w.length>1&&/^[A-ZÄÖÜ]/.test(w)).slice(0,2).map(w=>w[0]).join("").toUpperCase()||name.slice(0,2).toUpperCase();
+  }
+  const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:"#888888";
+  function teamColors(home,away){
+    const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+    const far=(c1,c2)=>Math.hypot(...rgb(c1).map((v,i)=>v-rgb(c2)[i]))>=120;
+    const homeColor=safeColor(home.colors[0]), a0=safeColor(away.colors[0]), a1=safeColor(away.colors[1]);
+    return {homeColor, awayColor:far(homeColor,a0)?a0:a1};
+  }
+  function applyTeamColors(r){
+    const c=teamColors(r.home,r.away);
+    document.documentElement.style.setProperty("--home-color",c.homeColor);
+    document.documentElement.style.setProperty("--away-color",c.awayColor);
+    return c;
+  }
+  function renderSpecial(id,r){
+    const s=SPECIALS[r.special];
+    show(id,!!s);
+    if(s) $(id).innerHTML=`<b>${s.icon} ${s.title}</b>${s.text}`;
   }
 
-  /* ---------------- Screen 0: Modus ---------------- */
-  let mode=null; // 'single' | 'multi'
-  let spRoom=null; // lokaler "Raum" fürs Einzelspieler-Match, kein Firebase
+  /* ---------------- Raum-Zustand ----------------
+     Einzelspieler und Multiplayer nutzen denselben Ablauf. Im Einzelspieler liegt der Raum
+     nur im Speicher, im Multiplayer in Firebase. Geschrieben wird immer über patch(). */
+  let mode=null;              // 'single' | 'multi'
+  let room=null, roomCode=null, roomRef=null, connected=false, serverOffset=0;
+  let singleRound=0;
+  const serverNow=()=>Date.now()+(mode==="multi"?serverOffset:0);
+  const me=()=>(room&&room.players&&room.players[uid])||{};
 
-  $("modeSingleBtn").addEventListener("click",()=>{
-    mode="single";
-    showScreen("s-home");
-  });
-  $("modeMultiBtn").addEventListener("click",()=>{
-    if(!firebaseReady){
-      alert("Multiplayer ist gerade nicht erreichbar (Verbindungsproblem mit Firebase). Prüfe deine Internetverbindung oder deaktiviere kurz einen Werbeblocker — Einzelspieler funktioniert trotzdem.");
-      return;
-    }
-    mode="multi";
-    showScreen("s-home");
-  });
+  function patch(changes){
+    if(mode==="multi") return roomRef.update(changes).catch(e=>{ console.error(e); toast("Speichern fehlgeschlagen. Prüfe deine Verbindung."); });
+    Object.keys(changes).forEach(path=>{
+      const parts=path.split("/"), last=parts.pop();
+      let o=room; parts.forEach(p=>{ o=o[p]=o[p]||{}; });
+      if(changes[path]===null) delete o[last]; else o[last]=changes[path];
+    });
+    onRoomUpdate(room);
+    return Promise.resolve();
+  }
+
+  // Phasenwechsel als Transaktion: Auch wenn mehrere Handys gleichzeitig weiterschalten, zählt nur eines.
+  let advancing=false;
+  function advance(from,to){
+    if(mode==="single"){ patch({state:to}); return Promise.resolve(true); }
+    if(advancing) return Promise.resolve(false);
+    advancing=true;
+    return roomRef.child("state").transaction(cur=>{
+      if(cur===null) return null;
+      return cur.phase===from ? to : undefined;
+    }).then(res=>{
+      advancing=false;
+      return !!(res.committed && res.snapshot.val() && res.snapshot.val().phase===to.phase);
+    }).catch(e=>{ advancing=false; console.error(e); return false; });
+  }
+
+  function hostId(r){
+    const on=online(r);
+    if(on.includes(r.host)) return r.host;
+    // Host weg: die Person, die am längsten dabei ist, übernimmt
+    return on.sort((x,y)=>(r.players[x].joinedAt||9e15)-(r.players[y].joinedAt||9e15))[0]||null;
+  }
+  const amHost=()=>mode==="single"||hostId(room)===uid;
+
+  /* ---------------- Screen 0: Modus ---------------- */
+  $("modeSingleBtn").addEventListener("click",()=>{ mode="single"; showScreen("s-home"); });
+  function multiAvailable(){
+    if(firebaseReady) return true;
+    alert("Multiplayer ist gerade nicht erreichbar (Verbindungsproblem mit Firebase). Prüfe deine Internetverbindung oder deaktiviere kurz einen Werbeblocker — Einzelspieler funktioniert trotzdem.");
+    return false;
+  }
+  $("modeMultiBtn").addEventListener("click",()=>{ if(multiAvailable()){ mode="multi"; showScreen("s-home"); } });
 
   /* ---------------- Sport-Home (Tipico-Style) ---------------- */
-  $("homeSwitchModeLink").addEventListener("click",(e)=>{ e.preventDefault(); location.reload(); });
-
-  $("iconFootball").addEventListener("click",()=>{
-    if(mode==="single"){ showMatchList(); }
-    else { showScreen("s-name"); }
-  });
+  $("homeSwitchModeLink").addEventListener("click",e=>{ e.preventDefault(); showScreen("s-mode"); });
+  $("iconFootball").addEventListener("click",()=>{ if(mode==="single") showMatchList(); else showScreen("s-name"); });
   $("iconLive").addEventListener("click",()=>{
-    if(mode!=="single"){ return; } // Live-Wetten vorerst nur im Einzelspieler-Modus
-    showLiveMatch();
+    if(mode!=="single"){ toast("Live-Wetten gibt es bisher nur im Einzelspieler."); return; }
+    startSingle(buildLiveMatch());
   });
   // Basketball/Tennis/Eishockey: bewusst ohne Klick-Handler — soll vorerst nichts passieren
-
-  $("matchlistBackLink").addEventListener("click",(e)=>{ e.preventDefault(); showScreen("s-home"); });
-  $("liveBackLink").addEventListener("click",(e)=>{ e.preventDefault(); showScreen("s-home"); });
+  $("matchlistBackLink").addEventListener("click",e=>{ e.preventDefault(); showScreen("s-home"); });
 
   function showMatchList(){
-    const fixtures=drawFixtureList(5);
     const body=$("matchListBody"); body.innerHTML="";
-    fixtures.forEach(fx=>{
-      const row=document.createElement("div");
-      row.className="matchrow";
-      row.innerHTML=`
-        <div class="mteams"><div class="t1">${fx.home.name}</div><div class="t2">${fx.away.name}</div></div>
-        <div class="modds">
-          <div class="mo"><div class="ml">1</div><div class="mv">${fx.odds.h.toFixed(2)}</div></div>
-          <div class="mo"><div class="ml">X</div><div class="mv">${fx.odds.x.toFixed(2)}</div></div>
-          <div class="mo"><div class="ml">2</div><div class="mv">${fx.odds.a.toFixed(2)}</div></div>
-        </div>`;
-      row.addEventListener("click",()=>{
-        spRoom={home:fx.home, away:fx.away, odds:fx.odds, seed:fx.seed, players:{}};
-        resetBetControls();
-        $("confirmBetBtn").textContent="Wette platzieren";
-        $("lobbyCodeRow").style.display="none";
-        $("lobbyPlistSection").style.display="none";
-        fillMatchupAndOdds(spRoom);
-        showScreen("s-lobby");
-      });
-      body.appendChild(row);
+    Object.keys(LEAGUES).forEach(league=>{
+      const h=document.createElement("h2"); h.className="sec"; h.textContent=league; body.appendChild(h);
+      const teams=drawTeams(6,league);
+      for(let i=0;i<6;i+=2){
+        const special=Math.random()<0.2?pickFrom(["double","penalties"]):null;
+        const fx=fixture(teams[i],teams[i+1],special), s=SPECIALS[special];
+        const row=document.createElement("div");
+        row.className="matchrow";
+        row.innerHTML=`
+          <div class="mteams"><div class="t1">${esc(fx.home.name)}</div><div class="t2">${esc(fx.away.name)}</div>${s?`<span class="tag">${s.icon} ${s.title}</span>`:""}</div>
+          <div class="modds">${["1","X","2"].map(p=>`<div class="mo"><div class="ml">${p}</div><div class="mv">${fmtOdd(pickOdd(fx.odds,p))}</div></div>`).join("")}</div>`;
+        row.addEventListener("click",()=>startSingle(fx));
+        body.appendChild(row);
+      }
     });
     showScreen("s-matchlist");
   }
-
-  /* ---------------- Live-Wette ---------------- */
-  let liveMatch=null, liveSelectedPick=null, liveStake=3;
-
-  function showLiveMatch(){
-    liveMatch=buildLiveMatch();
-    liveSelectedPick=null; liveStake=3; $("liveStakeInput").value=3;
-    $("liveBetBtn").disabled=true;
-    $("livePayoutHint").innerHTML="Wähle einen Tipp aus, um den Gewinn zu sehen.";
-    document.querySelectorAll("#liveOddsRow .odd-btn").forEach(b=>b.classList.remove("selected"));
-
-    const c=teamColors(liveMatch.home, liveMatch.away);
-    $("liveCard").innerHTML=`
-      <div class="ldot"><span class="dot"></span>LIVE</div>
-      <span class="lminute">${liveMatch.minute}'</span>
-      <div class="lteams">
-        <div class="lteam" style="color:${c.homeColor==='#000000'?'#fff':c.homeColor};">${liveMatch.home.name}</div>
-        <div class="lscore">${liveMatch.curH} : ${liveMatch.curA}</div>
-        <div class="lteam" style="color:${c.awayColor==='#000000'?'#fff':c.awayColor};">${liveMatch.away.name}</div>
-      </div>`;
-    $("liveOdd1").textContent=liveMatch.odds.h.toFixed(2);
-    $("liveOddX").textContent=liveMatch.odds.x.toFixed(2);
-    $("liveOdd2").textContent=liveMatch.odds.a.toFixed(2);
-    showScreen("s-liveinfo");
+  function startSingle(fx){
+    room=Object.assign({},fx,{round:++singleRound, host:uid, state:{phase:"lobby"}, players:{[uid]:{name:"Du",online:true}}});
+    onRoomUpdate(room);
   }
-  document.querySelectorAll("#liveOddsRow .odd-btn").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      document.querySelectorAll("#liveOddsRow .odd-btn").forEach(b=>b.classList.remove("selected"));
-      btn.classList.add("selected");
-      liveSelectedPick=btn.dataset.pick;
-      updateLiveHint();
-      $("liveBetBtn").disabled=false;
-    });
-  });
-  $("liveStakeInput").addEventListener("input",()=>{
-    liveStake=Math.max(1,parseInt($("liveStakeInput").value||"1",10));
-    updateLiveHint();
-  });
-  function updateLiveHint(){
-    if(!liveSelectedPick){ $("livePayoutHint").innerHTML="Wähle einen Tipp aus, um den Gewinn zu sehen."; return; }
-    const odd={"1":liveMatch.odds.h,"X":liveMatch.odds.x,"2":liveMatch.odds.a}[liveSelectedPick];
-    const gain=Math.round(liveStake*odd);
-    $("livePayoutHint").innerHTML=`Bei Sieg: <b>${gain} Schlücke</b> zu verteilen · bei Verlust: <b>${liveStake} Schlücke</b> selbst trinken.`;
-  }
-  $("liveBetBtn").addEventListener("click",()=>{
-    if(!liveSelectedPick) return;
-    spRoom={
-      home:liveMatch.home, away:liveMatch.away, odds:liveMatch.odds, seed:liveMatch.seed,
-      players:{[uid]:{name:"Du", pick:liveSelectedPick, stake:liveStake, confirmedBet:true}}
-    };
-    spRoom.matchStartAt=Date.now()+2500;
-    matchStarted=true;
-    startMatchSync(spRoom, {minute:liveMatch.minute, curH:liveMatch.curH, curA:liveMatch.curA});
-  });
 
   /* ---------------- Screen 1: Name (nur Multiplayer) ---------------- */
   $("nameInput").value=myName;
@@ -611,243 +869,216 @@
   });
 
   /* ---------------- Screen 2: Raum erstellen / beitreten ---------------- */
-  let roomCode=null, roomRef=null, lastPhase=null, matchStarted=false;
-
   function genCode(){
     const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let c=""; for(let i=0;i<5;i++) c+=chars[Math.floor(Math.random()*chars.length)];
     return c;
   }
+  const cleanCode=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const TS=()=>mode==="multi"?firebase.database.ServerValue.TIMESTAMP:Date.now();
 
   $("createBtn").addEventListener("click",()=>{
     const code=genCode();
-    const m=drawMatch();
-    db.ref("rooms/"+code).set({
-      home:m.home, away:m.away, odds:m.odds, seed:m.seed,
-      phase:"lobby", createdAt:Date.now(), leaderboardApplied:false,
-      players:{ [uid]:{name:myName, confirmedBet:false} }
-    }).then(()=>enterRoom(code));
+    $("roomErr").textContent=connected?"":"Verbinde… Prüfe dein Internet, falls das länger dauert.";
+    db.ref("rooms/"+code).set(Object.assign(drawMatch(null),{
+      host:uid, round:1, state:{phase:"lobby"}, createdAt:TS(),
+      players:{ [uid]:{name:myName, online:true, joinedAt:TS()} }
+    })).then(()=>enterRoom(code)).catch(roomError);
   });
+  $("joinBtn").addEventListener("click",()=>joinRoom(cleanCode($("codeInput").value)));
+  function roomError(e){ console.error(e); $("roomErr").textContent="Verbindung fehlgeschlagen. Bitte versuche es noch einmal."; }
 
-  $("joinBtn").addEventListener("click",()=>{
-    const code=$("codeInput").value.trim().toUpperCase();
-    $("roomErr").textContent="";
+  // Beitreten geht jederzeit. Wer mitten in einer Runde kommt, schaut bis zur nächsten zu;
+  // wer schon im Raum war (Neuladen, Akku leer), bekommt seine Wette zurück.
+  function joinRoom(code){
     if(!code) return;
+    $("roomErr").textContent=connected?"":"Verbinde… Prüfe dein Internet, falls das länger dauert.";
     db.ref("rooms/"+code).get().then(snap=>{
-      if(!snap.exists()){ $("roomErr").textContent="Raum nicht gefunden."; return; }
-      const room=snap.val();
-      if(room.phase!=="lobby"){ $("roomErr").textContent="Runde läuft schon — bitte warten oder neuen Raum erstellen."; return; }
-      db.ref(`rooms/${code}/players/${uid}`).set({name:myName, confirmedBet:false}).then(()=>enterRoom(code));
-    });
-  });
+      const r=snap.val();
+      if(!r||!r.state){
+        $("roomErr").textContent="Raum nicht gefunden."; showScreen("s-room"); return;
+      }
+      const known=r.players&&r.players[uid]&&r.players[uid].name;
+      const upd={name:myName, online:true};
+      if(!known) upd.joinedAt=TS();
+      return db.ref(`rooms/${code}/players/${uid}`).update(upd).then(()=>enterRoom(code));
+    }).catch(roomError);
+  }
 
+  function registerPresence(){
+    if(!roomRef||!connected) return;
+    const mine=roomRef.child("players/"+uid);
+    mine.child("online").onDisconnect().set(false);
+    mine.update({name:myName, online:true});
+  }
   function enterRoom(code){
     roomCode=code;
     localStorage.setItem("tipico_lastroom",code);
-    lastPhase=null; matchStarted=false;
+    localStorage.setItem("tipico_inroom",String(Date.now()));
     if(roomRef) roomRef.off();
     roomRef=db.ref("rooms/"+code);
+    registerPresence();
     roomRef.on("value",snap=>{
-      const room=snap.val();
-      if(!room) return;
-      onRoomUpdate(room);
+      const r=snap.val();
+      if(!r||!r.state) return;
+      const mine=(r.players||{})[uid];
+      // Ein verspäteter Abbruch der alten Verbindung kann uns fälschlich als offline melden
+      if(connected && (!mine||!mine.name||!mine.online)){ registerPresence(); return; }
+      onRoomUpdate(r);
     });
+  }
+  if(firebaseReady){
+    db.ref(".info/serverTimeOffset").on("value",s=>{ serverOffset=s.val()||0; });
+    db.ref(".info/connected").on("value",s=>{ connected=!!s.val(); registerPresence(); });
+  }
+  function leaveRoom(){
+    localStorage.removeItem("tipico_inroom");
+    if(mode!=="multi"||!roomRef){ showScreen("s-home"); return; }
+    const mine=roomRef.child("players/"+uid+"/online");
+    roomRef.off(); roomRef=null;
+    const done=()=>location.reload();
+    setTimeout(done,1500); // auch ohne Verbindung rauskommen
+    mine.onDisconnect().cancel().then(()=>mine.set(false)).then(done,done);
   }
 
   const lastRoom=localStorage.getItem("tipico_lastroom");
   if(lastRoom) $("codeInput").value=lastRoom;
+  const inRoomSince=parseInt(localStorage.getItem("tipico_inroom")||"0",10);
+  if(firebaseReady && lastRoom && myName && Date.now()-inRoomSince<12*3600*1000){
+    $("rejoinBtn").textContent=`Zurück in Raum ${lastRoom}`;
+    show("rejoinBtn",true);
+    $("rejoinBtn").addEventListener("click",()=>{ mode="multi"; joinRoom(cleanCode(lastRoom)); });
+  }
 
   /* ---------------- Zentrale Reaktion auf Raum-Änderungen ---------------- */
-  function onRoomUpdate(room){
-    if(room.phase==="lobby"){ matchStarted=false; renderLobby(room); }
-    else if(room.phase==="reveal"){ renderReveal(room); }
-    else if(room.phase==="countdown"){
-      if(!matchStarted){ matchStarted=true; startMatchSync(room); }
-    }
-    else if(room.phase==="leaderboard"){ renderLeaderboard(room); }
-    lastPhase=room.phase;
+  let shownRound=null;
+  function onRoomUpdate(r){
+    room=r;
+    const phase=r.state.phase;
+    if(phase!=="match") stopMatch();
+    if(phase!=="leader") stopLeaderboard();
+    if(phase==="lobby") renderLobby();
+    else if(phase==="reveal") renderReveal();
+    else if(phase==="match") enterMatch();
+    else if(phase==="leader") renderLeaderboard();
   }
 
   /* ---------------- Lobby: Wette + Bestätigung ---------------- */
-  let selectedPick=null, stake=3, curOdds=null, myWasConfirmed=false;
+  let selectedPick=null, stake=3;
 
-  document.querySelectorAll("#s-lobby .odd-btn").forEach(btn=>{
-    btn.addEventListener("click",()=>{
-      document.querySelectorAll("#s-lobby .odd-btn").forEach(b=>b.classList.remove("selected"));
-      btn.classList.add("selected");
-      selectedPick=btn.dataset.pick;
-      $("confirmBetBtn").disabled=false;
-    });
+  $("markets").addEventListener("click",e=>{
+    const b=e.target.closest(".odd-btn");
+    if(!b||me().pick) return;
+    selectedPick=b.dataset.pick;
+    updateBetForm();
   });
-  $("stakeInput").addEventListener("input",()=>{ stake=Math.max(1,parseInt($("stakeInput").value||"1",10)); });
+  $("stakeMinus").addEventListener("click",()=>{ stake=clampStake(stake-1); updateBetForm(); });
+  $("stakePlus").addEventListener("click",()=>{ stake=clampStake(stake+1); updateBetForm(); });
+  $("switchModeLink").addEventListener("click",e=>{ e.preventDefault(); leaveRoom(); });
 
   $("confirmBetBtn").addEventListener("click",()=>{
-    if(!selectedPick) return;
-    if(mode==="single"){
-      spRoom.players[uid]={name:"Du", pick:selectedPick, stake:stake, confirmedBet:true};
-      spRoom.matchStartAt=Date.now()+3200;
-      matchStarted=true;
-      startMatchSync(spRoom);
-      return;
-    }
-    db.ref(`rooms/${roomCode}/players/${uid}`).update({
-      name:myName, pick:selectedPick, stake:stake, confirmedBet:true
-    });
-    $("confirmBetBtn").disabled=true;
-    document.querySelectorAll("#s-lobby .odd-btn").forEach(b=>b.style.pointerEvents="none");
-    $("stakeInput").disabled=true;
-    $("lobbyWait").style.display="block";
+    if(!selectedPick||me().pick) return;
+    const bet={[`players/${uid}/pick`]:selectedPick, [`players/${uid}/stake`]:clampStake(stake), [`players/${uid}/betAt`]:TS()};
+    if(mode==="single") bet.state={phase:"match",matchStartAt:serverNow()+3200};
+    patch(bet);
   });
+  $("startRoundBtn").addEventListener("click",()=>advance("lobby",{phase:"reveal"}));
 
-  function pickOdd(odds,pick){
-    return {"1":odds.h,"X":odds.x,"2":odds.a,"O25":odds.o25,"U25":odds.u25,"O35":odds.o35,"U35":odds.u35}[pick];
-  }
-  function pickLabel(pick){
-    return {"1":"Heim","X":"Unentschieden","2":"Auswärts","O25":"Über 2,5","U25":"Unter 2,5","O35":"Über 3,5","U35":"Unter 3,5"}[pick]||"–";
-  }
-
-  function resetBetControls(){
-    selectedPick=null;
-    document.querySelectorAll("#s-lobby .odd-btn").forEach(b=>{b.classList.remove("selected"); b.style.pointerEvents="auto";});
-    $("confirmBetBtn").disabled=true;
-    $("stakeInput").disabled=false; $("stakeInput").value=3; stake=3;
-    $("lobbyWait").style.display="none";
-  }
-
-  function fillMatchupAndOdds(room){
-    $("lHomeName").textContent=room.home.name; $("lAwayName").textContent=room.away.name;
-    $("lHomeInit").textContent=initials(room.home.name); $("lAwayInit").textContent=initials(room.away.name);
-    const c=teamColors(room.home,room.away);
-    document.documentElement.style.setProperty("--home-color",c.homeColor);
-    document.documentElement.style.setProperty("--away-color",c.awayColor);
-    curOdds=room.odds;
-    $("lOdd1").textContent=room.odds.h.toFixed(2); $("lOddX").textContent=room.odds.x.toFixed(2); $("lOdd2").textContent=room.odds.a.toFixed(2);
-    $("lOddO25").textContent=room.odds.o25.toFixed(2); $("lOddU25").textContent=room.odds.u25.toFixed(2);
-    $("lOddO35").textContent=room.odds.o35.toFixed(2); $("lOddU35").textContent=room.odds.u35.toFixed(2);
+  function updateBetForm(){
+    const locked=!!me().pick;
+    document.querySelectorAll("#markets .odds-row").forEach(row=>row.classList.toggle("locked",locked));
+    document.querySelectorAll("#markets .odd-btn").forEach(b=>b.classList.toggle("selected",b.dataset.pick===selectedPick));
+    $("stakeVal").textContent=stake;
+    $("stakeMinus").disabled=locked||stake<=1;
+    $("stakePlus").disabled=locked||stake>=MAX_STAKE;
+    $("confirmBetBtn").disabled=locked||!selectedPick;
+    $("payoutHint").innerHTML=selectedPick
+      ? `Bei Sieg: <b>${sips(possibleGain(room,selectedPick,stake))}</b> verteilen · bei Verlust: <b>${sips(stake)}</b> selbst trinken.`
+      : "Wähle einen Tipp aus, um den Gewinn zu sehen.";
   }
 
-  /* ---------------- Einzelspieler: lokale Lobby ohne Firebase (Einstieg über Match-Liste/Live) ---------------- */
-  $("switchModeLink").addEventListener("click",(e)=>{ e.preventDefault(); location.reload(); });
-
-  function renderLobby(room){
+  function renderLobby(){
+    const r=room, multi=mode==="multi", roundKey=r.seed+":"+r.round;
+    if(shownRound!==roundKey){
+      shownRound=roundKey; selectedPick=null; stake=3;
+      $("markets").innerHTML=MARKETS.filter(([,ps])=>r.odds[PICKS[ps[0]].odd]).map(([title,ps])=>
+        `<div class="market-lbl">${title}</div><div class="odds-row${ps.length===2?" odds-row2":""}">`+
+        ps.map(p=>`<div class="odd-btn" data-pick="${p}"><div class="lbl">${PICKS[p].btn}</div><div class="val">${fmtOdd(pickOdd(r.odds,p))}</div></div>`).join("")+`</div>`).join("");
+      applyTeamColors(r);
+      $("lHomeName").textContent=r.home.name; $("lAwayName").textContent=r.away.name;
+      $("lHomeInit").textContent=initials(r.home.name); $("lAwayInit").textContent=initials(r.away.name);
+      show("matchupBox",!r.live,"flex"); show("liveCard",!!r.live);
+      if(r.live) $("liveCard").innerHTML=`
+        <div class="ldot"><span class="dot"></span>LIVE</div><span class="lminute">${r.live.minute}'</span>
+        <div class="lteams">
+          <div class="lteam">${esc(r.home.name)}</div>
+          <div class="lscore">${r.live.curH} : ${r.live.curA}</div>
+          <div class="lteam">${esc(r.away.name)}</div>
+        </div>`;
+      renderSpecial("lobbySpecial",r);
+      $("confirmBetBtn").textContent=multi?"Wette bestätigen":"Wette platzieren";
+      $("lobbyCode").textContent=roomCode||"";
+      show("lobbyCodeRow",multi,"inline"); show("lobbyPlistSection",multi);
+      $("switchModeLink").textContent=multi?"Raum verlassen":"Zurück";
+    }
+    if(me().pick){ selectedPick=me().pick; stake=clampStake(me().stake); }
+    updateBetForm();
     showScreen("s-lobby");
-    $("confirmBetBtn").textContent="Wette bestätigen";
-    $("lobbyCodeRow").style.display="flex";
-    $("lobbyPlistSection").style.display="block";
-    $("lobbyCode").textContent=roomCode;
-    fillMatchupAndOdds(room);
+    if(!multi){ show("lobbyWait",false); return; }
 
-    const players=room.players||{};
-
-    // Eigenen Sperr-/Freigabe-Zustand IMMER aus den Raumdaten ableiten (nicht nur lokal beim
-    // Klickenden von "Neue Runde") — sonst bleiben andere Mitspieler ab Runde 2 in der
-    // Ansicht von Runde 1 gesperrt hängen und können weder tippen noch bestätigen.
-    const me=players[uid];
-    const myConfirmedNow=!!(me && me.confirmedBet);
-    if(myConfirmedNow){
-      selectedPick=me.pick;
-      document.querySelectorAll("#s-lobby .odd-btn").forEach(b=>{
-        b.classList.toggle("selected", b.dataset.pick===me.pick);
-        b.style.pointerEvents="none";
-      });
-      $("confirmBetBtn").disabled=true;
-      $("stakeInput").disabled=true;
-      $("lobbyWait").style.display="block";
-    } else if(myWasConfirmed){
-      // Übergang "bestätigt" -> "unbestätigt" = neue Runde hat begonnen: UI wieder freigeben
-      resetBetControls();
-    }
-    myWasConfirmed=myConfirmedNow;
-
-    const list=$("lobbyPlist"); list.innerHTML="";
-    let allConfirmed=true, count=0;
-    Object.keys(players).forEach(pid=>{
-      count++;
-      const p=players[pid];
-      if(!p.confirmedBet) allConfirmed=false;
-      const row=document.createElement("div"); row.className="prow";
-      row.innerHTML=`<span class="pname">${p.name}${pid===uid?" (du)":""}</span><span class="pstatus${p.confirmedBet?" ok":""}">${p.confirmedBet?"✓ bereit":"tippt…"}</span>`;
-      list.appendChild(row);
-    });
-
-    if(allConfirmed && count>0){
-      db.ref(`rooms/${roomCode}/phase`).set("reveal");
-    }
+    const host=hostId(r), on=online(r), ready=on.filter(pid=>r.players[pid].pick);
+    $("lobbyPlist").innerHTML=named(r).map(pid=>{
+      const p=r.players[pid], st=!p.online?"offline":p.pick?"✓ bereit":"tippt…";
+      return `<div class="prow${p.online?"":" off"}"><span class="pname">${pid===host?"👑 ":""}${esc(p.name)}${pid===uid?" (du)":""}</span><span class="pstatus${p.online&&p.pick?" ok":""}">${st}</span></div>`;
+    }).join("");
+    show("lobbyWait",!!me().pick && host!==uid);
+    $("lobbyWait").innerHTML=`<span class="spin"></span>Warte, bis ${esc((r.players[host]||{}).name||"der Host")} das Spiel startet…`;
+    // Nur der Host startet — so können Freunde in Ruhe beitreten.
+    const open=on.length-ready.length;
+    show("startRoundBtn",host===uid);
+    $("startRoundBtn").disabled=ready.length===0;
+    $("startRoundBtn").textContent=`Spiel starten (${ready.length}/${on.length} bereit)`;
+    $("startHint").textContent=host!==uid?"":
+      on.length===1?`Noch bist du allein. Gib deinen Freunden den Code ${roomCode}.`:
+      open>0?"Wer beim Start noch keinen Tipp hat, schaut diese Runde zu.":"Alle sind bereit!";
   }
 
   /* ---------------- Reveal: Übersicht aller Wetten ---------------- */
-  $("revealNextBtn").addEventListener("click",()=>{
-    db.ref(`rooms/${roomCode}/players/${uid}/confirmedReveal`).set(true);
-    $("revealNextBtn").style.display="none";
-    $("revealWait").style.display="block";
-  });
+  const startMatchState=()=>({phase:"match",matchStartAt:serverNow()+4000});
+  $("revealNextBtn").addEventListener("click",()=>patch({[`players/${uid}/confirmedReveal`]:true}));
+  $("revealForceBtn").addEventListener("click",()=>advance("reveal",startMatchState()));
 
-  function renderReveal(room){
+  // Offline-Spieler und Zuschauer halten niemanden auf
+  const allConfirmed=flag=>{
+    const need=bettors(room).filter(pid=>room.players[pid].online);
+    return need.length>0 && need.every(pid=>room.players[pid][flag]);
+  };
+  function renderReveal(){
+    const r=room, mine=me();
     showScreen("s-reveal");
-    const players=room.players||{};
-    const body=$("revealBody"); body.innerHTML="";
-    let allConfirmed=true;
-    Object.keys(players).forEach(pid=>{
-      const p=players[pid];
-      const odd=pickOdd(room.odds,p.pick);
-      const gain=Math.round((p.stake||0)*(odd||0));
-      if(!p.confirmedReveal) allConfirmed=false;
-      const tr=document.createElement("tr");
-      tr.innerHTML=`<td>${p.name}${pid===uid?" (du)":""}</td><td>${pickLabel(p.pick)}</td><td>${p.stake}</td><td>${gain}</td>`;
-      body.appendChild(tr);
-    });
-
-    const myConfirmedReveal=!!(players[uid] && players[uid].confirmedReveal);
-    $("revealNextBtn").style.display=myConfirmedReveal?"none":"block";
-    $("revealWait").style.display=myConfirmedReveal?"block":"none";
-
-    if(allConfirmed){
-      // Nur einmal auslösen: matchStartAt setzen, falls noch nicht vorhanden
-      if(!room.matchStartAt){
-        db.ref(`rooms/${roomCode}`).update({phase:"countdown", matchStartAt:Date.now()+4000});
-      }
-    }
+    renderSpecial("revealSpecial",r);
+    $("revealBody").innerHTML=named(r).map(pid=>{
+      const p=r.players[pid], nm=esc(p.name)+(pid===uid?" (du)":"");
+      if(!PICKS[p.pick]) return `<tr><td>${nm}</td><td colspan="3" style="color:var(--muted);">schaut zu</td></tr>`;
+      if(r.special==="secret"&&pid!==uid) return `<tr><td>${nm}</td><td colspan="3">🤫 geheim</td></tr>`;
+      return `<tr><td>${nm}</td><td>${pickLabel(p.pick)}</td><td>${clampStake(p.stake)}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
+    }).join("");
+    const needMe=!!mine.pick && !mine.confirmedReveal;
+    show("revealNextBtn",needMe); show("revealWait",!needMe);
+    show("revealForceBtn",!needMe && amHost());
+    if(allConfirmed("confirmedReveal")) advance("reveal",startMatchState());
   }
 
-  /* ---------------- Situationskarten-Engine (deterministisch, Seed-gesteuert) ---------------- */
+  /* ---------------- Spielfeld-Darstellung ---------------- */
   const W=700,H=440;
   const SITUATION_LABELS={
     kickoff:"Anstoß", attack:"Angriff", danger:"Gefährlicher Angriff", counter:"Konter",
     redcard:"Rote Karte", penalty:"Elfmeter", freekick:"Gefährlicher Freistoß",
     goal:"TOOOR!", penaltyMiss:"KEIN TOR!", halftime:"Halbzeit", fulltime:"Abpfiff"
   };
-  const GOAL_CHANCE={danger:0.30, counter:0.36, freekick:0.27, penalty:0.70};
-  function otherTeam(t){return t==="home"?"away":"home";}
+  let mHomeColor,mAwayColor;
+  const teamName=t=>t==="home"?room.home.name:room.away.name;
 
-  let mHome,mAway,mHomeColor,mAwayColor,scoreH,scoreA;
-  let pendingQueue,lastSituation,halftimeShown,startTime,situationTimer,clockTimer;
-  let cardPenalty;
-
-  function teamName(t){return t==="home"?mHome.name:mAway.name;}
-  function dirFor(t){return t==="home"?1:-1;}
-  function elapsedSec(){return Math.max(0,(Date.now()-startTime)/1000);}
-  function pickWeightedTeam(){
-    const wh=mHome.lambda*cardPenalty.home, wa=mAway.lambda*cardPenalty.away;
-    return rng()<(wh/(wh+wa)) ? "home":"away";
-  }
-  function nextSituation(){
-    if(pendingQueue.length) return pendingQueue.shift();
-    const last=lastSituation;
-    if(last && (last.type==="danger"||last.type==="counter")){
-      const r=rng();
-      if(r<0.08) return {type:"penalty", team:last.team};
-      if(r<0.14) return {type:"redcard", team:otherTeam(last.team)};
-      if(r<0.26) return {type:"freekick", team:last.team};
-      if(r<0.36) return {type:"counter", team:otherTeam(last.team)};
-    }
-    const team=pickWeightedTeam();
-    return {type: rng()<0.68 ? "attack":"danger", team};
-  }
-  function wedgeFromApex(ax,ay,dx,dy,spreadDeg,length){
-    const baseAngle=Math.atan2(dy,dx), half=spreadDeg*Math.PI/360;
-    const a1=baseAngle-half, a2=baseAngle+half;
-    return `${ax},${ay} ${ax+Math.cos(a1)*length},${ay+Math.sin(a1)*length} ${ax+Math.cos(a2)*length},${ay+Math.sin(a2)*length}`;
-  }
   function drawPitchBase(){
     $("pitchBase").innerHTML=`
       <rect x="0" y="0" width="${W}" height="${H}" fill="#0c4322"></rect>
@@ -862,7 +1093,6 @@
       <rect x="${W-12}" y="${H/2-38}" width="10" height="76" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"></rect>`;
   }
   function renderSituation(sit){
-    const dir=dirFor(sit.team);
     const teamColor=sit.team==="home"?mHomeColor:mAwayColor;
     let shapes=`<rect x="8" y="8" width="${W-16}" height="${H-16}" fill="rgba(0,0,0,.13)"></rect>`;
     switch(sit.type){
@@ -885,7 +1115,7 @@
         break;
       }
       case "freekick": {
-        const x0=sit.team==="home"?380+rng()*140:W-380-rng()*140, y0=70+rng()*(H-140);
+        const x0=sit.team==="home"?380+sit.x*140:W-380-sit.x*140, y0=70+sit.y*(H-140);
         shapes+=`<circle cx="${x0}" cy="${y0}" r="30" fill="rgba(226,0,26,.20)" stroke="${teamColor}" stroke-width="2.5"></circle><circle cx="${x0}" cy="${y0}" r="5" fill="${teamColor}"></circle>`;
         break;
       }
@@ -894,7 +1124,7 @@
         shapes+=`<rect x="${sit.team==="home"?W-105:10}" y="${H/2-95}" width="95" height="190" fill="rgba(226,0,26,.20)"></rect><circle cx="${x0}" cy="${y0}" r="6" fill="#fff"></circle><circle cx="${x0}" cy="${y0}" r="6" fill="none" stroke="${teamColor}" stroke-width="2"></circle>`;
         break;
       }
-      case "redcard": shapes+=`<rect x="${W/2-24}" y="${H/2-34}" width="48" height="68" rx="6" fill="#e2001a" stroke="#fff" stroke-width="2.5"></rect>`; break;
+      case "redcard": shapes+=`<rect x="${W/2-24}" y="${H/2-125}" width="48" height="68" rx="6" fill="#e2001a" stroke="#fff" stroke-width="2.5"></rect>`; break;
       case "goal": shapes+=`<rect class="goal-flash-rect" x="8" y="8" width="${W-16}" height="${H-16}" fill="rgba(226,0,26,.36)"></rect>`; break;
       case "penaltyMiss": {
         const x0=sit.team==="home"?W-90:90, y0=H/2;
@@ -907,256 +1137,285 @@
     $("shapeLayer").innerHTML=shapes;
     const ov=$("sitOverlay");
     ov.className="sit-overlay"+(sit.team==="away"?" away":"")+(sit.type==="goal"?" big goal-anim":"")+(sit.type==="penaltyMiss"?" big miss-anim":"")+(sit.type==="penalty"?" pulse":"");
-    let html=`<div class="title">${SITUATION_LABELS[sit.type]}</div>`;
-    if(sit.team && sit.type!=="kickoff" && sit.type!=="halftime" && sit.type!=="fulltime"){
-      html+=`<div class="team"><span class="shield"></span>${teamName(sit.team).toUpperCase()}</div>`;
-    }
-    ov.innerHTML=html;
-  }
-  function clockMinute(){
-    const el=elapsedSec();
-    if(el<=REGULAR_SECONDS) return Math.min(REGULAR_MINUTES, Math.floor(el/REGULAR_MIN_SECONDS)+1);
-    const extra=Math.min(stoppageMinutes, Math.floor((el-REGULAR_SECONDS)/STOPPAGE_MIN_SECONDS)+1);
-    return REGULAR_MINUTES+extra;
+    ov.innerHTML=`<div class="title">${SITUATION_LABELS[sit.type]}</div>`+
+      (sit.team?`<div class="team"><span class="shield"></span>${esc(teamName(sit.team).toUpperCase())}</div>`:"");
   }
   function formatMinute(m){return m<=REGULAR_MINUTES ? m+"'" : REGULAR_MINUTES+"+"+(m-REGULAR_MINUTES)+"'";}
-  function logSituation(sit){
-    const el=document.createElement("div"); el.className="entry"+(sit.team==="away"?" a":"");
-    const minute=formatMinute(clockMinute());
-    let text;
-    if(sit.type==="goal") text=`Tor für ${teamName(sit.team)}!`;
-    else if(sit.type==="kickoff") text="Anstoß";
-    else if(sit.type==="halftime") text="Halbzeit";
-    else if(sit.type==="fulltime") text="Schlusspfiff";
-    else if(sit.type==="redcard") text=`Rote Karte gegen ${teamName(sit.team)}!`;
-    else text=`${SITUATION_LABELS[sit.type]} – ${teamName(sit.team)}`;
-    el.innerHTML=`<b>${minute}</b> — ${text}`;
-    $("matchLog").prepend(el);
-  }
-  function logExtra(team,text){
-    const el=document.createElement("div"); el.className="entry"+(team==="away"?" a":"");
-    el.innerHTML=`<b>${formatMinute(clockMinute())}</b> — ${text}`;
-    $("matchLog").prepend(el);
-  }
-  const GOAL_DWELL=1900, PENALTY_PAUSE=2000, PENALTY_RESULT_DWELL=1500;
-  function scheduleTick(delay){ clearTimeout(situationTimer); situationTimer=setTimeout(runTick,delay); }
-  function resolvePenalty(sit){
-    const scored=rng()<GOAL_CHANCE.penalty;
-    if(scored){
-      lastSituation=null;
-      const g={type:"goal",team:sit.team}; renderSituation(g); logSituation(g);
-      if(sit.team==="home") scoreH++; else scoreA++;
-      $("mScore").textContent=`${scoreH}:${scoreA}`;
-      scheduleTick(GOAL_DWELL);
-    } else {
-      lastSituation=null;
-      renderSituation({type:"penaltyMiss",team:sit.team});
-      logExtra(sit.team,"Elfmeter verschossen/gehalten!");
-      scheduleTick(PENALTY_RESULT_DWELL);
+  function eventText(ev){
+    const t=ev.team?esc(teamName(ev.team)):"";
+    switch(ev.type){
+      case "goal": return `Tor für ${t}! (${ev.h}:${ev.a})`;
+      case "kickoff": return room.live?`Liveübertragung startet beim Stand von ${ev.h}:${ev.a}`:"Anstoß";
+      case "halftime": return "Halbzeit";
+      case "fulltime": return "Schlusspfiff";
+      case "redcard": return `Rote Karte gegen ${t}!`;
+      case "penaltyMiss": return `${t} verschießt den Elfmeter!`;
+      default: return `${SITUATION_LABELS[ev.type]} – ${t}`;
     }
   }
-  function runTick(){
-    const sit=nextSituation();
-    if(sit.type==="penalty"){
-      lastSituation=sit; renderSituation(sit); logSituation(sit);
-      clearTimeout(situationTimer);
-      situationTimer=setTimeout(()=>resolvePenalty(sit),PENALTY_PAUSE);
-      return;
-    }
-    if(sit.type!=="goal") lastSituation=sit; else lastSituation=null;
-    renderSituation(sit); logSituation(sit);
-    let nextDelay=SITUATION_INTERVAL;
-    if(sit.type==="goal"){
-      if(sit.team==="home") scoreH++; else scoreA++;
-      $("mScore").textContent=`${scoreH}:${scoreA}`;
-      nextDelay=GOAL_DWELL;
-    } else if(sit.type==="redcard"){
-      cardPenalty[sit.team]*=0.55;
-    } else {
-      const chance=GOAL_CHANCE[sit.type];
-      if(chance!==undefined && rng()<chance) pendingQueue.unshift({type:"goal",team:sit.team});
-    }
-    scheduleTick(nextDelay);
+  // "Anton, Lea: 1 Schluck · Tom: 2 Schlücke"
+  function drinksText(drinks){
+    const groups={};
+    Object.keys(drinks).forEach(pid=>{ (groups[drinks[pid]]=groups[drinks[pid]]||[]).push(pid===uid?"Du":room.players[pid].name); });
+    return Object.keys(groups).map(n=>`${groups[n].map(esc).join(", ")}: ${sips(+n)}`).join(" · ");
   }
-  function tickClock(){
-    const el=elapsedSec();
-    $("clockText").textContent=formatMinute(clockMinute());
-    if(!halftimeShown && el>=45*REGULAR_MIN_SECONDS){
-      halftimeShown=true; renderSituation({type:"halftime"}); logSituation({type:"halftime"});
-    }
-    if(el>=MATCH_SECONDS){
-      clearInterval(clockTimer); clearTimeout(situationTimer);
-      renderSituation({type:"fulltime"}); logSituation({type:"fulltime"});
-      setTimeout(onMatchEnd,1100);
-    }
+  function redText(ev){
+    if((room.red||{})[evKey(ev.i)]) return "";
+    if(mode==="single") return `Bestimme jemanden, der ${sips(RED_SIPS*(room.special==="double"?2:1))} trinkt!`;
+    const g=redGiver(room,ev);
+    return !g?"":g===uid?"Du bestimmst, wer trinkt!":`${esc(room.players[g].name)} bestimmt, wer trinkt…`;
   }
 
-  /* ---------------- Match-Start: synchronisiert über matchStartAt + Seed ---------------- */
-  let myPick=null, myStake=0, myOdd=1, curRoomOdds=null;
+  /* ---------------- Spiel abspielen ---------------- */
+  let tl=null, tlKey=null, loopTimer=null, lastIdx=-1, dirty=true, actionKey=null, lastMyDrinks=0, lastGifts={}, giftDraft={}, giftKey=null;
 
-  function startMatchSync(room, live){
-    mHome=room.home; mAway=room.away; curRoomOdds=room.odds;
-    const c=teamColors(mHome,mAway); mHomeColor=c.homeColor; mAwayColor=c.awayColor;
-    document.documentElement.style.setProperty("--home-color",mHomeColor);
-    document.documentElement.style.setProperty("--away-color",mAwayColor);
-
-    const me=(room.players||{})[uid]||{};
-    myPick=me.pick; myStake=me.stake||0; myOdd=pickOdd(room.odds,myPick);
-
-    $("mHomeName").textContent=mHome.name; $("mAwayName").textContent=mAway.name;
-    $("mHomeName").classList.remove("outline-text","outline-text-dark");
-    $("mAwayName").classList.remove("outline-text","outline-text-dark");
-    const isLight=cc=>cc.toLowerCase()==="#ffffff"||cc.toLowerCase()==="#fde100";
-    $("mHomeName").classList.add(isLight(mHomeColor)?"outline-text-dark":"outline-text");
-    $("mAwayName").classList.add(isLight(mAwayColor)?"outline-text-dark":"outline-text");
-
-    rng=mulberry32(room.seed);
-    stoppageMinutes=rng()<0.5?3:4;
-    MATCH_SECONDS=REGULAR_SECONDS+stoppageMinutes*STOPPAGE_MIN_SECONDS;
-    pendingQueue=[]; lastSituation=null; cardPenalty={home:1,away:1};
-    $("matchLog").innerHTML="";
-
-    if(live){
-      scoreH=live.curH; scoreA=live.curA;
-      halftimeShown = live.minute>=45;
-    } else {
-      scoreH=0; scoreA=0; halftimeShown=false;
+  function ensureTimeline(){
+    const key=room.seed+":"+room.round;
+    if(tlKey!==key){
+      tlKey=key; tl=buildTimeline(room);
+      lastIdx=-1; actionKey=null; lastMyDrinks=0; lastGifts={}; giftDraft={}; giftKey=null;
+      return true;
     }
-    $("mScore").textContent=`${scoreH}:${scoreA}`;
+    return false;
+  }
+  function stopMatch(){ clearInterval(loopTimer); loopTimer=null; }
+  function enterMatch(){
+    if(ensureTimeline()||!loopTimer){
+      const c=applyTeamColors(room); mHomeColor=c.homeColor; mAwayColor=c.awayColor;
+      const isLight=cc=>["#ffffff","#fde100","#fedd00","#febe10","#ffc400","#fdb912"].includes(cc.toLowerCase());
+      [["mHomeName",room.home,mHomeColor],["mAwayName",room.away,mAwayColor]].forEach(([id,team,col])=>{
+        $(id).textContent=team.name;
+        $(id).classList.toggle("outline-text-dark",isLight(col));
+        $(id).classList.toggle("outline-text",!isLight(col));
+      });
+      drawPitchBase();
+      $("shapeLayer").innerHTML=""; $("sitOverlay").innerHTML=""; $("matchLog").innerHTML="";
+      $("actionBox").innerHTML=""; actionKey=null; lastIdx=-1;
+      stopMatch(); loopTimer=setInterval(loop,200);
+    }
+    dirty=true; loop();
+  }
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&loopTimer) loop(); });
 
+  function loop(){
+    const t=(serverNow()-room.state.matchStartAt)/1000;
+    if(t>=tl.end+END_DWELL){ if(dirty||!$("s-result").classList.contains("active")){ dirty=false; renderResult(); } return; }
     showScreen("s-match");
-    drawPitchBase();
-
-    const delay=room.matchStartAt-Date.now();
-    function kickoff(){
-      $("kickoffOverlay").style.display="none";
-      startTime = live ? Date.now()-live.minute*REGULAR_MIN_SECONDS*1000 : Date.now();
-      if(live){
-        renderSituation({type:"kickoff"});
-        logExtra(null, `Liveübertragung startet bei ${formatMinute(live.minute)} — Spielstand ${live.curH}:${live.curA}`);
-      } else {
-        renderSituation({type:"kickoff"}); logSituation({type:"kickoff"});
-      }
-      clockTimer=setInterval(tickClock,250);
-      situationTimer=setTimeout(runTick,SITUATION_INTERVAL);
-    }
-    if(delay>200){
-      $("kickoffOverlay").style.display="flex";
-      const iv=setInterval(()=>{
-        const rem=Math.ceil((room.matchStartAt-Date.now())/1000);
-        if(rem>0){ $("kickoffOverlay").textContent=(live?"Live-Übertragung startet in ":"Anpfiff in ")+rem; }
-        else { clearInterval(iv); kickoff(); }
-      },200);
-    } else {
-      kickoff();
-    }
-  }
-
-  /* ---------------- Match-Ende: eigenes Ergebnis melden ---------------- */
-  function onMatchEnd(){
-    const total=scoreH+scoreA;
-    const won =
-      (myPick==="1"&&scoreH>scoreA) || (myPick==="X"&&scoreH===scoreA) || (myPick==="2"&&scoreA>scoreH) ||
-      (myPick==="O25"&&total>2) || (myPick==="U25"&&total<3) ||
-      (myPick==="O35"&&total>3) || (myPick==="U35"&&total<4);
-    const amount=won?Math.round(myStake*myOdd):0;
-
-    $("finalScore").textContent=`${scoreH}:${scoreA}`;
-    $("finalTeams").textContent=`${mHome.name} – ${mAway.name}`;
-    const box=$("outcomeBox");
-    if(won){ box.className="outcome win"; box.textContent=`Gewonnen! Verteile ${amount} Schlücke (Quote ${myOdd.toFixed(2)}).`; }
-    else{ box.className="outcome lose"; box.textContent=`Verloren! Trinke ${myStake} Schlücke selbst.`; }
-
-    showScreen("s-result");
-    $("resultWait").style.display="none";
-    $("resultNextBtn").style.display="block";
-
-    if(mode==="single"){
-      $("resultNextBtn").textContent="Neue Wette";
+    show("kickoffOverlay",t<0,"flex");
+    if(t<0){
+      $("kickoffOverlay").textContent=(room.live?"Live-Übertragung startet in ":"Anpfiff in ")+Math.ceil(-t);
+      const s=tl.events[0]; $("mScore").textContent=`${s.h}:${s.a}`; $("clockText").textContent=formatMinute(s.minute);
+      if(dirty){ dirty=false; $("drinkBanner").style.display="none"; renderBetChip(-1); }
       return;
     }
-    $("resultNextBtn").textContent="Bestätigen";
-    db.ref(`rooms/${roomCode}/players/${uid}/result`).set({pick:myPick,stake:myStake,odd:myOdd,won,amount});
+    let idx=lastIdx<0?0:lastIdx;
+    while(idx+1<tl.events.length && tl.events[idx+1].t<=t) idx++;
+    if(idx!==lastIdx){
+      const ev=tl.events[idx], fresh=t-ev.t<1;
+      lastIdx=idx; dirty=true;
+      renderSituation(ev);
+      $("mScore").textContent=`${ev.h}:${ev.a}`;
+      if(fresh && (ev.type==="penalty"||ev.type==="goal")) buzz(ev.type==="goal"?[120,60,120]:200);
+    }
+    // In der Halbzeit steht die Uhr auf 45', nicht schon auf 46'
+    const cur=tl.events[lastIdx];
+    $("clockText").textContent=formatMinute(cur.type==="halftime"?cur.minute:tl.clockAt(t));
+    if(dirty){ dirty=false; renderLog(); renderBetChip(lastIdx); }
+    renderAction(t);
   }
 
-  $("resultNextBtn").addEventListener("click",()=>{
-    if(mode==="single"){
-      showScreen("s-home");
-      return;
+  function renderLog(){
+    const shown=tl.events.slice(0,lastIdx+1);
+    let banner=null;
+    $("matchLog").innerHTML=shown.map(ev=>{
+      const d=eventDrinks(room,tl,ev), txt=drinksText(d), extra=ev.type==="redcard"?redText(ev):"";
+      if(txt||extra) banner={html:[txt&&"🍺 "+txt,extra&&"🟥 "+extra].filter(Boolean).join("<br>"), me:!!d[uid], t:ev.t};
+      return `<div class="entry${ev.team==="away"?" a":""}"><b>${formatMinute(ev.minute)}</b> — ${eventText(ev)}${txt?`<span class="eff">🍺 ${txt}</span>`:""}${extra?`<span class="eff">🟥 ${extra}</span>`:""}</div>`;
+    }).reverse().join("");
+    // Die letzte Trinkansage bleibt ein paar Sekunden groß stehen
+    const now=tl.events[lastIdx].t, visible=banner && now-banner.t<9;
+    show("drinkBanner",!!visible);
+    if(visible){ $("drinkBanner").innerHTML=banner.html; $("drinkBanner").classList.toggle("me",banner.me); }
+    const mine=eventSum(room,tl,uid,lastIdx);
+    if(mine>lastMyDrinks) buzz([80,50,80,50,200]);
+    lastMyDrinks=mine;
+  }
+  function renderBetChip(idx){
+    const p=me();
+    if(!p.pick){ $("betChip").innerHTML="Du schaust diese Runde zu. Beim Elfmeter darfst du mittippen."; return; }
+    const st=clampStake(p.stake)*(p.half==="double"?2:1);
+    $("betChip").innerHTML=(p.half==="out"?"Ausgestiegen":`Dein Tipp: <b>${pickLabel(p.pick)}</b> · Einsatz <b>${st}</b>`)+` · getrunken: <b>${eventSum(room,tl,uid,idx)}</b>`;
+  }
+
+  /* ---------------- Mitmachen: Elfmeter-Blitzwette, Halbzeit, Rote Karte ---------------- */
+  const others=()=>online(room).filter(pid=>pid!==uid);
+  function renderAction(t){
+    const ev=tl.events[lastIdx], p=me();
+    let key="", html="", until=0;
+    const openRed=mode==="multi" && tl.events.find(e=>e.i<=lastIdx && e.type==="redcard" && redGiver(room,e)===uid && !(room.red||{})[evKey(e.i)]);
+    if(ev.type==="penalty" && t<ev.t+BLITZ_WINDOW){
+      const tip=((room.blitz||{})[evKey(ev.i)]||{})[uid]||"";
+      until=ev.t+BLITZ_WINDOW; key=`pen:${ev.i}:${tip}`;
+      html=`<div class="atitle">⚡ Blitzwette <span id="actionTime"></span></div>
+        <div class="asub">Trifft ${esc(teamName(ev.team))}? Falsch oder nicht getippt: ${sips(BLITZ_SIPS*(room.special==="double"?2:1))}.</div>
+        <div class="btns"><button data-act="blitz" data-ev="${ev.i}" data-v="goal" class="${tip==="goal"?"on":""}">⚽ Tor</button><button data-act="blitz" data-ev="${ev.i}" data-v="miss" class="${tip==="miss"?"on":""}">🧤 Kein Tor</button></div>`;
+    } else if(ev.type==="halftime" && p.pick && t<ev.t+HALFTIME_PAUSE-0.5){
+      until=ev.t+HALFTIME_PAUSE-0.5; key=`half:${p.half||""}`;
+      const base=clampStake(p.stake), gain=possibleGain(room,p.pick,base), dbl=Math.min(MAX_GAIN,gain*2);
+      html=p.half
+        ? `<div class="atitle">${p.half==="double"?"Einsatz verdoppelt! 🔥":"Du bist ausgestiegen. 🚪"}</div><div class="asub">Gleich geht es weiter. <span id="actionTime"></span></div>`
+        : `<div class="atitle">Halbzeit: Was machst du? <span id="actionTime"></span></div>
+          <div class="asub">Dein Tipp: ${pickLabel(p.pick)}. Ohne Auswahl läuft deine Wette normal weiter.</div>
+          <div class="btns">${dbl>gain?`<button data-act="half" data-v="double">🔥 Verdoppeln<br><small>${sips(DOUBLE_COST)} sofort, dann ${dbl} verteilen oder ${base*2} trinken</small></button>`:""}<button data-act="half" data-v="out">🚪 Aussteigen<br><small>${sips(Math.ceil(base/2))} sofort, Wette ist weg</small></button></div>`;
+    } else if(openRed && others().length){
+      key=`red:${openRed.i}:${others().map(pid=>pid+room.players[pid].name).join()}`;
+      html=`<div class="atitle">🟥 Du bestimmst!</div><div class="asub">Wer trinkt ${sips(RED_SIPS*(room.special==="double"?2:1))}?</div>
+        <div class="btns">${others().map(pid=>`<button data-act="red" data-ev="${openRed.i}" data-v="${esc(pid)}">${esc(room.players[pid].name)}</button>`).join("")}</div>`;
     }
-    db.ref(`rooms/${roomCode}/players/${uid}/confirmedResult`).set(true);
-    $("resultNextBtn").style.display="none";
-    $("resultWait").style.display="block";
-    // Prüfen ob alle bestätigt haben -> Rangliste freischalten
-    db.ref(`rooms/${roomCode}/players`).get().then(snap=>{
-      const players=snap.val()||{};
-      const allDone=Object.values(players).every(p=>p.confirmedResult);
-      if(allDone) applyLeaderboardAndAdvance(players);
-    });
+    if(key!==actionKey){ actionKey=key; $("actionBox").innerHTML=html?`<div class="action">${html}</div>`:""; }
+    if(until && $("actionTime")) $("actionTime").textContent=Math.max(1,Math.ceil(until-t))+" s";
+  }
+  $("actionBox").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-act]"); if(!b) return;
+    const {act,v,ev}=b.dataset, t=(serverNow()-room.state.matchStartAt)/1000;
+    if(act==="blitz"){ if(t<tl.events[ev].t+BLITZ_WINDOW) patch({[`blitz/${evKey(ev)}/${uid}`]:v}); }
+    else if(act==="half"){ if(!me().half) patch({[`players/${uid}/half`]:v}); }
+    else if(act==="red") patch({[`red/${evKey(ev)}`]:v});
   });
 
-  function sanitizeKey(name){ return name.replace(/[.#$/\[\]]/g,"_"); }
+  /* ---------------- Ergebnis: trinken und verteilen ---------------- */
+  const draftSum=()=>Object.values(giftDraft).reduce((s,n)=>s+n,0);
 
-  function applyLeaderboardAndAdvance(players){
-    // Nur ein Client darf die Rangliste einmalig aktualisieren (Transaktion als Schranke)
-    db.ref(`rooms/${roomCode}/leaderboardApplied`).transaction(cur=>cur?undefined:true).then(res=>{
-      if(res.committed){
-        Object.values(players).forEach(p=>{
-          if(p.result && p.result.won && p.result.amount>0){
-            db.ref(`leaderboard/${sanitizeKey(p.name)}`).transaction(cur=>{
-              const c=cur||{name:p.name,total:0};
-              c.total=(c.total||0)+p.result.amount; c.name=p.name;
-              return c;
-            });
-          }
+  function renderResult(){
+    const r=room, p=me(), f=tl.final, multi=mode==="multi";
+    if(!p.name) return;
+    const s=settle(r,tl,uid);
+    showScreen("s-result");
+    $("finalScore").textContent=`${f.h}:${f.a}`;
+    $("finalTeams").textContent=`${r.home.name} – ${r.away.name}`;
+    const box=$("outcomeBox");
+    box.className="outcome "+(s.status==="won"?"win":"lose");
+    box.textContent=s.status==="won"?`Gewonnen! Verteile ${sips(s.amount)}.`:
+      s.status==="lost"?`Verloren! Trinke ${sips(s.lost)}.`:
+      s.status==="out"?"Du bist zur Halbzeit ausgestiegen.":"Du hast diese Runde zugeschaut.";
+
+    const gifts=r.gifts||{}, rows=[];
+    if(s.events) rows.push(["Während des Spiels",s.events]);
+    if(s.lost) rows.push(["Wette verloren",s.lost]);
+    Object.keys(gifts).forEach(from=>{
+      const n=(gifts[from]||{})[uid]; if(!n) return;
+      const nm=(r.players[from]||{}).name||"?";
+      rows.push([`Geschenk von ${esc(nm)}`,n]);
+      if(!lastGifts[from]){ toast(`🍺 ${nm} schenkt dir ${sips(n)}!`); buzz([100,60,100,60,300]); }
+      lastGifts[from]=n;
+    });
+    if(s.waived) rows.push([`Obergrenze (${MAX_ROUND} pro Runde)`,"−"+s.waived]);
+    $("breakdown").innerHTML=rows.map(([l,n])=>`<div><span>${l}</span><b>${n}</b></div>`).join("")+
+      `<div class="sum"><span>Du trinkst diese Runde</span><span>${sips(s.total)}</span></div>`;
+
+    const done=!!p.confirmedResult;
+    const giving=multi && !done && s.amount>0 && others().length>0;
+    renderGiftBox(giving,s.amount);
+    $("resultNextBtn").textContent=!multi?"Neue Wette":giving?"Schlücke verteilen":"Bestätigen";
+    $("resultNextBtn").disabled=giving && draftSum()!==s.amount;
+    show("resultNextBtn",!multi||(!done&&!!p.pick)); show("resultWait",multi&&(done||!p.pick));
+    show("resultForceBtn",multi && (done||!p.pick) && amHost());
+    if(multi && allConfirmed("confirmedResult")) finishRound();
+  }
+  function renderGiftBox(on,amount){
+    if(!on){ giftKey=null; $("giftBox").innerHTML=""; return; }
+    const ids=[...new Set([...others(),...Object.keys(giftDraft)])].filter(pid=>room.players[pid]).sort();
+    Object.keys(giftDraft).forEach(pid=>{ if(!room.players[pid]) delete giftDraft[pid]; });
+    const left=amount-draftSum(), key=JSON.stringify([ids.map(pid=>[pid,room.players[pid].name]),giftDraft,amount]);
+    if(key===giftKey) return;
+    giftKey=key;
+    $("giftBox").innerHTML=`<label>Wer trinkt? Noch ${left} zu verteilen.</label>`+ids.map(pid=>
+      `<div class="giftrow"><span class="gn">${esc(room.players[pid].name)}</span>
+        <button class="stepbtn" data-pid="${esc(pid)}" data-d="-1" ${giftDraft[pid]?"":"disabled"} aria-label="Weniger">−</button><b>${giftDraft[pid]||0}</b>
+        <button class="stepbtn" data-pid="${esc(pid)}" data-d="1" ${left>0?"":"disabled"} aria-label="Mehr">+</button></div>`).join("")+
+      (left>0?`<button class="secondary" data-even="1" style="margin-top:2px;">Rest gleichmäßig verteilen</button>`:"");
+  }
+  $("giftBox").addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    const amount=settle(room,tl,uid).amount;
+    if(b.dataset.even){
+      const ids=others(); if(!ids.length) return;
+      for(let left=amount-draftSum(),i=0;left>0;left--,i++){ const pid=ids[i%ids.length]; giftDraft[pid]=(giftDraft[pid]||0)+1; }
+    } else {
+      const d=+b.dataset.d, pid=b.dataset.pid;
+      if(d>0 && draftSum()>=amount) return;
+      giftDraft[pid]=Math.max(0,(giftDraft[pid]||0)+d);
+      if(!giftDraft[pid]) delete giftDraft[pid];
+    }
+    renderResult();
+  });
+  $("resultNextBtn").addEventListener("click",()=>{
+    if(mode==="single"){ stopMatch(); showMatchList(); return; }
+    const upd={[`players/${uid}/confirmedResult`]:true};
+    if(draftSum()>0) upd[`gifts/${uid}`]=Object.assign({},giftDraft);
+    patch(upd);
+  });
+  $("resultForceBtn").addEventListener("click",finishRound);
+
+  /* ---------------- Rangliste ---------------- */
+  const sanitizeKey=name=>name.replace(/[.#$/\[\]]/g,"_");
+  function finishRound(){
+    const r=room, timeline=tl;
+    advance("match",{phase:"leader"}).then(won=>{
+      if(!won) return; // ein anderes Handy war schneller und schreibt die Statistik
+      bettors(r).concat(named(r).filter(pid=>!r.players[pid].pick)).forEach(pid=>{
+        const s=settle(r,timeline,pid), name=r.players[pid].name;
+        if(!s.total && !s.amount && !s.stake) return;
+        db.ref(`rooms/${roomCode}/stats/${pid}`).transaction(c=>{
+          c=c||{drunk:0,given:0,staked:0};
+          return {name, drunk:c.drunk+s.total, given:c.given+s.amount, staked:c.staked+s.stake};
         });
-      }
-      db.ref(`rooms/${roomCode}/phase`).set("leaderboard");
+        if(s.amount>0) db.ref(`leaderboard/${sanitizeKey(name)}`).transaction(cur=>({name, total:((cur&&cur.total)||0)+s.amount}));
+      });
     });
   }
 
-  function renderLeaderboard(room){
+  let boardRef=null;
+  function stopLeaderboard(){ if(boardRef){ boardRef.off(); boardRef=null; } }
+  function renderLeaderboard(){
+    const r=room;
+    ensureTimeline();
     showScreen("s-leader");
-    const players=room.players||{};
-    const rb=$("roundBody"); rb.innerHTML="";
-    Object.values(players).sort((a,b)=>(b.result?.amount||0)-(a.result?.amount||0)).forEach(p=>{
-      const r=p.result||{};
-      const tr=document.createElement("tr");
-      tr.innerHTML=`<td>${p.name}</td><td>${pickLabel(r.pick)}</td><td>${r.won?`+${r.amount} verteilt`:"verloren"}</td>`;
-      rb.appendChild(tr);
-    });
-    db.ref("leaderboard").get().then(snap=>{
-      const lb=snap.val()||{};
-      const arr=Object.values(lb).sort((a,b)=>b.total-a.total).slice(0,15);
-      const body=$("leaderBody"); body.innerHTML="";
-      arr.forEach((e,i)=>{
-        const tr=document.createElement("tr");
-        tr.innerHTML=`<td class="lbrank">${i+1}.</td><td>${e.name}</td><td>${e.total}</td>`;
-        body.appendChild(tr);
+    $("roundBody").innerHTML=named(r).map(pid=>{
+      const p=r.players[pid], s=settle(r,tl,pid);
+      const how={won:"✅",lost:"❌",out:"🚪",none:""}[s.status];
+      return {n:s.total,h:`<tr><td>${esc(p.name)}</td><td>${p.pick?`${how} ${pickLabel(p.pick)}`:"zugeschaut"}</td><td>${s.total}</td><td>${s.amount}</td></tr>`};
+    }).sort((x,y)=>y.n-x.n).map(x=>x.h).join("");
+
+    const st=Object.values(r.stats||{}).filter(x=>x&&x.name).sort((x,y)=>y.drunk-x.drunk);
+    const top=k=>{ const m=Math.max(0,...st.map(x=>x[k])); return m>0?m:-1; };
+    const titles=[["drunk","🥴 Pechvogel"],["given","🎁 Spendabel"],["staked","🎲 Zocker"]].map(([k,l])=>[k,l,top(k)]);
+    $("eveningBody").innerHTML=st.map(x=>`<tr><td>${esc(x.name)}</td><td>${+x.drunk}</td><td>${+x.given}</td><td>${titles.filter(([k,,m])=>x[k]===m).map(([,l])=>l).join("<br>")}</td></tr>`).join("");
+
+    const host=amHost();
+    show("newRoundBtn",host); show("leaderWait",!host);
+    if(!boardRef){
+      boardRef=db.ref("leaderboard").orderByChild("total").limitToLast(15);
+      boardRef.on("value",snap=>{
+        const arr=Object.values(snap.val()||{}).sort((a,b)=>b.total-a.total);
+        $("leaderBody").innerHTML=arr.length
+          ? arr.map((e,i)=>`<tr><td class="lbrank">${i+1}.</td><td>${esc(e.name)}</td><td>${+e.total}</td></tr>`).join("")
+          : `<tr><td colspan="3" style="color:var(--muted);">Noch keine Einträge.</td></tr>`;
       });
-      if(arr.length===0) body.innerHTML=`<tr><td colspan="3" style="color:var(--muted);">Noch keine Einträge.</td></tr>`;
-    });
+    }
   }
 
   $("newRoundBtn").addEventListener("click",()=>{
-    db.ref(`rooms/${roomCode}/players`).get().then(snap=>{
-      const players=snap.val()||{};
-      const resetPlayers={};
-      Object.keys(players).forEach(pid=>{ resetPlayers[pid]={name:players[pid].name, confirmedBet:false}; });
-      const m=drawMatch();
-      db.ref(`rooms/${roomCode}`).update({
-        home:m.home, away:m.away, odds:m.odds, seed:m.seed,
-        phase:"lobby", matchStartAt:null, leaderboardApplied:false,
-        players:resetPlayers
-      });
+    const r=room, round=(r.round||1)+1;
+    const keys=Object.keys(SPECIALS).filter(k=>k!=="last"||online(r).length>1);
+    const upd=Object.assign({},drawMatch(rollSpecial(round,r.special,keys)),{round, state:{phase:"lobby"}, blitz:null, red:null, gifts:null});
+    Object.keys(r.players||{}).forEach(pid=>{
+      if(!r.players[pid].online){ upd[`players/${pid}`]=null; return; } // kann mit dem Code jederzeit zurückkommen
+      ["pick","stake","betAt","half","confirmedReveal","confirmedResult"].forEach(k=>{ upd[`players/${pid}/${k}`]=null; });
     });
+    patch(upd);
   });
-
-  $("newRoomBtn").addEventListener("click",()=>{
-    // tipico_lastroom bleibt in localStorage erhalten (wird beim nächsten Betreten eines
-    // Raums vorausgefüllt) — einfach neu laden, das bringt uns sauber zur Moduswahl zurück.
-    location.reload();
-  });
+  $("newRoomBtn").addEventListener("click",leaveRoom);
 
 })();
 </script>
