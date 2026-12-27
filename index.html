@@ -871,7 +871,7 @@
       sides:{title:"Wer ist in der Überzahl?",short:["Mehr Frauen","Mehr Männer"],long:["Mehr Frauen als Männer","Mehr Männer als Frauen"],even:"Gleich viele Frauen und Männer",tally:["Frauen","Männer"],result:(l,r)=>`davon ${l} ${l===1?"Frau":"Frauen"} und ${r} ${r===1?"Mann":"Männer"}`},
       visits:["Ladendiebstahl","Jemand im Pyjama","Wagen haut ab","Nichts davon"], says:["Alarm! Da hat jemand das Bezahlen vergessen.","Im Pyjama zum Einkaufen. Vorbildlich.","Da macht sich ein Einkaufswagen selbstständig!"],
       places:["Kaufrausch","Pfandtastisch","Prost & Preis","Korn & Kümmel"],
-      clock:"17:52", see:"Vorn am Supermarkt sind zwei Türen. Es zählt nur, wer aus dem Ausgang rauskommt. Manche drehen in der Tür noch mal um, weil sie was vergessen haben.",
+      clock:"17:52", see:"Vorn am Supermarkt sind zwei Türen. Es zählt nur, wer aus dem Ausgang rauskommt. Manche drehen in der Tür noch mal um. Wer zum Eingang oder zum Pfandautomaten läuft, zählt nicht extra.",
       busy:[[0.4,[["Mittwoch", "Mitten in der Woche ist abends wenig los."], ["Montag", "Alle haben am Samstag groß eingekauft, die Kühlschränke sind voll."], ["Dienstag", "Die Kartenzahlung streikt, an der Kasse geht es kaum voran."]]],
         [0.5,[["Donnerstag", "Normaler Feierabend, zwei Kassen sind offen."], ["Dienstag", "Die üblichen Einkäufe auf dem Heimweg."], ["Samstag", "Der große Ansturm war mittags, jetzt läuft es normal."]]],
         [0.6,[["Freitag", "Morgen ist Feiertag, alle kaufen ein, als käme der Weltuntergang."], ["Samstag", "Heute Abend ist Länderspiel, Bier und Chips gehen weg wie nichts."], ["Donnerstag", "Bier im Angebot für 9,99 €, das hat sich rumgesprochen."]]]], start:"Gleich geht die Tür auf."},
@@ -980,8 +980,46 @@
     const X=OUT_X+(enter?0:.25), head=[go(X,4.6),go(X,3.55),wait(.8+q*.5,-UP,say(["Hab ich alles?","Hmm …","Moment …","Wo ist der Bon?"]))];
     return makePath(OUT_X+4.8,8.2,[...head,...(enter?[go(X,3),MARK,go(X,-3)]:[MARK,go(X+.35,4.7),go(OUT_X+4.8,8.2),go(OUT_X+9,11)])],T,1.3);
   }
-  function stageMoods(cam,rnd,seen,free,slow,late){
-    const res={decoys:[],opens:[],talk:[]}, pick=l=>l[Math.floor(rnd()*l.length)], shop=cam==="doener"||cam==="markt", used=[];
+  /* Supermarkt: Wege über den Vorplatz. Gezählt wird nur der Gang durch den Ausgang, diese Leute sind reines Theater. */
+  const IN_X=2.3, PFAND_X=4.38, CLINK=["Kling, klong …","Pling!","Noch eine …","Schluck, du Ding!"], BON=["8,25 €!","0,25 €. Reich!","Reicht für ein Bier!","Bon!"], JAM=["Automat voll!","Nimmt er nicht!","Falsche Flasche!"];
+  function entrantPath(kind,d,lane,q,say,T){
+    const out=.2+q*.9, far=n=>go(n+d*40,out), feed=[wait(1.3+q*.7,UP,say(CLINK)),wait(.9,UP,say(kind==="jam"?JAM:BON))], bank=go(PFAND_X,2.05), enter=[go(IN_X,2.3),go(IN_X,3),MARK,go(IN_X,8)], from=IN_X-d*40;
+    const ops={
+      pfand:[go(PFAND_X-d*.8,lane),bank,...feed,go(3.5,1.3),...enter],                                                          // erst Pfand, dann einkaufen
+      jam:[go(PFAND_X-d*.8,lane),bank,...feed,MARK,go(PFAND_X+d*.7,out),far(PFAND_X)],                                             // Automat streikt, beleidigt ab
+      doch:[go(IN_X-d*.8,lane),go(IN_X,2.2),wait(1+q*.5,UP,say(["Halt, das Pfand!","Moment, die Flaschen!","Erst das Pfand!"])),go(3.4,1.5),bank,...feed,go(3.5,1.3),...enter],
+      skip:[go(IN_X-d*.8,lane),go(IN_X,2.2),wait(1.5+q*.8,UP,say(["Brauch ich was?","Hmm …","Rein oder nicht?"])),wait(.8,UP,say(["Nö.","Lieber Döner.","Zu voll da drin."])),MARK,go(IN_X+d*.9,out),far(IN_X)],
+      wrong:[go(OUT_X-d*.9,lane),go(OUT_X,1.7),wait(1.2+q*.4,UP,say(["Geht hier nicht rein?","Tür kaputt?","Hallo?"])),wait(.8,UP,"Ach, da drüben!"),go(OUT_X+.8,1.2),go(IN_X-.7,1.2),...enter]
+    }[kind];
+    return makePath(from,lane,ops,T,1.3);
+  }
+  function afterPath(kind,d,q,say,T){ // schon draußen und gezählt: noch schnell Pfand oder noch einmal rein
+    const z=.1+q*.95, start=[go(OUT_X,3),MARK,go(OUT_X,1.4)];
+    return makePath(OUT_X,6,kind==="pfand"?[...start,go(3.3,z),go(PFAND_X,2.05),wait(1.3+q*.7,UP,say(CLINK)),wait(.9,UP,say(q<.4?JAM:BON)),go(PFAND_X+d*.7,z),go(PFAND_X+d*40,z)]
+      :[...start,go(OUT_X+.9,z),wait(1.1+q*.4,-UP,say(["Milch vergessen!","Bier vergessen!","Grillkohle!","Und die Chips?"])),go(IN_X-.7,1.2),go(IN_X,2.3),go(IN_X,3),go(IN_X,8)],T,1.3);
+  }
+  function marketTrips(rnd,pick,seen,extras,used,res){
+    const bank=[], clash=(a,b)=>bank.some(u=>a<u[1]+.9&&b>u[0]-.9);
+    const take=(o,kind,P)=>{ // nur, wenn Automat und Platz vor den Türen frei sind
+      const pf=P.waits.filter(w=>w.x===PFAND_X), a=pf.length?pf[0].a:0, b=pf.length?pf[pf.length-1].b:0, spots=P.waits.map(w=>({a:w.a-.2,b:w.b+.2,x:w.x}));
+      if(pf.length&&clash(a,b)) return false;
+      if(spots.some(w=>used.some(u=>w.a<u.b&&w.b>u.a&&Math.abs(w.x-u.x)<1.9))) return false;
+      if(kind==="wrong"){ const w=spots[0], e=spots[spots.length-1]; if(seen.some(x=>x!==o&&x.t>w.a-3.4&&x.t<e.b+1.6)||res.decoys.concat(seen).some(x=>x.path&&x.ask<e.b+1&&x.t>w.a-1)) return false; }
+      if(kind==="back"){ const w=spots[0]; if(seen.some(x=>x!==o&&x.t>w.a-3&&x.t<w.b+.5)) return false; } // nicht im Weg stehen
+      if(pf.length) bank.push([a,b]); used.push(...spots); o.trip=P; if(pf.length) o.feed=[a,b];
+      P.waits.forEach(w=>{ if(w.x===IN_X) res.inn.push([w.a-.35,w.b+.5]); }); P.k.forEach(k=>{ if(k.x===IN_X&&k.z===3) res.inn.push([k.t-1.1,k.t+1.1]); });
+      return true;
+    };
+    // Jede Szene höchstens einmal je Runde; das Zögern mit Umweg über den Automaten hat Vorrang
+    const kinds=["wrong","skip","pfand","jam"].map(k=>[rnd(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]), act=(e,kind)=>take(e,kind,entrantPath(kind,e.dir==="L"?1:-1,-.6-e.look*.6,rnd(),pick,e.t));
+    const from=1+Math.floor(rnd()*3); if(rnd()<.7) [0,1,2].some(i=>act(extras[1+(from+i)%3],"doch"));
+    let n=0; seen.forEach(o=>{ const u=rnd(), q=rnd(), d=rnd()<.5?1:-1; if(n>1||o.kind!==null||o.t<1||o.t>23||u>.6) return;
+      const kind=u<.3?"pfand":"back", P=afterPath(kind,d,q,pick,o.t); if(!take(o,kind,P)) return; n++;
+      if(kind==="back"){ const w=P.waits[0], k=P.k.find(k=>k.x===IN_X&&k.z===3); res.talk.push({a:w.a,t:k.t,ask:pick(["Da fehlt doch noch was.","Einkaufszettel wäre was gewesen."]),end:"Nochmal rein. Gezählt ist gezählt!"}); } });
+    extras.forEach(e=>{ if(e.trip) return; const i=kinds.findIndex(k=>act(e,k)); if(i>=0) kinds.splice(i,1); else res.inn.push([e.t-1.1,e.t+1.1]); });
+  }
+  function stageMoods(cam,rnd,seen,free,slow,late,extras=[]){
+    const res={decoys:[],opens:[],inn:[],talk:[]}, pick=l=>l[Math.floor(rnd()*l.length)], shop=cam==="doener"||cam==="markt", used=[];
     const times=seen.map(o=>o.t), gap=t=>Math.min(9,...times.filter(x=>x<t-.01).map(x=>t-x));
     if(shop){
       const act=(o,enter)=>{
@@ -1010,6 +1048,7 @@
     if(cam==="club") seen.forEach(o=>{ if(rnd()<.6) o.ask=pick(BOUNCER); });
     const asks=cam==="markt"?["Raus oder nicht raus?","Tür auf, aber keiner kommt …"]:["Rein oder nicht rein?","Da überlegt noch jemand.","Na, wird das noch was?"];
     if(shop) seen.concat(res.decoys).filter(o=>o.path&&!o.pass&&o.kind===null).sort((a,b)=>a.t-b.t).forEach(o=>res.talk.push({a:o.ask,t:o.t,ask:pick(asks),end:o.no?pick(["Doch! Das zählt.","Na also!"]):pick(["Doch nicht. Zählt nicht!","Fehlalarm!","Zu früh gefreut!"])}));
+    if(cam==="markt") marketTrips(rnd,pick,seen,extras,used,res);
     return res;
   }
   function buildCctv(r){
@@ -1035,7 +1074,7 @@
     // Statisten: Passanten, die nicht reingehen, und ein Auto, das erst nach Ablauf der Zeit ankommt
     const extras=Array.from({length:4},(_,i)=>({t:3+i*7+rnd()*5,dir:rnd()<0.5?"L":"R",color:Math.floor(rnd()*5),look:rnd()}));
     const late=[["L",30.55],["R",31.05]].map(([dir,t])=>({dir,t:t+rnd()*0.4,color:Math.floor(rnd()*5),look:rnd(),show:rnd()<0.7,kmh:140})).filter(o=>o.show);
-    const mood=stageMoods(cam,mulberry32(r.seed^0x2f6e2b1),seen,free,slow,late);
+    const mood=stageMoods(cam,mulberry32(r.seed^0x2f6e2b1),seen,free,slow,late,extras);
     const count=d=>seen.filter(o=>o.dir===d).length, n=hits.length, first=seen[0];
     const final={n,left:count("L"),right:count("R"),color:first.color,special};
     const notes=[{t:0,text:C.start},{t:first.t+0.1,text:`${C.first(firsts[first.color])}!`}];
@@ -1047,7 +1086,7 @@
     notes.sort((a,b)=>a.t-b.t);
     const calm=notes.filter((x,i)=>!i||C.says.includes(x.text)||notes.every((y,j)=>j===i||!C.says.includes(y.text)||Math.abs(y.t-x.t)>2)); // Überraschungen nicht sofort überschreiben
     calm.push({t:CAM_SECONDS,text:`Schluss! ${n} ${camUnits(r,n)}.`});
-    return {end:CAM_SECONDS+1.5,seen,hits,slow,extras,late,visit,decoys:mood.decoys,opens:mood.opens,notes:calm,final};
+    return {end:CAM_SECONDS+1.5,seen,hits,slow,extras,late,visit,decoys:mood.decoys,opens:mood.opens,inn:mood.inn,notes:calm,final};
   }
   function cctvWon(r,pick,f){
     const k=pick[0], n=+pick.slice(1);
@@ -2313,13 +2352,14 @@
     face([[-4.6,1.02,5.9],[1,1.02,5.9],[1,1.02,6.35],[-4.6,1.02,6.35]],"#cfd4da"); wall(-4.6,0,1,1.02,5.9,"#8e959d"); wall(-4.4,.3,-.6,.95,5.88,"#e9f3f4");
     ["#5da23a","#c8322b","#f0eee4","#7a3f97","#e0a63a","#5da23a","#c8322b"].forEach((c,i)=>wall(-4.3+i*.53,.36,-3.86+i*.53,.66,5.87,c));
   }
-  function bubble(p,text,a){ // Gedankenblase über dem Kopf
-    if(a<=0) return; const s=spot(p.x,2,p.z); cx.save(); cx.globalAlpha=a; cx.font="700 20px 'Barlow Condensed',sans-serif"; const w=cx.measureText(text).width+18, x=Math.max(6,Math.min(W-w-6,s.x-w/2)), y=Math.max(66,s.y-52);
+  let bubbles=[];
+  function bubble(p,text,a){ // Gedankenblase über dem Kopf, weicht einer anderen nach oben aus
+    if(a<=0) return; const s=spot(p.x,2,p.z); cx.save(); cx.globalAlpha=a; cx.font="700 20px 'Barlow Condensed',sans-serif"; const w=cx.measureText(text).width+18, x=Math.max(6,Math.min(W-w-6,s.x-w/2)), home=Math.max(66,s.y-52), hit=bubbles.find(b=>x<b.x+b.w+4&&b.x<x+w+4&&Math.abs(home-b.y)<30), y=hit?Math.max(66,hit.y-31):home; bubbles.push({x,y,w});
     cx.fillStyle="rgba(255,255,255,.95)"; cx.beginPath(); cx.roundRect(x,y,w,27,9); cx.fill(); cx.beginPath(); cx.moveTo(s.x-6,y+26); cx.lineTo(s.x+6,y+26); cx.lineTo(s.x,y+34); cx.fill();
     cx.fillStyle="#16181c"; cx.textAlign="left"; cx.textBaseline="alphabetic"; cx.fillText(text,x+9,y+20); cx.restore();
   }
-  const thoughts=(place,t)=>place.forEach(({o,p})=>{ if(o.path) o.path.waits.forEach(w=>bubble(p,w.say,Math.min(easeIn((t-w.a)/.2),easeIn((w.b+.1-t)/.2)))); });
-  const doorOpen=t=>Math.max(0,...tl.opens.map(([a,b])=>Math.min(easeIn((t-a)/.45),easeIn((b-t)/.45))));
+  const thoughts=(place,t)=>{ bubbles=[]; place.forEach(({o,p})=>{ [o.path,o.trip].forEach(P=>P&&P.waits.forEach(w=>bubble(p,w.say,Math.min(easeIn((t-w.a)/.2),easeIn((w.b+.1-t)/.2))))); }); };
+  const doorOpen=(t,list=tl.opens)=>Math.max(0,...list.map(([a,b])=>Math.min(easeIn((t-a)/.45),easeIn((b-t)/.45))));
   // Erkennungsrahmen: Wer reingeht und wer abdreht, sieht bis zur Entscheidung gleich aus
   const doubt=(o,mark)=>!o.path?mark:o.pass&&!o.nope?{...mark,lead:-9}:{...mark,tag:o.pass?mark.tag:"UNSCHLÜSSIG",lead:o.t-o.ask,...(o.nope?{bad:true,nope:o.nope,hold:1.3}:{})};
   function frameDoener(t){
@@ -2638,15 +2678,16 @@
     if(o.kind===1) return {...L,coat:"#a9cdea",stripes:"#ffffff",pants:"#a9cdea",hat:"#a9cdea",shoes:"#e58fb0",skirt:null};
     return L;
   }
-  const IN_X=2.3;
   function shopperAt(o,t){ // aus dem Laden geradeaus, dann im Bogen über den Vorplatz; dir (Frau/Mann) ist unabhängig vom Weg
     if(o.path&&(t<o.t||!o.no)){ const p=pathAt(o.path,t); return {...p,dist:p.dist+30,inside:p.z>3}; }
+    if(o.trip){ const p=pathAt(o.trip,t); return {...p,dist:p.dist+30,inside:p.z>3}; }
     const v=o.kind===0?2.9:o.kind===1?1.05:1.3, d=(o.look*13)%1<.5?1:-1, s=v*(t-o.t), run=.7+((o.look*29)%1)*2, R=.8, q=R*Math.PI/2, base={dist:s+30,walk:1,inside:s<0};
     if(s<run) return {...base,x:OUT_X+(s<-1.6?(-1.6-s)*.8:0),z:3-Math.max(s,-1.6-0)-(s<-1.6?(s+1.6)*.6:0),ang:s<-1.6?Math.atan2(-.6,-.8):-Math.PI/2};
     const w=Math.min(1,(s-run)/q)*Math.PI/2; if(s-run<q) return {...base,x:OUT_X+d*R*(1-Math.cos(w)),z:3-run-R*Math.sin(w),ang:Math.atan2(-Math.cos(w),d*Math.sin(w))};
     return {...base,x:OUT_X+d*(R+s-run-q),z:3-run-R,ang:d>0?0:Math.PI};
   }
   function entrantAt(e,t){ // wer reingeht, zählt nicht
+    if(e.trip){ const p=pathAt(e.trip,t); return {...p,dist:p.dist+40,inside:p.z>3}; }
     const d=e.dir==="L"?1:-1, s=1.3*(t-e.t), R=.9, q=R*Math.PI/2, lane=-.6-e.look*.6, up=3-lane-R, a=s+q+up, base={dist:s+40,walk:1,inside:s>0};
     if(a<0) return {...base,x:IN_X-d*(R-a),z:lane,ang:d>0?0:Math.PI}; const w=Math.min(1,a/q)*Math.PI/2;
     return a<q?{...base,x:IN_X-d*R*(1-Math.sin(w)),z:lane+R*(1-Math.cos(w)),ang:Math.atan2(Math.sin(w),d*Math.cos(w))}:{...base,x:IN_X,z:lane+R+a-q,ang:Math.PI/2};
@@ -2656,15 +2697,17 @@
     wall(-6,0,7,3,9,"#f4ead0"); face([[-6,0,3],[7,0,3],[7,0,9],[-6,0,9]],"#cfc8ba"); sideWall(.8,0,3,3,9,"#dcd2bb"); for(let x=-6;x<7;x+=.9) flat(x,3,x+.02,9,"rgba(0,0,0,.12)",.004);
     [[-5.4,-3.2],[-2.9,-.3],[1,3.4],[3.6,6]].forEach(([a,b],i)=>{ wall(a,0,b,2.1,8.6,"#7c6a52"); for(let r=0;r<4;r++) for(let x=a+.06;x<b-.15;x+=.2) wall(x,.1+r*.5,x+.15,.38+r*.5+((x*10|0)%3)*.04,8.55,["#c94b3c","#4f8f55","#dfae3b","#4d79ae","#efe9dd","#8d5aa8"][Math.abs(Math.floor(x*5)+r*2+i)%6]); });
     wall(-5.2,0,-2.1,.95,5.6,"#5d666d"); face([[-5.2,.95,5.6],[-2.1,.95,5.6],[-2.1,.95,6.3],[-5.2,.95,6.3]],"#2b3035"); drawPerson({x:-2.7,z:6.6,plain:1,ang:-Math.PI/2,walk:0,dist:0,coat:"#17703c",pants:"#222",skin:"#d59f78",hair:"#5a3418",look:.3,long:2,h:.95},t);
-    const place=tl.seen.concat(tl.decoys,tl.late).map(o=>({o,p:shopperAt(o,t),L:shopper(o,o.dir==="L"),item:o.color})).concat(tl.extras.map(e=>({o:e,p:entrantAt(e,t),L:shopper({...e,kind:null},e.color%2===0),item:null}))).filter(q=>Math.abs(q.p.x)<11&&q.p.z<8.2);
+    const place=tl.seen.concat(tl.decoys,tl.late).map(o=>({o,p:shopperAt(o,t),L:shopper(o,o.dir==="L"),item:o.color})).concat(tl.extras.map(e=>({o:e,p:entrantAt(e,t),L:shopper({...e,kind:null},e.color%2===0),item:e.feed&&t<e.feed[1]-.9?0:null}))).filter(q=>Math.abs(q.p.x)<11&&q.p.z<8.2);
     const depth=p=>toView([p.x,0,p.z])[2], draw=q=>drawShopper(q,t);
     place.filter(q=>q.p.z>3).sort((a,b)=>depth(b.p)-depth(a.p)).forEach(draw);
     // Schiebetüren
     const near=(list,a,b)=>Math.max(0,...list.map(o=>Math.min(easeIn((t-o.t+1.1)/.45),easeIn((o.t+1.1-t)/.5)))), door=(a,b,open)=>{ const m=(a+b)/2, w=(b-a)/2; [[a-w*.86*open,m-w*.86*open],[m+w*.86*open,b+w*.86*open]].forEach(([p,q])=>{ const x0=Math.max(a,p), x1=Math.min(b,q); if(x1-x0<.03) return; wall(x0,.03,x1,2.4,3.02,"rgba(190,220,232,.3)"); [x0+.03,x1-.03].forEach(x=>lineTo3([x,.03,3.02],[x,2.4,3.02],.05,"#59626a")); }); };
-    door(-1.95,.05,Math.max(doorOpen(t),near(tl.seen))); door(1.55,3.05,near(tl.extras));
+    door(-1.95,.05,Math.max(doorOpen(t),near(tl.seen))); door(1.55,3.05,doorOpen(t,tl.inn));
     cx.drawImage(camScene.front,0,0,W,H);
     // Alarm, wenn jemand mit Maske rausrennt
     if(tl.final.special===0&&t>tl.visit-.3&&t<tl.visit+3.2){ const on=Math.sin(t*(calmView?3:11))>0, s=spot(-.95,2.92,1.6); cx.fillStyle=on?"#ff4a35":"#7c1a12"; cx.beginPath(); cx.ellipse(s.x,s.y,.2*s.k,.13*s.k,0,0,7); cx.fill(); if(on){ const g=camLight.glow; camLight.glow=1; glow(s.x,s.y,2.8*s.k,"255,50,30",.7); camLight.glow=g; } }
+    // Pfandautomat: Anzeige leuchtet, solange er gefüttert wird
+    if(place.some(({o})=>o.feed&&t>o.feed[0]&&t<o.feed[1])||tl.seen.some(o=>o.trip&&o.feed&&t>o.feed[0]&&t<o.feed[1])){ const s=spot(PFAND_X,.61,2.87), g=camLight.glow; wall(4.1,.5,4.66,.72,2.87,Math.sin(t*(calmView?2:9))>0?"#e6ffef":"#6fe39c"); camLight.glow=.6; glow(s.x,s.y,.7*s.k,"120,255,170",.6); camLight.glow=g; }
     const list=place.filter(q=>q.p.z<=3).map(q=>({d:depth(q.p),draw:()=>draw(q)}));
     if(tl.final.special===2){ const dir=tl.extras[0].dir==="L"?1:-1, d=1.9*(t-tl.visit), x=-.4+dir*d; if(Math.abs(x)<10) list.push({d:toView([x,0,-1.35])[2],draw:()=>drawCart(x,-1.35,dir,true,Math.sin(t*17)*.02)}); }
     list.sort((a,b)=>b.d-a.d).forEach(q=>q.draw()); thoughts(place,t);
