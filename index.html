@@ -171,7 +171,7 @@
   .lbrank{color:var(--muted);width:26px;}
   h2.sec{font-family:'Oswald',sans-serif;font-size:15px;margin:18px 0 6px;color:var(--muted);letter-spacing:.5px;}
 
-  /* --- Einsatz, Aktionen im Spiel, Verteilen --- */
+  /* --- Einsatz, Sonderrunden, Verteilen --- */
   .stepper{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
   .stepper b{font-family:'Oswald',sans-serif;font-size:22px;min-width:34px;text-align:center;}
   .stepbtn{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font-size:22px;font-weight:600;cursor:pointer;touch-action:manipulation;}
@@ -184,15 +184,6 @@
   .tag{display:inline-block;background:#1a1a1a;color:#fff;border-radius:5px;padding:2px 7px;font-size:11px;margin-top:4px;}
   .betchip{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0;}
   .betchip b{color:var(--text);}
-  .drinkbanner{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card2);font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;text-align:center;}
-  .drinkbanner.me{background:var(--red);color:#fff;}
-  .action{margin-top:10px;border:2px solid var(--red);border-radius:12px;padding:12px;text-align:center;}
-  .action .atitle{font-family:'Oswald',sans-serif;font-weight:700;font-size:18px;}
-  .action .asub{font-size:13px;color:var(--muted);margin:2px 0 10px;line-height:1.4;}
-  .action .btns{display:flex;flex-wrap:wrap;gap:8px;}
-  .action .btns button{flex:1 1 40%;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--card2);color:var(--text);font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation;padding:6px 8px;}
-  .action .btns button.on{background:var(--red);border-color:var(--red);color:#fff;}
-  .log .entry .eff{display:block;font-weight:600;margin-top:2px;}
   .breakdown{font-size:14px;margin-bottom:14px;}
   .breakdown div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--line);}
   .breakdown div.sum{font-family:'Oswald',sans-serif;font-weight:700;font-size:17px;border-bottom:none;}
@@ -317,8 +308,6 @@
       <div class="clock"><span class="rec"></span><span id="clockText">0:00</span></div>
       <div class="kickoff-overlay" id="kickoffOverlay">Warte auf Anpfiff…</div>
     </div>
-    <div id="actionBox"></div>
-    <div class="drinkbanner" id="drinkBanner" style="display:none;"></div>
     <div class="betchip" id="betChip"></div>
     <div class="log" id="matchLog"></div>
   </div>
@@ -386,20 +375,15 @@
   const MAX_GAIN=20;           // höchstens so viele Schlücke verteilt eine Wette
   const MAX_ROUND=20;          // mehr trinkt niemand in einer Runde, egal was passiert
   const MAX_ODD=25;            // Quoten-Obergrenze
-  const GOAL_SIPS=1;           // Tor gegen deinen Tipp
-  const BLITZ_SIPS=2;          // Elfmeter falsch oder gar nicht getippt
-  const RED_SIPS=2;            // Rote Karte: so viel trinkt die ausgewählte Person
-  const DOUBLE_COST=2;         // Verdoppeln in der Halbzeit kostet sofort
   const LAST_SIPS=2;           // Sonderrunde "Der Letzte trinkt"
   const UNDERDOG_BONUS=5, UNDERDOG_ODD=3;
   const PENALTY_CONVERSION=0.6;             // Anteil verwandelter Elfmeter
-  const PENALTY_SHARE=0.18, PENALTY_SHARE_SPECIAL=0.5; // Anteil der Tore, die per Elfmeter fallen
+  const PENALTY_SHARE=0.18;                 // Anteil der Tore, die per Elfmeter fallen
   const RED_CHANCE=0.3;                     // Chance auf eine Rote Karte pro Spiel
   const SPECIAL_CHANCE=0.45;                // nie zwei Sonderrunden nacheinander, daher real ca. jede dritte
 
   const SPECIALS={
-    double:   {icon:"🔥",title:"Torfieber",text:"Alle Schlücke aus Spielereignissen zählen doppelt."},
-    penalties:{icon:"🥅",title:"Elferkrimi",text:"Heute pfeift der Schiri viel mehr Elfmeter als sonst."},
+    double:   {icon:"🔥",title:"Doppelte Runde",text:`Gewinn und Verlust zählen doppelt (höchstens ${MAX_GAIN} Schlücke).`},
     underdog: {icon:"🐺",title:"Außenseiter-Runde",text:`Favorit gegen Außenseiter: Gewonnene Wetten ab Quote ${UNDERDOG_ODD},00 bringen ${UNDERDOG_BONUS} Schlücke extra zum Verteilen.`},
     secret:   {icon:"🤫",title:"Geheime Wetten",text:"Vor dem Anpfiff sieht niemand die Tipps der anderen."},
     last:     {icon:"🐌",title:"Der Letzte trinkt",text:`Wer als Letzter seine Wette bestätigt, trinkt ${LAST_SIPS} Schlücke.`}
@@ -481,8 +465,8 @@
   const REGULAR_MINUTES=90, REGULAR_MIN_SECONDS=0.5, STOPPAGE_MIN_SECONDS=1.5;
   const REGULAR_SECONDS=REGULAR_MINUTES*REGULAR_MIN_SECONDS;
   const SITUATION_INTERVAL=1.5;    // Sekunden zwischen zwei Spielszenen
-  const GOAL_PAUSE=1.6, RED_PAUSE=2.5, HALFTIME_PAUSE=12;
-  const BLITZ_WINDOW=6, PENALTY_REVEAL=7, PENALTY_PAUSE=9; // tippen / auflösen / weiterspielen
+  const GOAL_PAUSE=1.6, RED_PAUSE=1, HALFTIME_PAUSE=2;
+  const PENALTY_REVEAL=2, PENALTY_PAUSE=3.5; // Spannung vor dem Schuss / weiterspielen
   const END_DWELL=1.5;
 
   /* ---------------- Poisson / Quoten ---------------- */
@@ -540,8 +524,9 @@
   function possibleGain(r,pick,stake){
     const odd=pickOdd(r.odds,pick);
     const bonus=(r.special==="underdog" && odd>=UNDERDOG_ODD)?UNDERDOG_BONUS:0;
-    return Math.min(MAX_GAIN,Math.round(stake*odd)+bonus);
+    return Math.min(MAX_GAIN,Math.round(stake*odd)*(r.special==="double"?2:1)+bonus);
   }
+  const possibleLoss=(r,stake)=>stake*(r.special==="double"?2:1);
   function betWon(pick,f){
     const total=f.h+f.a;
     switch(pick){
@@ -554,17 +539,6 @@
     }
     return false;
   }
-  // Fällt dieses Tor gegen den Tipp?
-  function goalHurts(pick,ev){
-    switch(pick){
-      case "1": return ev.team==="away";  case "2": return ev.team==="home";
-      case "X": return ev.h!==ev.a;
-      case "U25": case "U35": case "BN": return true;
-      case "FH": return ev.first&&ev.team==="away"; case "FA": return ev.first&&ev.team==="home";
-    }
-    return false;
-  }
-
   /* ---------------- Paarungen ---------------- */
   function fixture(home,away,special){
     return {home,away,odds:oddsFor(home,away),seed:newSeed(),special:special||null};
@@ -609,14 +583,13 @@
     const startM=(live?live.minute:0)*REGULAR_MIN_SECONDS, endM=REGULAR_SECONDS+stoppage*STOPPAGE_MIN_SECONDS;
     const left=live?(90-live.minute)/90:1;
     const lh=r.home.lambda*HOME_ADVANTAGE*left, la=r.away.lambda*left;
-    const penShare=r.special==="penalties"?PENALTY_SHARE_SPECIAL:PENALTY_SHARE;
 
     // Schlüsselszenen auslosen. Tore folgen genau der Verteilung, aus der die Quoten stammen.
     const keys=[];
     [["home",lh],["away",la]].forEach(([team,l])=>{
       const goals=poissonSample(l,rnd);
-      for(let i=0;i<goals;i++) keys.push({type:rnd()<penShare?"penaltyGoal":"goal",team});
-      const misses=poissonSample(l*penShare*(1-PENALTY_CONVERSION)/PENALTY_CONVERSION,rnd);
+      for(let i=0;i<goals;i++) keys.push({type:rnd()<PENALTY_SHARE?"penaltyGoal":"goal",team});
+      const misses=poissonSample(l*PENALTY_SHARE*(1-PENALTY_CONVERSION)/PENALTY_CONVERSION,rnd);
       for(let i=0;i<misses;i++) keys.push({type:"penaltyMiss",team});
     });
     if(rnd()<RED_CHANCE*left) keys.push({type:"redcard",team:rnd()<0.5?"home":"away"});
@@ -630,13 +603,12 @@
     const E=1e-6; // sonst springt die Uhr in Pausen durch Rundungsfehler hin und her
     const minuteAt=m=>m<REGULAR_SECONDS-E ? Math.min(REGULAR_MINUTES,Math.floor(m/REGULAR_MIN_SECONDS+E)+1)
       : REGULAR_MINUTES+Math.min(stoppage,Math.floor((m-REGULAR_SECONDS)/STOPPAGE_MIN_SECONDS+E)+1);
-    const add=(t,m,type,team,extra)=>events.push(Object.assign({i:events.length,t,type,team:team||null,minute:minuteAt(m),h,a,rnd:rnd(),x:rnd(),y:rnd()},extra));
+    const add=(t,m,type,team)=>events.push({t,type,team:team||null,minute:minuteAt(m),h,a,x:rnd(),y:rnd()});
     const pause=(m,d)=>{ pauses.push([m+offset,d]); offset+=d; };
-    const goal=(t,m,team,pen)=>{
+    const goal=(t,m,team)=>{
       if(team==="home") h++; else a++;
-      const isFirst=!live && first===null;
       if(first===null) first=team;
-      add(t,m,"goal",team,{first:isFirst,pen:!!pen});
+      add(t,m,"goal",team);
     };
 
     add(0,startM,"kickoff");
@@ -662,10 +634,8 @@
       else if(k.type==="redcard"){ red=true; add(t,m,"redcard",k.team); pause(m,RED_PAUSE); }
       else {
         add(t,m,"penalty",k.team);
-        const pen=events[events.length-1].i;
         pause(m,PENALTY_PAUSE);
-        if(k.type==="penaltyGoal") goal(t+PENALTY_REVEAL,m,k.team,true); else add(t+PENALTY_REVEAL,m,"penaltyMiss",k.team);
-        events[events.length-1].blitz=pen;
+        if(k.type==="penaltyGoal") goal(t+PENALTY_REVEAL,m,k.team); else add(t+PENALTY_REVEAL,m,"penaltyMiss",k.team);
       }
     }
     const end=endM+offset;
@@ -678,57 +648,24 @@
     return {events,end,clockAt,final:{h,a,red,first}};
   }
 
-  /* ---------------- Trinkregeln: rein aus Raumdaten berechnet, auf jedem Gerät gleich ---------------- */
+  /* ---------------- Abrechnung nach dem Abpfiff: rein aus Raumdaten berechnet, auf jedem Gerät gleich ---------------- */
   const named=r=>Object.keys(r.players||{}).filter(pid=>r.players[pid]&&r.players[pid].name).sort();
   const bettors=r=>named(r).filter(pid=>PICKS[r.players[pid].pick]);
   const online=r=>named(r).filter(pid=>r.players[pid].online);
-  const evKey=i=>"e"+i;
-  // Wer darf nach einer Roten Karte jemanden bestimmen?
-  function redGiver(r,ev){ const b=bettors(r); return b.length?b[Math.floor(ev.rnd*b.length)]:null; }
   function lastBettor(r){
     const b=bettors(r); if(b.length<2) return null;
     return b.reduce((x,y)=>(r.players[y].betAt||0)>(r.players[x].betAt||0)?y:x);
   }
-  // Schlücke, die ein einzelnes Ereignis auslöst: {spielerId: anzahl}
-  function eventDrinks(r,tl,ev){
-    const out={}, add=(pid,n)=>{ if(n>0) out[pid]=(out[pid]||0)+n; };
-    const mult=r.special==="double"?2:1;
-    const half=tl.events.find(e=>e.type==="halftime");
-    const inPlay=pid=>!(r.players[pid].half==="out" && half && ev.i>half.i);
-    if(ev.type==="kickoff" && r.special==="last"){ const l=lastBettor(r); if(l) add(l,LAST_SIPS); }
-    if(ev.type==="goal") bettors(r).forEach(pid=>{ if(inPlay(pid) && goalHurts(r.players[pid].pick,ev)) add(pid,GOAL_SIPS*mult); });
-    if(ev.blitz!==undefined){
-      const tips=(r.blitz||{})[evKey(ev.blitz)]||{}, right=ev.type==="goal"?"goal":"miss";
-      named(r).forEach(pid=>{
-        const missed=!tips[pid] && !!PICKS[r.players[pid].pick]; // Zuschauer müssen nicht mittippen
-        if(missed || (tips[pid] && tips[pid]!==right)) add(pid,BLITZ_SIPS*mult);
-      });
-    }
-    if(ev.type==="redcard"){ const target=(r.red||{})[evKey(ev.i)]; if(target && r.players[target]) add(target,RED_SIPS*mult); }
-    if(ev.type==="halftime") bettors(r).forEach(pid=>{
-      const p=r.players[pid];
-      if(ev.h+ev.a===0) add(pid,GOAL_SIPS*mult);
-      if(p.half==="double") add(pid,DOUBLE_COST);
-      if(p.half==="out") add(pid,Math.ceil(clampStake(p.stake)/2));
-    });
-    return out;
-  }
-  function eventSum(r,tl,pid,upTo){
-    return tl.events.reduce((s,ev)=>ev.i<=upTo ? s+(eventDrinks(r,tl,ev)[pid]||0) : s,0);
-  }
   function settle(r,tl,pid){
-    const p=r.players[pid], res={events:eventSum(r,tl,pid,Infinity),lost:0,gifts:0,amount:0,stake:0,status:"none"};
+    const p=r.players[pid], res={last:0,lost:0,gifts:0,amount:0,stake:0,status:"none"};
+    if(r.special==="last" && lastBettor(r)===pid) res.last=LAST_SIPS;
     Object.values(r.gifts||{}).forEach(g=>{ res.gifts+=(g&&g[pid])||0; });
     if(PICKS[p.pick]){
-      const base=clampStake(p.stake), f=p.half==="double"?2:1;
-      res.stake=base*f;
-      if(p.half==="out") res.status="out";
-      else if(betWon(p.pick,tl.final)){
-        res.status="won";
-        res.amount=Math.min(MAX_GAIN,possibleGain(r,p.pick,base)*f);
-      } else { res.status="lost"; res.lost=base*f; }
+      res.stake=possibleLoss(r,clampStake(p.stake));
+      if(betWon(p.pick,tl.final)){ res.status="won"; res.amount=possibleGain(r,p.pick,clampStake(p.stake)); }
+      else { res.status="lost"; res.lost=res.stake; }
     }
-    const sum=res.events+res.lost+res.gifts;
+    const sum=res.last+res.lost+res.gifts;
     res.total=Math.min(MAX_ROUND,sum); res.waived=sum-res.total;
     return res;
   }
@@ -841,7 +778,7 @@
       const h=document.createElement("h2"); h.className="sec"; h.textContent=league; body.appendChild(h);
       const teams=drawTeams(6,league);
       for(let i=0;i<6;i+=2){
-        const special=Math.random()<0.2?pickFrom(["double","penalties"]):null;
+        const special=Math.random()<0.2?"double":null;
         const fx=fixture(teams[i],teams[i+1],special), s=SPECIALS[special];
         const row=document.createElement("div");
         row.className="matchrow";
@@ -993,7 +930,7 @@
     $("stakePlus").disabled=locked||stake>=MAX_STAKE;
     $("confirmBetBtn").disabled=locked||!selectedPick;
     $("payoutHint").innerHTML=selectedPick
-      ? `Bei Sieg: <b>${sips(possibleGain(room,selectedPick,stake))}</b> verteilen · bei Verlust: <b>${sips(stake)}</b> selbst trinken.`
+      ? `Bei Sieg: <b>${sips(possibleGain(room,selectedPick,stake))}</b> verteilen · bei Verlust: <b>${sips(possibleLoss(room,stake))}</b> selbst trinken.`
       : "Wähle einen Tipp aus, um den Gewinn zu sehen.";
   }
 
@@ -1061,7 +998,7 @@
       const p=r.players[pid], nm=esc(p.name)+(pid===uid?" (du)":"");
       if(!PICKS[p.pick]) return `<tr><td>${nm}</td><td colspan="3" style="color:var(--muted);">schaut zu</td></tr>`;
       if(r.special==="secret"&&pid!==uid) return `<tr><td>${nm}</td><td colspan="3">🤫 geheim</td></tr>`;
-      return `<tr><td>${nm}</td><td>${pickLabel(p.pick)}</td><td>${clampStake(p.stake)}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
+      return `<tr><td>${nm}</td><td>${pickLabel(p.pick)}</td><td>${possibleLoss(r,clampStake(p.stake))}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
     }).join("");
     const needMe=!!mine.pick && !mine.confirmedReveal;
     show("revealNextBtn",needMe); show("revealWait",!needMe);
@@ -1153,27 +1090,14 @@
       default: return `${SITUATION_LABELS[ev.type]} – ${t}`;
     }
   }
-  // "Anton, Lea: 1 Schluck · Tom: 2 Schlücke"
-  function drinksText(drinks){
-    const groups={};
-    Object.keys(drinks).forEach(pid=>{ (groups[drinks[pid]]=groups[drinks[pid]]||[]).push(pid===uid?"Du":room.players[pid].name); });
-    return Object.keys(groups).map(n=>`${groups[n].map(esc).join(", ")}: ${sips(+n)}`).join(" · ");
-  }
-  function redText(ev){
-    if((room.red||{})[evKey(ev.i)]) return "";
-    if(mode==="single") return `Bestimme jemanden, der ${sips(RED_SIPS*(room.special==="double"?2:1))} trinkt!`;
-    const g=redGiver(room,ev);
-    return !g?"":g===uid?"Du bestimmst, wer trinkt!":`${esc(room.players[g].name)} bestimmt, wer trinkt…`;
-  }
-
   /* ---------------- Spiel abspielen ---------------- */
-  let tl=null, tlKey=null, loopTimer=null, lastIdx=-1, dirty=true, actionKey=null, lastMyDrinks=0, lastGifts={}, giftDraft={}, giftKey=null;
+  let tl=null, tlKey=null, loopTimer=null, lastIdx=-1, dirty=true, lastGifts={}, giftDraft={}, giftKey=null;
 
   function ensureTimeline(){
     const key=room.seed+":"+room.round;
     if(tlKey!==key){
       tlKey=key; tl=buildTimeline(room);
-      lastIdx=-1; actionKey=null; lastMyDrinks=0; lastGifts={}; giftDraft={}; giftKey=null;
+      lastIdx=-1; lastGifts={}; giftDraft={}; giftKey=null;
       return true;
     }
     return false;
@@ -1190,7 +1114,7 @@
       });
       drawPitchBase();
       $("shapeLayer").innerHTML=""; $("sitOverlay").innerHTML=""; $("matchLog").innerHTML="";
-      $("actionBox").innerHTML=""; actionKey=null; lastIdx=-1;
+      lastIdx=-1;
       stopMatch(); loopTimer=setInterval(loop,200);
     }
     dirty=true; loop();
@@ -1205,7 +1129,7 @@
     if(t<0){
       $("kickoffOverlay").textContent=(room.live?"Live-Übertragung startet in ":"Anpfiff in ")+Math.ceil(-t);
       const s=tl.events[0]; $("mScore").textContent=`${s.h}:${s.a}`; $("clockText").textContent=formatMinute(s.minute);
-      if(dirty){ dirty=false; $("drinkBanner").style.display="none"; renderBetChip(-1); }
+      if(dirty){ dirty=false; renderBetChip(); }
       return;
     }
     let idx=lastIdx<0?0:lastIdx;
@@ -1220,68 +1144,19 @@
     // In der Halbzeit steht die Uhr auf 45', nicht schon auf 46'
     const cur=tl.events[lastIdx];
     $("clockText").textContent=formatMinute(cur.type==="halftime"?cur.minute:tl.clockAt(t));
-    if(dirty){ dirty=false; renderLog(); renderBetChip(lastIdx); }
-    renderAction(t);
+    if(dirty){ dirty=false; renderLog(); renderBetChip(); }
   }
 
   function renderLog(){
-    const shown=tl.events.slice(0,lastIdx+1);
-    let banner=null;
-    $("matchLog").innerHTML=shown.map(ev=>{
-      const d=eventDrinks(room,tl,ev), txt=drinksText(d), extra=ev.type==="redcard"?redText(ev):"";
-      if(txt||extra) banner={html:[txt&&"🍺 "+txt,extra&&"🟥 "+extra].filter(Boolean).join("<br>"), me:!!d[uid], t:ev.t};
-      return `<div class="entry${ev.team==="away"?" a":""}"><b>${formatMinute(ev.minute)}</b> — ${eventText(ev)}${txt?`<span class="eff">🍺 ${txt}</span>`:""}${extra?`<span class="eff">🟥 ${extra}</span>`:""}</div>`;
-    }).reverse().join("");
-    // Die letzte Trinkansage bleibt ein paar Sekunden groß stehen
-    const now=tl.events[lastIdx].t, visible=banner && now-banner.t<9;
-    show("drinkBanner",!!visible);
-    if(visible){ $("drinkBanner").innerHTML=banner.html; $("drinkBanner").classList.toggle("me",banner.me); }
-    const mine=eventSum(room,tl,uid,lastIdx);
-    if(mine>lastMyDrinks) buzz([80,50,80,50,200]);
-    lastMyDrinks=mine;
+    $("matchLog").innerHTML=tl.events.slice(0,lastIdx+1).map(ev=>
+      `<div class="entry${ev.team==="away"?" a":""}"><b>${formatMinute(ev.minute)}</b> — ${eventText(ev)}</div>`).reverse().join("");
   }
-  function renderBetChip(idx){
+  function renderBetChip(){
     const p=me();
-    if(!p.pick){ $("betChip").innerHTML="Du schaust diese Runde zu. Beim Elfmeter darfst du mittippen."; return; }
-    const st=clampStake(p.stake)*(p.half==="double"?2:1);
-    $("betChip").innerHTML=(p.half==="out"?"Ausgestiegen":`Dein Tipp: <b>${pickLabel(p.pick)}</b> · Einsatz <b>${st}</b>`)+` · getrunken: <b>${eventSum(room,tl,uid,idx)}</b>`;
+    $("betChip").innerHTML=p.pick?`Dein Tipp: <b>${pickLabel(p.pick)}</b> · Einsatz <b>${possibleLoss(room,clampStake(p.stake))}</b>`:"Du schaust diese Runde zu.";
   }
 
-  /* ---------------- Mitmachen: Elfmeter-Blitzwette, Halbzeit, Rote Karte ---------------- */
   const others=()=>online(room).filter(pid=>pid!==uid);
-  function renderAction(t){
-    const ev=tl.events[lastIdx], p=me();
-    let key="", html="", until=0;
-    const openRed=mode==="multi" && tl.events.find(e=>e.i<=lastIdx && e.type==="redcard" && redGiver(room,e)===uid && !(room.red||{})[evKey(e.i)]);
-    if(ev.type==="penalty" && t<ev.t+BLITZ_WINDOW){
-      const tip=((room.blitz||{})[evKey(ev.i)]||{})[uid]||"";
-      until=ev.t+BLITZ_WINDOW; key=`pen:${ev.i}:${tip}`;
-      html=`<div class="atitle">⚡ Blitzwette <span id="actionTime"></span></div>
-        <div class="asub">Trifft ${esc(teamName(ev.team))}? Falsch oder nicht getippt: ${sips(BLITZ_SIPS*(room.special==="double"?2:1))}.</div>
-        <div class="btns"><button data-act="blitz" data-ev="${ev.i}" data-v="goal" class="${tip==="goal"?"on":""}">⚽ Tor</button><button data-act="blitz" data-ev="${ev.i}" data-v="miss" class="${tip==="miss"?"on":""}">🧤 Kein Tor</button></div>`;
-    } else if(ev.type==="halftime" && p.pick && t<ev.t+HALFTIME_PAUSE-0.5){
-      until=ev.t+HALFTIME_PAUSE-0.5; key=`half:${p.half||""}`;
-      const base=clampStake(p.stake), gain=possibleGain(room,p.pick,base), dbl=Math.min(MAX_GAIN,gain*2);
-      html=p.half
-        ? `<div class="atitle">${p.half==="double"?"Einsatz verdoppelt! 🔥":"Du bist ausgestiegen. 🚪"}</div><div class="asub">Gleich geht es weiter. <span id="actionTime"></span></div>`
-        : `<div class="atitle">Halbzeit: Was machst du? <span id="actionTime"></span></div>
-          <div class="asub">Dein Tipp: ${pickLabel(p.pick)}. Ohne Auswahl läuft deine Wette normal weiter.</div>
-          <div class="btns">${dbl>gain?`<button data-act="half" data-v="double">🔥 Verdoppeln<br><small>${sips(DOUBLE_COST)} sofort, dann ${dbl} verteilen oder ${base*2} trinken</small></button>`:""}<button data-act="half" data-v="out">🚪 Aussteigen<br><small>${sips(Math.ceil(base/2))} sofort, Wette ist weg</small></button></div>`;
-    } else if(openRed && others().length){
-      key=`red:${openRed.i}:${others().map(pid=>pid+room.players[pid].name).join()}`;
-      html=`<div class="atitle">🟥 Du bestimmst!</div><div class="asub">Wer trinkt ${sips(RED_SIPS*(room.special==="double"?2:1))}?</div>
-        <div class="btns">${others().map(pid=>`<button data-act="red" data-ev="${openRed.i}" data-v="${esc(pid)}">${esc(room.players[pid].name)}</button>`).join("")}</div>`;
-    }
-    if(key!==actionKey){ actionKey=key; $("actionBox").innerHTML=html?`<div class="action">${html}</div>`:""; }
-    if(until && $("actionTime")) $("actionTime").textContent=Math.max(1,Math.ceil(until-t))+" s";
-  }
-  $("actionBox").addEventListener("click",e=>{
-    const b=e.target.closest("button[data-act]"); if(!b) return;
-    const {act,v,ev}=b.dataset, t=(serverNow()-room.state.matchStartAt)/1000;
-    if(act==="blitz"){ if(t<tl.events[ev].t+BLITZ_WINDOW) patch({[`blitz/${evKey(ev)}/${uid}`]:v}); }
-    else if(act==="half"){ if(!me().half) patch({[`players/${uid}/half`]:v}); }
-    else if(act==="red") patch({[`red/${evKey(ev)}`]:v});
-  });
 
   /* ---------------- Ergebnis: trinken und verteilen ---------------- */
   const draftSum=()=>Object.values(giftDraft).reduce((s,n)=>s+n,0);
@@ -1296,11 +1171,10 @@
     const box=$("outcomeBox");
     box.className="outcome "+(s.status==="won"?"win":"lose");
     box.textContent=s.status==="won"?`Gewonnen! Verteile ${sips(s.amount)}.`:
-      s.status==="lost"?`Verloren! Trinke ${sips(s.lost)}.`:
-      s.status==="out"?"Du bist zur Halbzeit ausgestiegen.":"Du hast diese Runde zugeschaut.";
+      s.status==="lost"?`Verloren! Trinke ${sips(s.lost)}.`:"Du hast diese Runde zugeschaut.";
 
     const gifts=r.gifts||{}, rows=[];
-    if(s.events) rows.push(["Während des Spiels",s.events]);
+    if(s.last) rows.push(["Als Letzter getippt",s.last]);
     if(s.lost) rows.push(["Wette verloren",s.lost]);
     Object.keys(gifts).forEach(from=>{
       const n=(gifts[from]||{})[uid]; if(!n) return;
@@ -1383,7 +1257,7 @@
     showScreen("s-leader");
     $("roundBody").innerHTML=named(r).map(pid=>{
       const p=r.players[pid], s=settle(r,tl,pid);
-      const how={won:"✅",lost:"❌",out:"🚪",none:""}[s.status];
+      const how={won:"✅",lost:"❌",none:""}[s.status];
       return {n:s.total,h:`<tr><td>${esc(p.name)}</td><td>${p.pick?`${how} ${pickLabel(p.pick)}`:"zugeschaut"}</td><td>${s.total}</td><td>${s.amount}</td></tr>`};
     }).sort((x,y)=>y.n-x.n).map(x=>x.h).join("");
 
@@ -1408,10 +1282,10 @@
   $("newRoundBtn").addEventListener("click",()=>{
     const r=room, round=(r.round||1)+1;
     const keys=Object.keys(SPECIALS).filter(k=>k!=="last"||online(r).length>1);
-    const upd=Object.assign({},drawMatch(rollSpecial(round,r.special,keys)),{round, state:{phase:"lobby"}, blitz:null, red:null, gifts:null});
+    const upd=Object.assign({},drawMatch(rollSpecial(round,r.special,keys)),{round, state:{phase:"lobby"}, gifts:null});
     Object.keys(r.players||{}).forEach(pid=>{
       if(!r.players[pid].online){ upd[`players/${pid}`]=null; return; } // kann mit dem Code jederzeit zurückkommen
-      ["pick","stake","betAt","half","confirmedReveal","confirmedResult"].forEach(k=>{ upd[`players/${pid}/${k}`]=null; });
+      ["pick","stake","betAt","confirmedReveal","confirmedResult"].forEach(k=>{ upd[`players/${pid}/${k}`]=null; });
     });
     patch(upd);
   });
