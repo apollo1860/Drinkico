@@ -174,6 +174,21 @@
   td .hon{display:inline-block;font-size:12px;font-weight:600;background:var(--cell);border-radius:3px;padding:1px 6px;margin:3px 4px 0 0;color:var(--ink);}
   td.l,th.l{text-align:left;}
 
+  /* ---- Tippfaktor ---- */
+  .fnote{font-size:13px;line-height:1.4;color:var(--ink-2);padding:0 var(--pad) 8px;margin:0;}
+  .fscale{position:relative;height:17px;margin:0 var(--pad);font-size:12px;color:var(--ink-2);}
+  .fscale span{position:absolute;transform:translateX(-50%);line-height:17px;}
+  .frow{padding:8px var(--pad) 10px;border-top:1px solid var(--line);}
+  .frow.mine{box-shadow:inset 4px 0 0 var(--red);background:#fdf1f2;}
+  .fh{display:flex;align-items:baseline;gap:10px;} .fh b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .fv{margin-left:auto;font:700 25px/1.1 var(--cond);}
+  .fbar{position:relative;height:8px;margin:5px 0 7px;background:#e6e8ec;border-radius:0 4px 4px 0;}
+  .fbar i{display:block;height:100%;background:#868d97;border-radius:0 4px 4px 0;} .fbar i.up{background:var(--win);}
+  .fbar::after{content:"";position:absolute;left:var(--one);top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--white);}
+  .ftips{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-2);} .ftips>span:first-child{white-space:nowrap;}
+  .chips{display:flex;gap:3px;overflow:hidden;} .chips em{font-style:normal;font-size:12px;line-height:18px;padding:0 4px;border-radius:3px;background:var(--cell);color:var(--ink-2);text-decoration:line-through;}
+  .chips em.hit{background:var(--win);color:#fff;font-weight:600;text-decoration:none;}
+
   /* ---- Übertragung ---- */
   .pitch-wrap{position:relative;overflow:hidden;line-height:0;background:var(--dark);}
   #pitchSvg{width:100%;height:auto;display:block;}
@@ -353,6 +368,7 @@
     <div class="outcome" id="outcomeBox"></div>
     <section class="sec" id="giftBox" style="display:none;"></section>
     <section class="sec" id="breakdown"></section>
+    <section class="sec" id="soloFactor" style="display:none;"></section>
     <div class="grow"></div>
     <div class="dock">
       <button class="btn" id="resultNextBtn">Weiter</button>
@@ -365,6 +381,7 @@
   <main class="screen" id="s-leader">
     <section class="sec"><h2 style="padding-top:16px;">Diese Runde</h2>
       <table><thead><tr><th>Spieler</th><th>Trinkt</th><th>Verteilt</th></tr></thead><tbody id="roundBody"></tbody></table></section>
+    <section class="sec" id="factorBox" style="display:none;"></section>
     <section class="sec"><h2>Euer Abend</h2>
       <table><thead><tr><th>Spieler</th><th>Getrunken</th><th>Verteilt</th></tr></thead><tbody id="eveningBody"></tbody></table></section>
     <section class="sec"><h2>Ewige Rangliste</h2>
@@ -2637,6 +2654,7 @@
     $("resultNextBtn").disabled=giving && draftSum()!==s.amount;
     show("resultNextBtn",!multi||(!done&&hasBet(r,uid)),"flex"); show("resultWait",multi&&(done||!hasBet(r,uid)));
     show("resultForceBtn",multi && (done||!hasBet(r,uid)) && amHost(),"flex");
+    renderSoloFactor();
     if(multi && allConfirmed("confirmedResult")) finishRound();
   }
   function renderGiftBox(on,amount){
@@ -2675,6 +2693,34 @@
   });
   $("resultForceBtn").addEventListener("click",finishRound);
 
+  /* ---------------- Tippfaktor ----------------
+     Summe der Quoten aller gewonnenen Tipps geteilt durch die Anzahl aller Tipps.
+     Wer genau so oft trifft, wie es die Quoten hergeben, landet bei 1,00. */
+  const LAST_TIPS=5;
+  function addTip(c,odd,won){ // last: jüngster Tipp zuletzt, "+2.40" getroffen, "-1.80" daneben
+    const last=String(c.last||"").split(" ").filter(Boolean).concat((won?"+":"-")+odd.toFixed(2)).slice(-LAST_TIPS).join(" ");
+    return {bets:(+c.bets||0)+1, wins:(+c.wins||0)+(won?1:0), oddSum:Math.round(((+c.oddSum||0)+(won?odd:0))*100)/100, last};
+  }
+  const tipFactor=c=>(+c.oddSum||0)/c.bets;
+  function factorHtml(list,title){ // list: [{name,mine,bets,wins,oddSum,last}]
+    const rows=list.filter(c=>+c.bets>0).sort((a,b)=>tipFactor(b)-tipFactor(a)||b.wins-a.wins||b.bets-a.bets||String(a.name).localeCompare(String(b.name)));
+    if(!rows.length) return "";
+    const max=Math.max(2,...rows.map(tipFactor)), one=100/max;
+    return `<h2>${title}</h2><p class="fnote">Quoten der gewonnenen Tipps geteilt durch alle Tipps. Über 1,00 heißt: besser als die Quoten.</p>
+      <div class="fscale" aria-hidden="true"><span style="left:${one}%;">1,00</span></div>`+rows.map(c=>{
+      const f=tipFactor(c), tips=String(c.last||"").split(" ").filter(x=>/^[+-]\d+\.\d\d$/.test(x));
+      return `<div class="frow${c.mine?" mine":""}"><div class="fh"><b>${esc(c.name)}</b><span class="fv">${fmtOdd(f)}</span></div>
+        <div class="fbar" style="--one:${one}%;"><i class="${f>=1?"up":""}" style="width:${100*f/max}%;"></i></div>
+        <div class="ftips"><span>${+c.wins} von ${+c.bets} gewonnen</span><span class="chips">${tips.map(x=>x[0]==="+"?`<em class="hit" aria-label="gewonnen zu ${fmtOdd(+x.slice(1))}">${fmtOdd(+x.slice(1))}</em>`:`<em aria-label="verloren zu ${fmtOdd(-x)}">${fmtOdd(-x)}</em>`).join("")}</span></div></div>`;
+    }).join("");
+  }
+  let soloTips={}, soloKey=null; // allein: zählt, solange die Seite offen ist
+  function renderSoloFactor(){
+    const on=mode==="single"&&hasBet(room,uid), key=on?room.seed+":"+room.round:null;
+    if(on&&key!==soloKey){ soloKey=key; const pick=me().pick; soloTips=addTip(soloTips,pickOdd(room,pick),betWon(room,pick,tl.final)); }
+    show("soloFactor",on); if(on) $("soloFactor").innerHTML=factorHtml([{...soloTips,name:"Deine Tipps",mine:false}],"Dein Tippfaktor");
+  }
+
   /* ---------------- Rangliste ---------------- */
   const sanitizeKey=name=>name.replace(/[.#$/\[\]]/g,"_");
   function finishRound(){
@@ -2686,7 +2732,8 @@
         if(!s.total && !s.amount && !s.stake) return;
         db.ref(`rooms/${roomCode}/stats/${pid}`).transaction(c=>{
           c=c||{drunk:0,given:0,staked:0};
-          return {name, drunk:c.drunk+s.total, given:c.given+s.amount, staked:c.staked+s.stake};
+          const next=Object.assign({},c,{name, drunk:c.drunk+s.total, given:c.given+s.amount, staked:c.staked+s.stake});
+          return s.status==="none"?next:Object.assign(next,addTip(c,pickOdd(r,r.players[pid].pick),s.status==="won"));
         });
         if(s.amount>0) db.ref(`leaderboard/${sanitizeKey(name)}`).transaction(cur=>({name, total:((cur&&cur.total)||0)+s.amount}));
       });
@@ -2705,6 +2752,8 @@
       return {n:s.total,h:`<tr><td>${esc(p.name)}<small${s.status==="won"?' class="won"':""}>${hasBet(r,pid)?`${pickLabel(r,p.pick)}, ${res}`:"hat zugeschaut"}</small></td><td>${s.total}</td><td>${s.amount}</td></tr>`};
     }).sort((x,y)=>y.n-x.n).map(x=>x.h).join("");
 
+    const board=factorHtml(Object.entries(r.stats||{}).filter(([,x])=>x&&x.name).map(([pid,x])=>({...x,mine:pid===uid})),"Tippfaktor");
+    show("factorBox",!!board); $("factorBox").innerHTML=board;
     const st=Object.values(r.stats||{}).filter(x=>x&&x.name).sort((x,y)=>y.drunk-x.drunk);
     const top=k=>{ const m=Math.max(0,...st.map(x=>x[k])); return m>0?m:-1; };
     const titles=[["drunk","Pechvogel"],["given","Spendabel"],["staked","Zocker"]].map(([k,l])=>[k,l,top(k)]);
