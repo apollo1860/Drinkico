@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#c40a1b">
 <title>Drinkico</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c40a1b'/%3E%3Cpath d='M9 7h7.5a9 9 0 0 1 0 18H9z' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23c40a1b'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22r%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23d3202c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a80715%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffcf3d%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f29c0c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22url(%23r)%22/%3E%3Cg transform=%22translate(256 262) scale(.95) translate(-256 -256)%22%3E%3Cg transform=%22translate(256 256) skewX(-11) translate(-256 -256)%22%3E%3Cpath fill=%22%23fff%22 d=%22M284 170H366V430H200Q128 430 128 358V288Q128 216 200 216H284Z%22/%3E%3Cpath fill=%22url(%23b)%22 d=%22M200 288A14 13 0 0 0 228 288A14 13 0 0 0 256 288A14 13 0 0 0 284 288V366H222Q200 366 200 344Z%22/%3E%3C/g%3E%3Ccircle cx=%22352%22 cy=%22102%22 r=%2246%22 fill=%22%23fff%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Drinkico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
@@ -99,6 +102,7 @@
   .odd-btn.selected .val{color:#fff;}
   .odds-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 var(--pad) 14px;}
   .brief{padding:13px var(--pad) 14px;} .brief p{margin:0;font-size:15px;line-height:1.42;color:var(--ink-2);} .brief p+p{margin-top:10px;} .brief b{display:block;font-weight:600;color:var(--ink);} .brief strong{font-weight:600;color:var(--ink);}
+  .roundline{padding:7px var(--pad);background:var(--dark);color:var(--on-dark);font-size:14px;text-align:center;border-bottom:1px solid var(--dark-2);} @media(max-width:359px){ .segment button{gap:0;font-size:13px;} .segment button .ic{display:none;} } .segment button:disabled{opacity:.38;text-decoration:line-through;}
   .odds-row.exact{grid-template-columns:repeat(4,minmax(0,1fr));} .odds-row.exact .odd-btn{padding:0 9px;}
   .odd-btn span{text-align:left;}
   .odds-row.three .odd-btn span{text-align:center;}
@@ -311,6 +315,7 @@
   <!-- WETTE ABGEBEN -->
   <main class="screen" id="s-lobby">
     <div class="segment" id="gamePick" style="display:none;"></div>
+    <div class="roundline" id="roundLine" style="display:none;"></div>
     <div class="event" id="eventHead"></div>
     <div class="special" id="lobbySpecial" style="display:none;"></div>
     <div style="height:8px;"></div>
@@ -838,14 +843,14 @@
     doener:{unit:["Gast","Gäste"], firstTitle:"Jacke des ersten Gasts", first:c=>`Erster Gast in ${c[0]}`, counted:2,
       visits:["Polizist","Hasenkostüm","Fuchs","Nichts davon"], says:["Die Streife hat auch Hunger.","Ein Hase. Um diese Uhrzeit. Ohne Worte.","Der Fuchs hat die Knoblauchsoße gerochen."],
       places:["Dönerwetter","Spießbürger","Scharf mit alles","Spieß um Spieß"],
-      clock:"3:12", see:"Der Eingang eines Dönerladens. Es zählt, wer durch die Tür reingeht. Wer nur vorbeiläuft oder draußen isst, zählt nicht.",
+      clock:"3:12", see:"Der Eingang eines Dönerladens. Es zählt, wer durch die Tür reingeht. Aber Vorsicht: Manche überlegen lange, kehren um oder gehen doch wieder.",
       busy:[[0.4,[["Nacht auf Mittwoch", "Mitten in der Woche ist um diese Zeit kaum jemand unterwegs."], ["Nacht auf Montag", "Morgen müssen alle früh raus, die Straßen sind leer."], ["Nacht auf Dienstag", "Es nieselt, und die Bars haben heute zu."]]],
         [0.5,[["Nacht auf Freitag", "Ein paar Leute kommen aus den Kneipen, wie immer donnerstags."], ["Nacht auf Samstag", "Übliches Wochenende, der Spieß dreht sich, die Leute kommen."], ["Nacht auf Donnerstag", "Die Spätschicht hat Feierabend und Hunger."]]],
         [0.6,[["Nacht auf Sonntag", "Die Disco nebenan hat gerade zugemacht, jetzt haben alle Hunger."], ["Nacht auf Donnerstag", "1-€-Shot-Aktion in der Bar gegenüber. Die Folgen stehen jetzt hier an."], ["Nacht auf Samstag", "Das Stadtfest ist vorbei, und der Döner kostet heute nur 4 €."]]]], start:"3 Uhr nachts. Wer hat noch Hunger?"},
     blitzer:{unit:["Blitzer-Foto","Blitzer-Fotos"], firstTitle:"Farbe des ersten Rasers", first:c=>`Erster Raser ${c[1]}`, counted:2,
       visits:["Polizei geblitzt","Traktor geblitzt","Kuh","Nichts davon"], says:["Geblitzt: die Polizei. Das wird peinlich.","Ein Traktor mit über 100? Respekt.","Eine Kuh! Sie hält sich ans Tempolimit."],
       places:["Starenkasten Günther","Bitte lächeln, B 299","Blitzdings am Ortsausgang","Landstraße Bleifuß"],
-      clock:"14:26", see:"Eine Landstraße mit Blitzer, erlaubt sind 100. Es zählt nur, wer schneller ist und geblitzt wird. Wer sich ans Limit hält, fährt einfach durch.",
+      clock:"14:26", see:"Eine Landstraße mit Blitzer, erlaubt sind 100. Es zählt nur, wer schneller ist und geblitzt wird. Manche bremsen auf den letzten Metern noch runter.",
       busy:[[0.3,[["Mittwoch", "Im Radio wurde vor dem Blitzer gewarnt, fast alle bremsen."], ["Sonntag", "Ausflugswetter, die meisten zuckeln gemütlich vorbei."], ["Dienstag", "Hinter der Kurve steht eine Streife, das spricht sich rum."]]],
         [0.4,[["Donnerstag", "Normaler Nachmittag, ein paar haben es immer eilig."], ["Samstag", "Wer hier wohnt, kennt den Blitzer. Der Rest nicht."], ["Montag", "Übliche Mischung aus Brav und Bleifuß."]]],
         [0.5,[["Freitag", "Alle wollen ins Wochenende, und zwar sofort."], ["Montag", "Der Blitzer steht erst seit heute hier, das weiß noch niemand."], ["Samstag", "In zehn Minuten ist Anpfiff, und alle sind spät dran."]]]], start:"Der Blitzer ist scharf."},
@@ -861,14 +866,14 @@
       sides:{title:"Wer ist in der Überzahl?",short:["Mehr Frauen","Mehr Männer"],long:["Mehr Frauen als Männer","Mehr Männer als Frauen"],even:"Gleich viele Frauen und Männer",tally:["Frauen","Männer"],result:(l,r)=>`davon ${l} ${l===1?"Frau":"Frauen"} und ${r} ${r===1?"Mann":"Männer"}`},
       visits:["Ladendiebstahl","Jemand im Pyjama","Wagen haut ab","Nichts davon"], says:["Alarm! Da hat jemand das Bezahlen vergessen.","Im Pyjama zum Einkaufen. Vorbildlich.","Da macht sich ein Einkaufswagen selbstständig!"],
       places:["Kaufrausch","Pfandtastisch","Prost & Preis","Korn & Kümmel"],
-      clock:"17:52", see:"Vorn am Supermarkt sind zwei Türen. Es zählt nur, wer aus dem Ausgang kommt. Wer beim Eingang reingeht, zählt nicht.",
+      clock:"17:52", see:"Vorn am Supermarkt sind zwei Türen. Es zählt nur, wer aus dem Ausgang rauskommt. Manche drehen in der Tür noch mal um, weil sie was vergessen haben.",
       busy:[[0.4,[["Mittwoch", "Mitten in der Woche ist abends wenig los."], ["Montag", "Alle haben am Samstag groß eingekauft, die Kühlschränke sind voll."], ["Dienstag", "Die Kartenzahlung streikt, an der Kasse geht es kaum voran."]]],
         [0.5,[["Donnerstag", "Normaler Feierabend, zwei Kassen sind offen."], ["Dienstag", "Die üblichen Einkäufe auf dem Heimweg."], ["Samstag", "Der große Ansturm war mittags, jetzt läuft es normal."]]],
         [0.6,[["Freitag", "Morgen ist Feiertag, alle kaufen ein, als käme der Weltuntergang."], ["Samstag", "Heute Abend ist Länderspiel, Bier und Chips gehen weg wie nichts."], ["Donnerstag", "Bier im Angebot für 9,99 €, das hat sich rumgesprochen."]]]], start:"Gleich geht die Tür auf."},
     wild:{unit:["Tier","Tiere"], firstTitle:"Welches Tier kommt zuerst?", firsts:BEASTS, first:c=>`${c[0]} zuerst`, counted:2,
       visits:["Einhorn","Bigfoot","Verirrter Wanderer","Nichts davon"], says:["Ein Einhorn! Wer hat was getrunken?","Bigfoot! Und wieder ist das Bild unscharf.","Da sucht jemand den Heimweg."],
       places:["Wildkamera Hinterholz 8","Lichtung Kräuterschnaps","Hirschtränke","Revier Waidmannsdurst"],
-      clock:"4:08", see:"Eine Wildkamera im Wald. Jedes Tier zählt, das über die Linie in der Mitte läuft. Menschen zählen nicht.",
+      clock:"4:08", see:"Eine Wildkamera im Wald. Jedes Tier zählt, das über die Linie in der Mitte läuft. Manche trauen sich nicht und drehen um. Menschen zählen nicht.",
       busy:[[0.4,[["Nacht auf Sonntag", "Im Nachbardorf ist Schützenfest, der Lärm hält viele Tiere fern."], ["Nacht auf Dienstag", "Hier war gerade erst jemand mit Hund, die Tiere sind vorsichtig."], ["Nacht auf Montag", "Es ist kalt, die meisten bleiben im Dickicht."]]],
         [0.5,[["Nacht auf Mittwoch", "Normale Nacht am Wildwechsel."], ["Nacht auf Freitag", "Es ist ruhig im Wald, ab und zu knackt es."], ["Nacht auf Donnerstag", "Die üblichen Verdächtigen drehen ihre Runde."]]],
         [0.6,[["Nacht auf Samstag", "Vollmond, da ist der halbe Wald auf den Beinen."], ["Nacht auf Montag", "Nach dem Grillfest liegen hier noch Reste. Das riecht man weit."], ["Nacht auf Donnerstag", "Jemand hat eine Kiste Äpfel stehen lassen. Buffet!"]]]], start:"Psst. Gleich kommt was."}
@@ -929,12 +934,85 @@
   const camOf=r=>CAMS[(r.cctv||{}).cam]||CAMS.crossing;
   const camUnits=(r,n)=>camOf(r).unit[n===1?0:1];
   function weighted(list,x){ let i=0; while(i<list.length-1 && (x-=list[i])>=0) i++; return i; }
+  /* Unentschlossene: stehen bleiben, vorbeilaufen und umkehren, doch wieder gehen. Wer am Ende zählt und wann,
+     steht vorher fest. Hier wird nur gespielt, deshalb ändern sich Quoten und Ergebnis nicht. */
+  const UP=Math.PI/2, OUT_X=-.95, DOOR=2, WALK=1.4;
+  const go=(x,z)=>({x,z}), wait=(sec,face,say)=>({sec,face,say}), MARK={mark:true};
+  function turnTo(a,b){ // kürzester Dreh; eine Kehrtwende geht immer über den Blick zum Laden
+    if(a===null) return b; let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+    if(Math.abs(d)>2.7&&Math.sin(a+d/2)<0) d-=Math.sign(d)*2*Math.PI; return a+d;
+  }
+  function makePath(x,z,ops,T,v){ // T = Moment der Entscheidung (MARK)
+    const k=[], waits=[]; let t=0, s=0, a=null, mark=null;
+    ops.forEach(o=>{
+      if(o.mark){ mark={t,s,a}; return; }
+      if(o.sec){ a=turnTo(a,o.face); k.push({t,x,z,s,a,vx:0,vz:0,v:0}); if(o.say) waits.push({a:t,b:t+o.sec,x,z,say:o.say}); t+=o.sec; return; }
+      const dx=o.x-x, dz=o.z-z, l=Math.hypot(dx,dz); a=turnTo(a,Math.atan2(dz,dx)); k.push({t,x,z,s,a,vx:dx/l*v,vz:dz/l*v,v}); t+=l/v; s+=l; x=o.x; z=o.z;
+    });
+    const by=T-mark.t; k.forEach(q=>{ q.t+=by; q.s-=mark.s; }); waits.forEach(w=>{ w.a+=by; w.b+=by; });
+    return {k,waits,v,a0:mark.a};
+  }
+  function pathAt(P,t){ // über einen kurzen Moment gemittelt: runde Ecken, weiches Anhalten und Loslaufen
+    const at=u=>{ let i=0; while(i<P.k.length-1&&P.k[i+1].t<=u) i++; const q=P.k[i], d=u-q.t; return {x:q.x+q.vx*d,z:q.z+q.vz*d,s:q.s+q.v*d,a:q.a,v:q.v}; };
+    let x=0,z=0,s=0,a=0,v=0; for(let i=-4;i<=4;i++){ const p=at(t+i*.055); x+=p.x/9; z+=p.z/9; s+=p.s/9; v+=p.v/9; a+=at(t+i*.08).a/9; }
+    const turn=Math.abs(at(t+.32).a-at(t-.32).a), still=1-v/P.v;
+    return {x,z,ang:a+still*.32*Math.sin(t*2.3),dist:s+(a-P.a0)*.2,walk:Math.min(1,Math.max(v/P.v,Math.min(.4,turn*.25)))};
+  }
+  const THINK=["Hunger?","Hmm …","Noch einen?","Geld dabei?","Döner?","Eigentlich satt …"], SMELL=["Moment …","Oh, Döner!","Riecht gut …","Ach komm …"];
+  const LEAVE={doener:["Doch nicht.","Lieber Pizza.","Geld vergessen.","Diät!","Zu lange Schlange."],markt:["Milch vergessen!","Bier vergessen!","Pfandbon vergessen!","Doch noch Chips!"],wild:["Umgedreht.","Zu schüchtern.","Doch nicht."]};
+  const BOUNCER=["Hmm …","Ausweis?","Schuhe zeigen.","Moment mal.","Wer kennt dich?","Wie viel getrunken?"];
+  const laneOf=o=>-.35+(o.look*7%1)*1.95; // vom Bordstein bis dicht am Schaufenster, verrät nichts
+  function guestPath(kind,enter,d,lane,q,say,T){
+    const A=DOOR-d*1.1, E=DOOR+d*(1.5+q*.7), far=DOOR+d*40, near=[go(A-d*.6,lane),go(A,2.3),wait(1.4+q*.9,UP,say(THINK))], turn=wait(.9+q*.3,UP,say(SMELL));
+    if(kind==="pass") return makePath(DOOR-d*40,lane,[go(DOOR-d*.9,lane),MARK,go(far,lane)],T-(.9*Math.PI/2+3-lane-.9)/WALK,WALK); // läuft vorbei, bis zum Abzweig genau wie ein Gast
+    if(kind==="swerve") return makePath(DOOR-d*40,lane,[go(DOOR-d*.9,lane),MARK,go(DOOR-d*.35,Math.min(2.35,lane+.75)),go(DOOR+d*.35,Math.min(2.4,lane+.8)),go(DOOR+d*1.3,lane),go(far,lane)],T-(.9*Math.PI/2+3-lane-.9)/WALK,WALK); // zieht zur Tür und dann doch vorbei
+    const head={ponder:near,door:[go(DOOR-d*.8,lane),go(DOOR,2.3),wait(.85+q*.3,UP,say(THINK))],back:[go(E,.2),turn],again:[...near,go(DOOR+d*.5,1.2),go(E,.2),turn]}[kind];
+    const tail=enter?[...(kind==="back"||kind==="again"?[go(DOOR+d*.6,1.6)]:[]),...(kind==="door"?[]:[go(DOOR,2.3)]),go(DOOR,3),MARK,go(DOOR,6)]
+      :kind==="door"?[MARK,go(DOOR-d*1.1,1.4),go(DOOR-d*40,1)]:kind==="ponder"?[MARK,go(DOOR+d*.7,1.2),go(far,1)]:[go(DOOR+d*.8,2.1),wait(1+q*.5,UP,say(THINK)),MARK,go(DOOR+d*1.8,1.2),go(far,1)];
+    return makePath(DOOR-d*40,lane,[...head,...tail],T,WALK);
+  }
+  function exitPath(enter,q,say,T){ // Supermarkt: in der offenen Tür fällt jemandem etwas ein
+    const X=OUT_X+(enter?0:.25), head=[go(X,4.6),go(X,3.55),wait(.8+q*.5,-UP,say(["Hab ich alles?","Hmm …","Moment …","Wo ist der Bon?"]))];
+    return makePath(OUT_X+4.8,8.2,[...head,...(enter?[go(X,3),MARK,go(X,-3)]:[MARK,go(X+.35,4.7),go(OUT_X+4.8,8.2),go(OUT_X+9,11)])],T,1.3);
+  }
+  function stageMoods(cam,rnd,seen,free,slow,late){
+    const res={decoys:[],opens:[],talk:[]}, pick=l=>l[Math.floor(rnd()*l.length)], shop=cam==="doener"||cam==="markt", used=[];
+    const times=seen.map(o=>o.t), gap=t=>Math.min(9,...times.filter(x=>x<t-.01).map(x=>t-x));
+    if(shop){
+      const act=(o,enter)=>{
+        const kinds=cam==="markt"?["exit"]:enter?["ponder","door","back","again"]:["ponder","door","back"], first=Math.floor(rnd()*kinds.length), q=rnd();
+        for(let i=0;i<kinds.length;i++){ // passt die erste Idee nicht, weil dort schon jemand steht, die nächste
+          const P=cam==="markt"?exitPath(enter,q,pick,o.t):guestPath(kinds[(first+i)%kinds.length],enter,o.dir==="L"?1:-1,laneOf(o),q,pick,o.t);
+          const spots=P.waits.map((w,j)=>({a:w.a-.3,b:j===P.waits.length-1?o.t+(enter?.7:1.2):w.b+.3,x:w.x})); // Blase und Schild brauchen Platz
+          if(spots.some(w=>used.some(u=>w.a<u.b&&w.b>u.a&&Math.abs(w.x-u.x)<2))) continue;
+          used.push(...spots); o.path=P; o.ask=P.waits[P.waits.length-1].a;
+          P.waits.forEach(w=>{ if(cam==="markt"||Math.hypot(w.x-DOOR,w.z-2.7)<1.25) res.opens.push([w.a-.35,w.b+.45]); });
+          return true;
+        }
+        return false;
+      };
+      const fits=t=>cam==="doener"||gap(t)>2.4;
+      late.splice(1); late.forEach(o=>{ o.kind=null; act(o,true); }); // eine Person kommt Sekunden zu spät
+      seen.forEach(o=>{ if(o.t>4.4&&rnd()<(cam==="doener"?.55:.4)&&(cam==="doener"||o.kind===null)&&fits(o.t)) act(o,true); });
+      free.forEach(o=>{ if(res.decoys.length<4&&o.t>3.5&&rnd()<.8&&fits(o.t)&&act(o,false)){ o.nope=pick(LEAVE[cam]); res.decoys.push(o); } });
+    }
+    if(cam==="doener") free.filter(o=>!o.path).forEach(o=>{ // jeder freie Platz bekommt jemanden, der nur so tut oder vorbeiläuft
+      const fake=rnd()<.45; o.path=guestPath(fake?"swerve":"pass",false,o.dir==="L"?1:-1,laneOf(o),rnd(),pick,o.t); o.pass=true;
+      if(fake){ o.nope=pick(["Reingelegt!","Nur geguckt.","Doch nicht."]); o.ask=o.t-.7; } res.opens.push([o.t-1.3,o.t+.5]); res.decoys.push(o);
+    });
+    if(cam==="wild") free.forEach(o=>{ if(res.decoys.length<4&&o.t>3&&rnd()<.8){ o.nope=pick(LEAVE.wild); o.flee=true; res.decoys.push(o); } });
+    if(cam==="blitzer") seen.concat(slow).forEach(o=>{ if(o.kind===null&&o.t>3&&rnd()<(o.no?.3:.45)) o.from=o.kmh+26+Math.floor(rnd()*22); });
+    if(cam==="club") seen.forEach(o=>{ if(rnd()<.6) o.ask=pick(BOUNCER); });
+    const asks=cam==="markt"?["Raus oder nicht raus?","Tür auf, aber keiner kommt …"]:["Rein oder nicht rein?","Da überlegt noch jemand.","Na, wird das noch was?"];
+    if(shop) seen.concat(res.decoys).filter(o=>o.path&&!o.pass&&o.kind===null).sort((a,b)=>a.t-b.t).forEach(o=>res.talk.push({a:o.ask,t:o.t,ask:pick(asks),end:o.no?pick(["Doch! Das zählt.","Na also!"]):pick(["Doch nicht. Zählt nicht!","Fehlalarm!","Zu früh gefreut!"])}));
+    return res;
+  }
   function buildCctv(r){
     const rnd=mulberry32(r.seed), cam=r.cctv.cam, C=CAMS[cam], busy=C.busy[r.cctv.busy][0], queue={};
-    const seen=[], slow=[], firsts=firstsOf(C);
+    const seen=[], slow=[], free=[], firsts=firstsOf(C);
     CAM_SLOTS[cam].forEach((s,i)=>{
       const come=rnd()<busy||s.sure, jitter=(rnd()-0.5)*({crossing:0.4,blitzer:0.4,club:0.5}[cam]||0.9), color=weighted(firsts.map(c=>c[3]),rnd()), side=rnd()<0.5?"L":"R", look=rnd();
-      if(!come&&!s.door){ if(cam==="blitzer") slow.push({t:s.t+jitter,dir:s.dir,color,look,kind:null,kmh:78+Math.floor(look*22)}); return; }
+      if(!come&&!s.door){ if(cam==="blitzer") slow.push({t:s.t+jitter,dir:s.dir,color,look,kind:null,kmh:78+Math.floor(look*22)}); else if(!s.q) free.push({t:s.t+jitter,dir:s.dir==="?"?side:s.dir,color,look,kind:null,slot:i}); return; }
       const o={dir:s.door?(come?"L":"R"):s.dir==="?"?side:s.dir,color,look,kind:null,slot:i};
       if(s.q){ const k=queue[s.q]=(queue[s.q]===undefined?0:queue[s.q]+1); Object.assign(o,queueCar(k,s.q)); } else o.t=s.t+jitter;
       if(cam==="blitzer") o.kmh=104+Math.floor(look*look*84);
@@ -952,16 +1030,19 @@
     // Statisten: Passanten, die nicht reingehen, und ein Auto, das erst nach Ablauf der Zeit ankommt
     const extras=Array.from({length:4},(_,i)=>({t:3+i*7+rnd()*5,dir:rnd()<0.5?"L":"R",color:Math.floor(rnd()*5),look:rnd()}));
     const late=[["L",30.55],["R",31.05]].map(([dir,t])=>({dir,t:t+rnd()*0.4,color:Math.floor(rnd()*5),look:rnd(),show:rnd()<0.7,kmh:140})).filter(o=>o.show);
+    const mood=stageMoods(cam,mulberry32(r.seed^0x2f6e2b1),seen,free,slow,late);
     const count=d=>seen.filter(o=>o.dir===d).length, n=hits.length, first=seen[0];
     const final={n,left:count("L"),right:count("R"),color:first.color,special};
     const notes=[{t:0,text:C.start},{t:first.t+0.1,text:`${C.first(firsts[first.color])}!`}];
     if(special<3) notes.push({t:visit-0.9,text:C.says[special]});
     if(seen[4]) notes.push({t:Math.max(seen[4].t,14),text:"Zählen alle noch mit?"});
     notes.push({t:20,text:"Noch 10 Sekunden!"},{t:25.5,text:"Letzte Sekunden …"});
+    // Kommentar zu Unentschlossenen nur, wo gerade sonst nichts gesagt wird
+    mood.talk.forEach(m=>{ if(notes.every(x=>Math.abs(x.t-m.a)>1.7&&Math.abs(x.t-m.t)>1.7)) notes.push({t:m.a,text:m.ask},{t:m.t+0.15,text:m.end}); });
     notes.sort((a,b)=>a.t-b.t);
     const calm=notes.filter((x,i)=>!i||C.says.includes(x.text)||notes.every((y,j)=>j===i||!C.says.includes(y.text)||Math.abs(y.t-x.t)>2)); // Überraschungen nicht sofort überschreiben
     calm.push({t:CAM_SECONDS,text:`Schluss! ${n} ${camUnits(r,n)}.`});
-    return {end:CAM_SECONDS+1.5,seen,hits,slow,extras,late,visit,notes:calm,final};
+    return {end:CAM_SECONDS+1.5,seen,hits,slow,extras,late,visit,decoys:mood.decoys,opens:mood.opens,notes:calm,final};
   }
   function cctvWon(r,pick,f){
     const k=pick[0], n=+pick.slice(1);
@@ -994,7 +1075,18 @@
     if(game==="roulette") return base;
     return Object.assign(base,drawMatch(special));
   }
-  const nextGame=cur=>pickFrom(Object.keys(GAMES).filter(g=>g!==cur));
+  // Eine Spielrunde: jede Disziplin kommt höchstens MAX_PER_GAME-mal dran, danach geht es von vorn los
+  const MAX_PER_GAME=2, ROUND_LENGTH=MAX_PER_GAME*Object.keys(GAMES).length;
+  const timesPlayed=(played,g)=>+(played||{})[g]||0;
+  const roundPos=r=>Object.keys(GAMES).reduce((n,g)=>n+timesPlayed(r.played,g),0)+1;
+  function playedAfter(r){ // Stand nach der laufenden Wette, leer = neue Spielrunde
+    if(roundPos(r)>=ROUND_LENGTH) return null;
+    return Object.assign({},r.played,{[gameOf(r)]:timesPlayed(r.played,gameOf(r))+1});
+  }
+  function nextGame(cur,played){ // was am seltensten dran war, möglichst nicht zweimal nacheinander
+    const free=Object.keys(GAMES).filter(g=>timesPlayed(played,g)<MAX_PER_GAME), other=free.filter(g=>g!==cur), list=other.length?other:free, min=Math.min(...list.map(g=>timesPlayed(played,g)));
+    return pickFrom(list.filter(g=>timesPlayed(played,g)===min));
+  }
 
   function pickOdd(r,pick){
     const g=gameOf(r), o=r.odds||{};
@@ -1389,7 +1481,7 @@
   // Der Host kann die Disziplin tauschen, solange noch niemand getippt hat
   $("eventHead").addEventListener("click",e=>{ if(e.target.id==="camSwap") patch(drawRound("cctv",room.special)); });
   $("gamePick").addEventListener("click",e=>{
-    const b=e.target.closest("button"); if(!b||b.dataset.game===gameOf(room)) return;
+    const b=e.target.closest("button"); if(!b||b.disabled||b.dataset.game===gameOf(room)||timesPlayed(room.played,b.dataset.game)>=MAX_PER_GAME) return;
     patch(drawRound(b.dataset.game,room.special));
   });
 
@@ -1417,7 +1509,7 @@
     if(hasBet(r,uid)){ selectedPick=me().pick; stake=clampStake(me().stake); }
     updateBetForm();
     showScreen("s-lobby");
-    if(!multi){ ["gamePick","startRoundBtn","startHint"].forEach(id=>show(id,false)); return; }
+    if(!multi){ ["gamePick","roundLine","startRoundBtn","startHint"].forEach(id=>show(id,false)); return; }
 
     const host=hostId(r), on=online(r), ready=on.filter(pid=>hasBet(r,pid));
     $("lobbyPlist").innerHTML=named(r).map(pid=>{
@@ -1426,8 +1518,9 @@
     }).join("");
     $("readyCount").textContent=`${ready.length} von ${on.length} bereit`;
     if($("camSwap")) show("camSwap",host===uid && !named(r).some(pid=>hasBet(r,pid)));
-    show("gamePick",host===uid && !named(r).some(pid=>hasBet(r,pid)),"flex");
-    $("gamePick").innerHTML=Object.keys(GAMES).map(g=>`<button data-game="${g}" class="${g===gameOf(r)?"on":""}">${icon(GAMES[g].icon)}${GAMES[g].title}</button>`).join("");
+    show("roundLine",true); show("gamePick",host===uid && !named(r).some(pid=>hasBet(r,pid)),"flex");
+    $("roundLine").textContent=`Wette ${roundPos(r)} von ${ROUND_LENGTH}`;
+    $("gamePick").innerHTML=Object.keys(GAMES).map(g=>`<button data-game="${g}" class="${g===gameOf(r)?"on":""}"${timesPlayed(r.played,g)>=MAX_PER_GAME?` disabled title="Schon ${MAX_PER_GAME}-mal gespielt"`:""}>${icon(GAMES[g].icon)}${GAMES[g].title}</button>`).join("");
     // Nur der Host startet — so können Freunde in Ruhe beitreten.
     const open=on.length-ready.length;
     show("startRoundBtn",host===uid && ready.length>0,"flex");
@@ -1937,7 +2030,7 @@
     cow:{len:1.35,h:1.12,r:.66,neck:[.34,.06],nw:.4,head:.42,hw:.28,step:1.1,leg:.14,ear:.17,col:"#f3efe8",belly:"#efe9df",tail:"thin",patch:"#2a2421",bell:1,snout:"#e8a9a2",udder:1}
   };
   function drawBeast(o,t,S){ // o: x,z,dir,dist, walk 0..1, look (Kopf zur Kamera), eyes: Augen leuchten
-    const d=o.dir==="L"?1:-1, walk=o.walk===undefined?1:o.walk, ph=o.dist/S.step*Math.PI*2, hop=S.hop?walk*Math.max(0,Math.sin(ph))*.26:0;
+    const d=o.d||(o.dir==="L"?1:-1), walk=o.walk===undefined?1:o.walk, ph=o.dist/S.step*Math.PI*2, hop=S.hop?walk*Math.max(0,Math.sin(ph))*.26:0;
     const bob=hop+walk*Math.sin(ph*2)*.012*(S.h+.4)+(1-walk)*Math.sin(t*2.2)*.004, pitch=S.hop?walk*Math.cos(ph)*.16:0, y=S.h+bob, P=(f,h,s=0)=>[o.x+f*d,h+f*pitch,o.z+s], hl=S.len/2;
     shadow(o.x,o.z,hl+.22,S.r*.75,0,.45-hop); cx.lineCap="round"; cx.lineJoin="round";
     const col=S.col, dark=tint(S.col,.66), top=y-S.r*.12;
@@ -2118,11 +2211,11 @@
   function headlights(c){ const at=carFrame(c), a=at(4.8,0,0), b=at(8.4,0,0), r=Math.abs(Math.cos(c.ang))>.7; pool(a[0],a[2],r?3:1.5,r?1.1:3,"255,238,200",.3); pool(b[0],b[2],r?3.6:2,r?1.5:3.6,"255,238,200",.13); const e=at(-3,0,0); pool(e[0],e[2],1.5,.8,"255,30,20",c.brake?.3:.12); }
 
   const SKINS=["#eab792","#d59f78","#b57a52","#8a5a3b"], HAIRS=["#1c1410","#4a2d18","#b98a4a","#6b1f16","#2b2b30"], PANTS=["#27303f","#1d1f24","#4b4438","#39465c"];
-  const WALK=1.4, DOOR=2;
   function guestLook(o){ const n=Math.floor(o.look*997); return {coat:o.kind===1?"#f0a9c4":o.kind===0?"#1c2a4a":CAM_COLORS[o.color][2],pants:o.kind===1?"#f0a9c4":o.kind===0?"#16203a":PANTS[n%4],skin:SKINS[n%4],hair:o.kind===1?"#f0a9c4":HAIRS[n%5],hat:o.kind===1?null:o.kind===0?"#16203a":n%4===1?["#c23b2e","#2f6f62","#d9a520"][n%3]:null,shoes:o.kind===1?"#ffd9e6":n%2?"#e9e9e9":"#4a3222",h:.94+(n%13)/100,sway:n%3===0?1:.15,kind:o.kind,look:o.look}; }
   // Weg eines Gasts: Gehweg entlang, im Bogen durch die Tür, drinnen in die Schlange
   function guestAt(o,t){
-    const d=o.dir==="L"?1:-1, lane=.5+(o.look*7%1)*1.1, R=.9, curve=R*Math.PI/2, arc=curve+3-lane-R, s=WALK*(t-o.t)+arc; // s=arc: über die Schwelle
+    const d=o.dir==="L"?1:-1, lane=laneOf(o), R=.9, curve=R*Math.PI/2, arc=curve+3-lane-R, s=WALK*(t-o.t)+arc; // s=arc: über die Schwelle
+    if(o.path&&(t<o.t||!o.no)){ const p=pathAt(o.path,t); return {...p,dist:p.dist+arc}; }
     if(s<0) return {x:DOOR-d*(R-s),z:lane,ang:d>0?0:Math.PI,dist:s,walk:1};
     if(s<curve){ const w=s/R; return {x:DOOR-d*R*(1-Math.sin(w)),z:lane+R*(1-Math.cos(w)),ang:d>0?w:Math.PI-w,dist:s,walk:1}; }
     if(s<arc) return {x:DOOR,z:lane+R+s-curve,ang:Math.PI/2,dist:s,walk:1};
@@ -2146,12 +2239,21 @@
     face([[-4.6,1.02,5.9],[1,1.02,5.9],[1,1.02,6.35],[-4.6,1.02,6.35]],"#cfd4da"); wall(-4.6,0,1,1.02,5.9,"#8e959d"); wall(-4.4,.3,-.6,.95,5.88,"#e9f3f4");
     ["#5da23a","#c8322b","#f0eee4","#7a3f97","#e0a63a","#5da23a","#c8322b"].forEach((c,i)=>wall(-4.3+i*.53,.36,-3.86+i*.53,.66,5.87,c));
   }
+  function bubble(p,text,a){ // Gedankenblase über dem Kopf
+    if(a<=0) return; const s=spot(p.x,2,p.z); cx.save(); cx.globalAlpha=a; cx.font="700 20px 'Barlow Condensed',sans-serif"; const w=cx.measureText(text).width+18, x=Math.max(6,Math.min(W-w-6,s.x-w/2)), y=Math.max(66,s.y-52);
+    cx.fillStyle="rgba(255,255,255,.95)"; cx.beginPath(); cx.roundRect(x,y,w,27,9); cx.fill(); cx.beginPath(); cx.moveTo(s.x-6,y+26); cx.lineTo(s.x+6,y+26); cx.lineTo(s.x,y+34); cx.fill();
+    cx.fillStyle="#16181c"; cx.textAlign="left"; cx.textBaseline="alphabetic"; cx.fillText(text,x+9,y+20); cx.restore();
+  }
+  const thoughts=(place,t)=>place.forEach(({o,p})=>{ if(o.path) o.path.waits.forEach(w=>bubble(p,w.say,Math.min(easeIn((t-w.a)/.2),easeIn((w.b+.1-t)/.2)))); });
+  const doorOpen=t=>Math.max(0,...tl.opens.map(([a,b])=>Math.min(easeIn((t-a)/.45),easeIn((b-t)/.45))));
+  // Erkennungsrahmen: Wer reingeht und wer abdreht, sieht bis zur Entscheidung gleich aus
+  const doubt=(o,mark)=>!o.path?mark:o.pass&&!o.nope?{...mark,lead:-9}:{...mark,tag:o.pass?mark.tag:"UNSCHLÜSSIG",lead:o.t-o.ask,...(o.nope?{bad:true,nope:o.nope,hold:1.3}:{})};
   function frameDoener(t){
     paintInside(t);
-    const place=tl.seen.map(o=>({o,p:guestAt(o,t)})), body=({o,p})=>drawPerson({...guestLook(o),...p,rim:p.inside?0:.35},t), depth=p=>toView([p.x,0,p.z])[2];
+    const place=tl.seen.concat(tl.decoys,tl.late).map(o=>({o,p:guestAt(o,t)})), body=({o,p})=>drawPerson({...guestLook(o),...p,rim:p.inside?0:.35},t), depth=p=>toView([p.x,0,p.z])[2];
     place.filter(q=>q.p.inside).sort((a,b)=>depth(b.p)-depth(a.p)).forEach(body);
     // Scheiben: Schiebetür geht auf, wenn jemand kommt
-    const open=Math.max(0,...tl.seen.map(o=>Math.min(1,Math.max(0,Math.min((t-o.t+1.3)*2.2,(o.t+1.4-t)*2.2)))));
+    const open=Math.max(doorOpen(t),...tl.seen.map(o=>Math.min(1,Math.max(0,Math.min((t-o.t+1.3)*2.2,(o.t+1.4-t)*2.2)))));
     cx.save(); wall(1.25+1.42*open,.04,2.75,2.5,3.02,"rgba(170,205,220,.2)"); [1.25+1.42*open,2.7].forEach(x=>lineTo3([x+.03,.04,3.02],[x+.03,2.5,3.02],.06,"#3b4046")); 
     trace([[-4.5,.55,3],[1,.55,3],[1,2.6,3],[-4.5,2.6,3]]); cx.clip(); const a=spot(-3.6,2.6,3), b=spot(-1.4,.55,3); const r=cx.createLinearGradient(a.x,a.y,b.x,b.y); r.addColorStop(0,"rgba(200,225,255,.0)"); r.addColorStop(.48,"rgba(200,225,255,.12)"); r.addColorStop(.52,"rgba(200,225,255,.02)"); cx.fillStyle=r; cx.fillRect(0,0,W,H); cx.restore();
     cx.drawImage(camScene.front,0,0,W,H);
@@ -2159,16 +2261,16 @@
     // Neon: das Schild flackert ab und zu
     const buzzing=(t>6.2&&t<6.9)||(t>17.4&&t<17.8), on=buzzing?(Math.sin(t*90)>0?1:.25):.94+.06*Math.sin(t*31), nm=camOf(room).places[room.cctv.place].toUpperCase(), s=spot(-.95,3.3,2.58);
     cx.save(); cx.shadowColor=`rgba(255,70,50,${on})`; cx.shadowBlur=16*camScale; wallText(nm,-.75,3.28,2.58,.66,`rgba(255,${200*on|0},${170*on|0},${.35+.65*on})`,"italic 700 %px Barlow Condensed,sans-serif"); cx.restore(); glow(s.x,s.y,5*s.k,"255,60,40",.2*on);
-    const blink=Math.floor(t*1.4)%4; cx.save(); cx.shadowBlur=9*camScale; cx.shadowColor="#2bff88"; wallText(["OFFEN","OFFEN","SCHARF?","OFFEN"][blink],2,2.66,2.9,.23,"#7dffb4","700 %px Barlow Condensed,sans-serif"); cx.restore();
+    const blink=Math.floor((t+60)*1.4)%4; cx.save(); cx.shadowBlur=9*camScale; cx.shadowColor="#2bff88"; wallText(["OFFEN","OFFEN","SCHARF?","OFFEN"][blink],2,2.66,2.9,.23,"#7dffb4","700 %px Barlow Condensed,sans-serif"); cx.restore();
     // Draußen: Gäste, Passanten, jemand isst am Stehtisch
     const out=place.filter(q=>!q.p.inside&&Math.abs(q.p.x)<11).map(q=>({d:depth(q.p),draw:()=>body(q)}));
-    tl.extras.forEach(e=>{ const dir=e.dir==="L"?1:-1, x=DOOR+dir*WALK*(t-e.t), z=-.75+e.look*.7; if(Math.abs(x)<11) out.push({d:toView([x,0,z])[2],draw:()=>drawPerson({...guestLook({...e,kind:null}),x,z,ang:dir>0?0:Math.PI,dist:WALK*(t-e.t)+50,rim:.2},t)}); });
+    tl.extras.slice(0,1).forEach(e=>{ const dir=e.dir==="L"?1:-1, x=DOOR+dir*WALK*(t-e.t), z=-.75+e.look*.7; if(Math.abs(x)<11) out.push({d:toView([x,0,z])[2],draw:()=>drawPerson({...guestLook({...e,kind:null}),x,z,ang:dir>0?0:Math.PI,dist:WALK*(t-e.t)+50,rim:.2},t)}); });
     out.push({d:toView([-4,0,1.9])[2],draw:()=>{ drawPerson({x:-4.45,z:2.05,ang:.1,walk:0,dist:0,coat:"#4d6b4a",pants:"#2a2d33",skin:"#d59f78",hair:"#4a2d18",hold:-1,look:.2,sway:.6,rim:.3},t); shadow(-3.85,1.9,.35,.25,0,.4); lineTo3([-3.85,0,1.9],[-3.85,1.05,1.9],.07,"#6c7178"); const c=spot(-3.85,1.08,1.9); cx.fillStyle="#c7ccd2"; cx.beginPath(); cx.ellipse(c.x,c.y,.4*c.k,.15*c.k,0,0,7); cx.fill(); lineTo3([-3.75,1.1,1.85],[-3.75,1.32,1.85],.08,"#3a7d3f"); }});
     if(tl.final.special===2){ const dir=tl.extras[0].dir, d=1.9*(t-tl.visit), o={x:-.5+(dir==="L"?d:-d),z:-1.12,dir,dist:d+20}; if(Math.abs(o.x)<10) out.push({d:toView([o.x,0,o.z])[2],draw:()=>drawFox(o,t)}); }
-    out.sort((a,b)=>b.d-a.d).forEach(q=>q.draw());
+    out.sort((a,b)=>b.d-a.d).forEach(q=>q.draw()); thoughts(place,t);
     // Nieselregen im Licht
     cx.strokeStyle="rgba(200,215,235,.16)"; cx.lineWidth=.8; cx.beginPath(); for(let i=0;i<70;i++){ const x=(i*137.5+t*40)%W, y=(i*91.7+t*(520+i%5*60))%H; cx.moveTo(x,y); cx.lineTo(x-1.5,y+11); } cx.stroke();
-    return place.filter(q=>Math.abs(q.p.x-DOOR)<3.2||q.p.inside).map(({o,p})=>({no:o.no,at:o.t,pts:[[-.33,0],[.33,0],[-.33,1.85],[.33,1.85]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"PERSON",lead:.7,hold:.7}));
+    return place.filter(q=>Math.abs(q.p.x-DOOR)<3.2||q.p.inside).map(({o,p})=>doubt(o,{no:o.no,at:o.t,pts:[[-.33,0],[.33,0],[-.33,1.85],[.33,1.85]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"PERSON",lead:.7,hold:.7}));
   }
 
   /* ---- Kulissen: Landstraße, Club, Wald ---- */
@@ -2276,8 +2378,15 @@
 
   /* ---- Bewegung der neuen Szenen ---- */
   const kmhSpeed=k=>10+(k-70)*.075;
+  // Manche bremsen erst kurz vor dem Kasten: von o.from herunter auf o.kmh, mal reicht es, mal nicht
+  const BRAKE_END=.08, BRAKE_TIME=.72;
+  function racerS(o,t){
+    const u=o.t-t, B=kmhSpeed(o.kmh); if(!o.from||u<=BRAKE_END) return -B*u;
+    const A=kmhSpeed(o.from), w=Math.min(u-BRAKE_END,BRAKE_TIME); return -(B*(BRAKE_END+w)+(A-B)*w*w/(2*BRAKE_TIME)+A*(u-BRAKE_END-w));
+  }
+  const kmhNow=(o,t)=>o.from?Math.round(o.kmh+(o.from-o.kmh)*Math.max(0,Math.min(1,(o.t-t-BRAKE_END)/BRAKE_TIME))):o.kmh;
   function placeRacer(o,t){
-    const s=kmhSpeed(o.kmh)*(t-o.t), moto=o.kind===null&&o.look>.42&&o.look<.52, at=s-(moto?1:2.1), base={color:o.color,look:o.look,kind:o.kind,veh:moto?"moto":"car",no:o.no,t:o.t,roll:s,brake:0,o};
+    const s=racerS(o,t), moto=o.kind===null&&o.look>.42&&o.look<.52, at=s-(moto?1:2.1), base={color:o.color,look:o.look,kind:o.kind,veh:moto?"moto":"car",no:o.no,t:o.t,roll:s,brake:o.from&&o.t-t<BRAKE_TIME+BRAKE_END&&t<o.t+.15?1:0,o};
     return o.dir==="L"?{...base,x:at,z:-1.8,ang:0}:{...base,x:-at,z:1.8,ang:Math.PI};
   }
   const PLATES=["B-IER 13","PR-OST 1","KO-RN 40","SU-FF 90","HI-CKS 7","WE-IN 12","KA-TER 5","DU-RST 1"];
@@ -2286,8 +2395,9 @@
     [[60,34,1],[300,18,.7],[520,46,1.2]].forEach(([x,y,k],i)=>{ const q=(x+t*3*k)%(W+160)-80; cx.fillStyle="rgba(255,255,255,.5)"; [[0,0,22],[20,-7,17],[-20,3,15],[38,3,12]].forEach(([a,b,r])=>{ cx.beginPath(); cx.ellipse(q+a*k,y+b*k*.6,r*k,r*k*.5,0,0,7); cx.fill(); }); });
     [[-46,104,20,1.1],[34,110,23,.8]].forEach(([x,z,h,v])=>{ lineTo3([x,0,z],[x,h,z],.7,"#eef2f3"); for(let i=0;i<3;i++){ const a=t*v+i*2.094; lineTo3([x,h,z-1],[x+Math.cos(a)*9.5,h+Math.sin(a)*9.5,z-1],.55,"#f7fafa"); } });
     const list=[], marks=[];
-    tl.seen.concat(tl.slow,tl.late).forEach(o=>{ const c=placeRacer(o,t); const far=toView([c.x,0,c.z])[2]; if(Math.abs(c.x)>38||far<4) return; list.push({d:far,draw:()=>drawVehicle(c,t)});
-      if(!tl.late.includes(o)) marks.push({no:o.no,at:o.t,pts:vehBox(c),tag:`${o.kmh} km/h`,lead:.55,hold:o.no?.9:.35,plate:o.no?(o.kind===0?"110-PEIN":o.kind===1?"HOF-1 PS":PLATES[Math.floor(o.look*797)%PLATES.length]):null}); });
+    tl.seen.concat(tl.slow,tl.late).forEach(o=>{ const c=placeRacer(o,t); const far=toView([c.x,0,c.z])[2]; if(Math.abs(c.x)>38||far<4) return; list.push({d:far,draw:()=>{ drawVehicle(c,t); if(o.from) for(let i=0;i<9;i++){ // Reifenqualm beim Bremsen
+        const b=o.t-BRAKE_END-BRAKE_TIME+i*.09, u=(t-b)/.8; if(u<=0||u>=1||b>o.t) continue; const d=o.dir==="L"?1:-1, q=spot(d*(racerS(o,b)-3.4),.2+u*.5,(d>0?-1.8:1.8)+(i%2?.6:-.6)); const R=(.35+u*.7)*q.k, g=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,R); g.addColorStop(0,`rgba(240,240,238,${.6*(1-u)})`); g.addColorStop(1,"rgba(240,240,238,0)"); cx.fillStyle=g; cx.beginPath(); cx.arc(q.x,q.y,R,0,7); cx.fill(); } }});
+      if(!tl.late.includes(o)) marks.push({no:o.no,at:o.t,pts:vehBox(c),tag:`${kmhNow(o,t)} km/h`,lead:o.from?1.35:.55,hold:o.no?.9:o.from?1:.35,hot:!!o.from&&kmhNow(o,t)>100,bad:!o.no&&!!o.from,nope:`Puh, ${o.kmh} km/h!`,plate:o.no?(o.kind===0?"110-PEIN":o.kind===1?"HOF-1 PS":PLATES[Math.floor(o.look*797)%PLATES.length]):null}); });
     // Die Kuh trottet am Straßenrand entlang
     if(tl.final.special===2){ const dir=tl.extras[0].dir, d=1.15*(t-tl.visit), o={x:-.6+(dir==="L"?d:-d),z:-5.1,dir,dist:d+30}; if(Math.abs(o.x)<13) list.push({d:toView([o.x,0,o.z])[2],draw:()=>drawBeast(o,t,BEAST.cow)}); }
     list.sort((a,b)=>b.d-a.d).forEach(o=>o.draw());
@@ -2355,20 +2465,23 @@
     tl.extras.forEach((e,i)=>{ const p=queueAt(tl.seen.length+i,t); if(p.x>-9) list.push({d:depth(p),draw:()=>drawGuest({...e,kind:null},p,t)}); });
     if(tl.final.special===2){ const d=.85*(t-tl.visit), dir=tl.extras[0].dir==="L"?1:-1, x=-.6+dir*d, z=-.95; if(Math.abs(x)<9) list.push({d:toView([x,0,z])[2],draw:()=>{ const F=(f,y,w)=>[x+dir*f,y,z+w], frame=w=>{ lineTo3(F(.32,.95,w),F(.42,.1,w),.04,"#b7bdc6"); lineTo3(F(.42,.55,w),F(.78,.1,w),.04,"#b7bdc6"); lineTo3(F(.22,.95,w),F(.36,.95,w),.05,"#1c1e22"); [.42,.78].forEach(f=>{ const q=spot(...F(f,.08,w)); cx.fillStyle="#101114"; cx.beginPath(); cx.arc(q.x,q.y,.085*q.k,0,7); cx.fill(); }); }; frame(.22); lineTo3(F(.42,.55,-.2),F(.42,.55,.2),.2,"#8a5a2c"); drawPerson({x,z,ang:dir>0?0:Math.PI,dist:d+30,walk:.62,lean:.42,h:.9,coat:"#a889c9",pants:"#6d6577",shoes:"#4a3222",skin:"#eab792",hair:"#e8e8ee",look:.3,rim:.3},t); [-.2,.2].forEach(w=>lineTo3(F(.12,1.2,w),F(.28,.95,w),.1,"#a889c9")); frame(-.22); }}); }
     list.sort((a,b)=>b.d-a.d).forEach(q=>q.draw());
+    tl.seen.forEach(o=>{ if(o.ask) bubble({x:bx,z:bz},o.ask,Math.min(easeIn((t-o.t+1.35)/.2),easeIn((o.t-.1-t)/.2))); });
     return place.map(({o,p})=>({no:o.no,bad:o.dir==="R",nope:NOPES[Math.floor(o.look*611)%NOPES.length],at:o.t,pts:[[-.33,0],[.33,0],[-.33,1.85],[.33,1.85]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"PRÜFUNG",lead:.9,hold:1.1}));
   }
 
   const BEAST_V=[2.1,1.65,1.9,2.3,1.45];
   function beastAt(o,t){ // manche bleiben kurz vor der Linie stehen und schauen in die Kamera
-    const v=o.kind===0?2.4:o.kind===1?1.35:BEAST_V[o.color], shy=o.kind===null&&o.look>.55, wait=1.3, near=.75; let s=v*(t-o.t), walk=1, look=0;
+    const v=o.kind===0?2.4:o.kind===1?1.35:BEAST_V[o.color], shy=o.flee||o.kind===null&&o.look>.55, wait=1.2+(o.look*17%1)*.8, near=.75; let s=v*(t-o.t), walk=1, look=0;
     if(shy){ const a=o.t-near/v; if(t<a-wait){ s=-near-v*(a-wait-t); } else if(t<a){ s=-near; walk=0; } const u=(t-(a-wait))/wait; look=easeIn((u+.15)/.25)*easeIn((1.1-u)/.25); }
+    if(o.flee&&t>o.t-near/v-.2){ const u=t-(o.t-near/v)+.2, f=Math.max(0,u-.25), c=Math.cos(easeIn(u/.4)*Math.PI), D=o.dir==="L"?1:-1; // Kehrtwende und weg
+      return {x:D*(-near-.3-v*1.2*f),z:[.3,1.45,2.6,3.6][o.slot%4],dir:o.dir,d:D*(Math.abs(c)<.2?(c<0?-.2:.2):c),dist:40-near+v*1.2*f,walk:easeIn(f/.2),look:look*(1-easeIn(u/.3))}; }
     return {x:(o.dir==="L"?1:-1)*(s-.3),z:[.3,1.45,2.6,3.6][o.slot%4],dir:o.dir,dist:s+40,walk,look};
   }
   function frameWild(t){
     const list=[], marks=[];
-    tl.seen.forEach(o=>{ const p=beastAt(o,t); if(Math.abs(p.x)>11) return; const big=o.kind===1, S=o.kind===0?BEAST.unicorn:BEAST[o.color];
+    tl.seen.concat(tl.decoys).forEach(o=>{ const p=beastAt(o,t); if(Math.abs(p.x)>11) return; const big=o.kind===1, S=o.kind===0?BEAST.unicorn:BEAST[o.color];
       list.push({d:toView([p.x,0,p.z])[2],draw:()=>big?drawBigfoot(p,t):drawBeast({...p,eyes:true},t,S)});
-      const l=big?.5:S.len/2+S.neck[0]+S.head*.6, h=big?2.35:S.h+Math.max(.2,S.neck[1]+S.ear+.12); marks.push({no:o.no,at:o.t,pts:[[-l,0],[l,0],[-l,h],[l,h]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"BEWEGUNG",lead:.9,hold:.8}); });
+      const l=big?.5:S.len/2+S.neck[0]+S.head*.6, h=big?2.35:S.h+Math.max(.2,S.neck[1]+S.ear+.12); marks.push({no:o.no,at:o.t,pts:[[-l,0],[l,0],[-l,h],[l,h]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"BEWEGUNG",lead:.9,hold:.8,...(o.flee?{at:o.t-.2,lead:.7,bad:true,nope:o.nope}:{})}); });
     if(tl.final.special===2){ const dir=tl.extras[0].dir==="L"?1:-1, d=1.1*(t-tl.visit), x=dir*d, z=4.35; if(Math.abs(x)<10) list.push({d:toView([x,0,z])[2],draw:()=>{ const a=dir>0?0:Math.PI, h=spot(x+dir*.35,1.15,z), sw=Math.sin(t*1.3)*.5; drawPerson({x,z,ang:a,dist:d+30,coat:"#a9b3aa",pants:"#5b645d",skin:"#cfd6cc",hair:"#474f49",hat:"#7e8a80",shoes:"#2b302c",look:.4,sway:1.6},t); lineTo3([x+dir*.05,1.3,z-.2],[x+dir*.35,1.15,z-.1],.11,"#a9b3aa"); const e=spot(x+dir*3.4,.02,z-.8+sw); cx.save(); cx.globalCompositeOperation="lighter"; const g=cx.createLinearGradient(h.x,h.y,e.x,e.y); g.addColorStop(0,"rgba(235,255,235,.6)"); g.addColorStop(1,"rgba(235,255,235,.04)"); cx.fillStyle=g; cx.beginPath(); cx.moveTo(h.x,h.y); cx.lineTo(e.x,e.y-34); cx.lineTo(e.x,e.y+16); cx.fill(); cx.restore(); glow(h.x,h.y,.7*h.k,"240,255,240",.9); pool(x+dir*3.2,z-.8+sw,1.4,.7,"225,255,225",.35); }}); }
     list.sort((a,b)=>b.d-a.d).forEach(o=>o.draw());
     // Nebelschwaden, Motten, Farn direkt vor der Linse
@@ -2440,8 +2553,9 @@
     if(o.kind===1) return {...L,coat:"#a9cdea",stripes:"#ffffff",pants:"#a9cdea",hat:"#a9cdea",shoes:"#e58fb0",skirt:null};
     return L;
   }
-  const OUT_X=-.95, IN_X=2.3;
+  const IN_X=2.3;
   function shopperAt(o,t){ // aus dem Laden geradeaus, dann im Bogen über den Vorplatz; dir (Frau/Mann) ist unabhängig vom Weg
+    if(o.path&&(t<o.t||!o.no)){ const p=pathAt(o.path,t); return {...p,dist:p.dist+30,inside:p.z>3}; }
     const v=o.kind===0?2.9:o.kind===1?1.05:1.3, d=(o.look*13)%1<.5?1:-1, s=v*(t-o.t), run=.7+((o.look*29)%1)*2, R=.8, q=R*Math.PI/2, base={dist:s+30,walk:1,inside:s<0};
     if(s<run) return {...base,x:OUT_X+(s<-1.6?(-1.6-s)*.8:0),z:3-Math.max(s,-1.6-0)-(s<-1.6?(s+1.6)*.6:0),ang:s<-1.6?Math.atan2(-.6,-.8):-Math.PI/2};
     const w=Math.min(1,(s-run)/q)*Math.PI/2; if(s-run<q) return {...base,x:OUT_X+d*R*(1-Math.cos(w)),z:3-run-R*Math.sin(w),ang:Math.atan2(-Math.cos(w),d*Math.sin(w))};
@@ -2457,19 +2571,19 @@
     wall(-6,0,7,3,9,"#f4ead0"); face([[-6,0,3],[7,0,3],[7,0,9],[-6,0,9]],"#cfc8ba"); sideWall(.8,0,3,3,9,"#dcd2bb"); for(let x=-6;x<7;x+=.9) flat(x,3,x+.02,9,"rgba(0,0,0,.12)",.004);
     [[-5.4,-3.2],[-2.9,-.3],[1,3.4],[3.6,6]].forEach(([a,b],i)=>{ wall(a,0,b,2.1,8.6,"#7c6a52"); for(let r=0;r<4;r++) for(let x=a+.06;x<b-.15;x+=.2) wall(x,.1+r*.5,x+.15,.38+r*.5+((x*10|0)%3)*.04,8.55,["#c94b3c","#4f8f55","#dfae3b","#4d79ae","#efe9dd","#8d5aa8"][Math.abs(Math.floor(x*5)+r*2+i)%6]); });
     wall(-5.2,0,-2.1,.95,5.6,"#5d666d"); face([[-5.2,.95,5.6],[-2.1,.95,5.6],[-2.1,.95,6.3],[-5.2,.95,6.3]],"#2b3035"); drawPerson({x:-2.7,z:6.6,ang:-Math.PI/2,walk:0,dist:0,coat:"#17703c",pants:"#222",skin:"#d59f78",hair:"#5a3418",look:.3,long:2,h:.95},t);
-    const place=tl.seen.map(o=>({o,p:shopperAt(o,t),L:shopper(o,o.dir==="L"),item:o.color})).concat(tl.extras.map(e=>({o:e,p:entrantAt(e,t),L:shopper({...e,kind:null},e.color%2===0),item:null}))).filter(q=>Math.abs(q.p.x)<11&&q.p.z<8.2);
+    const place=tl.seen.concat(tl.decoys,tl.late).map(o=>({o,p:shopperAt(o,t),L:shopper(o,o.dir==="L"),item:o.color})).concat(tl.extras.map(e=>({o:e,p:entrantAt(e,t),L:shopper({...e,kind:null},e.color%2===0),item:null}))).filter(q=>Math.abs(q.p.x)<11&&q.p.z<8.2);
     const depth=p=>toView([p.x,0,p.z])[2], draw=q=>drawShopper(q,t);
     place.filter(q=>q.p.z>3).sort((a,b)=>depth(b.p)-depth(a.p)).forEach(draw);
     // Schiebetüren
     const near=(list,a,b)=>Math.max(0,...list.map(o=>Math.min(easeIn((t-o.t+1.1)/.45),easeIn((o.t+1.1-t)/.5)))), door=(a,b,open)=>{ const m=(a+b)/2, w=(b-a)/2; [[a-w*.86*open,m-w*.86*open],[m+w*.86*open,b+w*.86*open]].forEach(([p,q])=>{ const x0=Math.max(a,p), x1=Math.min(b,q); if(x1-x0<.03) return; wall(x0,.03,x1,2.4,3.02,"rgba(190,220,232,.3)"); [x0+.03,x1-.03].forEach(x=>lineTo3([x,.03,3.02],[x,2.4,3.02],.05,"#59626a")); }); };
-    door(-1.95,.05,near(tl.seen)); door(1.55,3.05,near(tl.extras));
+    door(-1.95,.05,Math.max(doorOpen(t),near(tl.seen))); door(1.55,3.05,near(tl.extras));
     cx.drawImage(camScene.front,0,0,W,H);
     // Alarm, wenn jemand mit Maske rausrennt
     if(tl.final.special===0&&t>tl.visit-.3&&t<tl.visit+3.2){ const on=Math.sin(t*(calmView?3:11))>0, s=spot(-.95,2.92,1.6); cx.fillStyle=on?"#ff4a35":"#7c1a12"; cx.beginPath(); cx.ellipse(s.x,s.y,.2*s.k,.13*s.k,0,0,7); cx.fill(); if(on){ const g=camLight.glow; camLight.glow=1; glow(s.x,s.y,2.8*s.k,"255,50,30",.7); camLight.glow=g; } }
     const list=place.filter(q=>q.p.z<=3).map(q=>({d:depth(q.p),draw:()=>draw(q)}));
     if(tl.final.special===2){ const dir=tl.extras[0].dir==="L"?1:-1, d=1.9*(t-tl.visit), x=-.4+dir*d; if(Math.abs(x)<10) list.push({d:toView([x,0,-1.35])[2],draw:()=>drawCart(x,-1.35,dir,true,Math.sin(t*17)*.02)}); }
-    list.sort((a,b)=>b.d-a.d).forEach(q=>q.draw());
-    return place.filter(q=>q.o.no).map(({o,p})=>({no:o.no,label:o.dir==="L"?"Frau":"Mann",at:o.t,pts:[[-.36,0],[.36,0],[-.36,1.85],[.36,1.85]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"PERSON",lead:.6,hold:1}));
+    list.sort((a,b)=>b.d-a.d).forEach(q=>q.draw()); thoughts(place,t);
+    return place.filter(q=>q.o.no||q.o.path).map(({o,p})=>doubt(o,{no:o.no,label:o.dir==="L"?"Frau":"Mann",at:o.t,pts:[[-.36,0],[.36,0],[-.36,1.85],[.36,1.85]].map(([x,y])=>spot(p.x+x,y,p.z)),tag:"PERSON",lead:.6,hold:1}));
   }
   function drawShopper({p,L,item},t){
     const c=Math.cos(p.ang), s=Math.sin(p.ang), at=(x,y,z)=>[p.x+x*c-z*s,y*L.h,p.z+x*s+z*c], dx=eye.x-p.x, dz=eye.z-p.z, v={x:dx*c+dz*s,z:-dx*s+dz*c}, carry=item!==null, behind=v.x<0&&Math.abs(v.z)<-v.x*1.2;
@@ -2510,7 +2624,7 @@
       const xs=m.pts.map(p=>p.x), ys=m.pts.map(p=>p.y), x0=Math.min(...xs)-3, x1=Math.max(...xs)+3, y0=Math.min(...ys)-3, y1=Math.max(...ys)+3, on=t>=m.at&&(m.no||m.bad), l=Math.min(12,(x1-x0)/4), c=on?(m.bad?"#ff5a4d":"#4df08d"):"rgba(255,255,255,.85)";
       cx.strokeStyle=c; cx.lineWidth=on?2.2:1.4; cx.beginPath(); [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]].forEach(([x,y,a,b])=>{ cx.moveTo(x+a*l,y); cx.lineTo(x,y); cx.lineTo(x,y+b*l); }); cx.stroke();
       const text=on?(m.bad?m.nope:m.no+(m.label?" "+m.label:"")):m.tag; cx.font=`700 ${on?21:m.tag.includes("km/h")?17:12}px 'Barlow Condensed',sans-serif`; cx.textAlign="left"; cx.textBaseline="alphabetic"; const w=cx.measureText(text).width, h=on?22:m.tag.includes("km/h")?18:14, ty=Math.max(h+2,y0-3);
-      cx.fillStyle=on?(m.bad?"#c5221b":"#1c9a51"):"rgba(0,0,0,.6)"; cx.fillRect(x0-1,ty-h,w+9,h); cx.fillStyle="#fff"; cx.fillText(text,x0+3.5,ty-(on?4:3));
+      cx.fillStyle=on?(m.bad?"#c5221b":"#1c9a51"):m.hot?"#c5221b":"rgba(0,0,0,.6)"; cx.fillRect(x0-1,ty-h,w+9,h); cx.fillStyle="#fff"; cx.fillText(text,x0+3.5,ty-(on?4:3));
       if(on&&m.plate){ // Beweisfoto: Tempo und Kennzeichen
         const bx=x0+w+12; cx.font="700 21px 'Barlow Condensed',sans-serif"; const a=cx.measureText(m.tag).width; cx.fillStyle="#c5221b"; cx.fillRect(bx,ty-22,a+9,22); cx.fillStyle="#fff"; cx.fillText(m.tag,bx+4.5,ty-4);
         const pw=cx.measureText(m.plate).width+19; cx.fillStyle="#fff"; cx.fillRect(bx+a+13,ty-22,pw,22); cx.fillStyle="#1d4fb5"; cx.fillRect(bx+a+13,ty-22,7,22); cx.fillStyle="#111"; cx.fillText(m.plate,bx+a+25,ty-4);
@@ -2525,7 +2639,7 @@
     label(`${S.cam}  ${camOf(room).places[room.cctv.place]}`,18,33,23,"left");
     label(`${S.clock}${String(Math.floor(Math.max(0,t))).padStart(2,"0")}`,18,58,20,"left","rgba(242,244,245,.8)");
     label("REC",W-18,33,23,"right"); if(!over&&Math.floor(now*1.6)%2===0){ cx.fillStyle="#ff3b30"; cx.beginPath(); cx.arc(W-66,25,7,0,7); cx.fill(); }
-    const n=tl.hits.filter(o=>o.t<=t).length, left=Math.ceil(CAM_SECONDS-t), pop=1+.22*Math.max(0,hit)**2;
+    const n=tl.hits.filter(o=>o.t<=t).length, left=Math.min(CAM_SECONDS,Math.ceil(CAM_SECONDS-t)), pop=1+.22*Math.max(0,hit)**2;
     cx.fillStyle="rgba(8,10,13,.66)"; cx.beginPath(); cx.roundRect(W-112,H-92,96,76,6); cx.fill();
     cx.save(); cx.translate(W-64,H-31); cx.scale(pop,pop); cx.font="700 62px 'Barlow Condensed',sans-serif"; cx.textAlign="center"; cx.fillStyle=hit>0?"#6dffa8":"#fff"; cx.fillText(n,0,0); cx.restore();
     if(!over){ cx.fillStyle="rgba(255,255,255,.25)"; cx.fillRect(18,H-24,W-150,4); cx.fillStyle=left<=5?"#ff4b40":"#fff"; cx.fillRect(18,H-24,(W-150)*Math.max(0,t)/CAM_SECONDS,4); label(`noch ${left} s`,18,H-33,21,"left",left<=5?"#ff7a70":"#f2f4f5"); }
@@ -2665,8 +2779,8 @@
     Object.keys(gifts).forEach(from=>{
       const n=(gifts[from]||{})[uid]; if(!n) return;
       const nm=(r.players[from]||{}).name||"?";
-      rows.push([`Von ${esc(nm)}`,n]);
-      if(!lastGifts[from]){ toast(`${nm} schenkt dir ${sips(n)}`); buzz([100,60,100,60,300]); }
+      rows.push([from===uid?"Von dir selbst":`Von ${esc(nm)}`,n]);
+      if(from!==uid&&!lastGifts[from]){ toast(`${nm} schenkt dir ${sips(n)}`); buzz([100,60,100,60,300]); }
       lastGifts[from]=n;
     });
     if(s.waived) rows.push([`Obergrenze (${MAX_ROUND} pro Runde)`,"−"+s.waived]);
@@ -2689,16 +2803,16 @@
   function renderGiftBox(on,amount){
     show("giftBox",on);
     if(!on){ giftKey=null; $("giftBox").innerHTML=""; return; }
-    const ids=[...new Set([...others(),...Object.keys(giftDraft)])].filter(pid=>room.players[pid]).sort();
+    const ids=[...new Set([...others(),...Object.keys(giftDraft)])].filter(pid=>room.players[pid]&&pid!==uid).sort().concat(uid), label=pid=>pid===uid?"Du selbst":esc(room.players[pid].name);
     Object.keys(giftDraft).forEach(pid=>{ if(!room.players[pid]) delete giftDraft[pid]; });
     const left=amount-draftSum(), key=JSON.stringify([ids.map(pid=>[pid,room.players[pid].name]),giftDraft,amount]);
     if(key===giftKey) return;
     giftKey=key;
     $("giftBox").innerHTML=`<h2>Wer soll trinken?<span class="left${left>0?"":" ok"}">${left>0?`noch ${left}`:"alles verteilt"}</span></h2>`+ids.map(pid=>
-      `<div class="giftrow"><span class="gn">${esc(room.players[pid].name)}</span><div class="stepper">
-        <button class="stepbtn" data-pid="${esc(pid)}" data-d="-1" ${giftDraft[pid]?"":"disabled"} aria-label="Weniger für ${esc(room.players[pid].name)}">${icon("i-minus")}</button><b>${giftDraft[pid]||0}</b>
-        <button class="stepbtn" data-pid="${esc(pid)}" data-d="1" ${left>0?"":"disabled"} aria-label="Mehr für ${esc(room.players[pid].name)}">${icon("i-plus")}</button></div></div>`).join("")+
-      (left>0?`<button class="textbtn" data-even="1">Rest gleichmäßig verteilen</button>`:"");
+      `<div class="giftrow"><span class="gn">${label(pid)}</span><div class="stepper">
+        <button class="stepbtn" data-pid="${esc(pid)}" data-d="-1" ${giftDraft[pid]?"":"disabled"} aria-label="Weniger für ${label(pid)}">${icon("i-minus")}</button><b>${giftDraft[pid]||0}</b>
+        <button class="stepbtn" data-pid="${esc(pid)}" data-d="1" ${left>0?"":"disabled"} aria-label="Mehr für ${label(pid)}">${icon("i-plus")}</button></div></div>`).join("")+
+      (left>0?`<button class="textbtn" data-even="1">Rest an die anderen verteilen</button>`:"");
   }
   $("giftBox").addEventListener("click",e=>{
     const b=e.target.closest("button"); if(!b) return;
@@ -2789,7 +2903,7 @@
     $("eveningBody").innerHTML=st.map(x=>`<tr><td>${esc(x.name)}<div>${titles.filter(([k,,m])=>x[k]===m).map(([,l])=>`<span class="hon">${l}</span>`).join("")}</div></td><td>${+x.drunk}</td><td>${+x.given}</td></tr>`).join("");
 
     const host=amHost();
-    show("newRoundBtn",host,"flex"); show("leaderWait",!host);
+    $("newRoundBtn").textContent=roundPos(r)>=ROUND_LENGTH?"Neue Spielrunde":"Nächste Runde"; show("newRoundBtn",host,"flex"); show("leaderWait",!host);
     if(!boardRef){
       boardRef=db.ref("leaderboard").orderByChild("total").limitToLast(15);
       boardRef.on("value",snap=>{
@@ -2802,9 +2916,9 @@
   }
 
   $("newRoundBtn").addEventListener("click",()=>{
-    const r=room, round=(r.round||1)+1;
+    const r=room, round=(r.round||1)+1, played=playedAfter(r);
     const keys=Object.keys(SPECIALS).filter(k=>k!=="last"||online(r).length>1);
-    const upd=Object.assign({},drawRound(nextGame(gameOf(r)),rollSpecial(round,r.special,keys)),{round, state:{phase:"lobby"}, gifts:null});
+    const upd=Object.assign({},drawRound(nextGame(gameOf(r),played),rollSpecial(round,r.special,keys)),{round, played, state:{phase:"lobby"}, gifts:null});
     Object.keys(r.players||{}).forEach(pid=>{
       if(!r.players[pid].online){ upd[`players/${pid}`]=null; return; } // kann mit dem Code jederzeit zurückkommen
       ["pick","stake","betAt","confirmedReveal","confirmedResult"].forEach(k=>{ upd[`players/${pid}/${k}`]=null; });
