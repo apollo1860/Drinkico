@@ -16,7 +16,7 @@
     --red:#c40a1b; --red-dark:#9c0614;
     --ink:#1a1c20; --ink-2:#5d636c; --line:#e2e4e8; --bg:#eceef1; --white:#fff; --cell:#f2f3f5;
     --dark:#1c1f24; --dark-2:#2a2e35; --on-dark:#a9b0ba; --win:#0a7a3d;
-    --home-color:#c40a1b; --away-color:#2563eb;
+    --home-color:#c40a1b; --away-color:#2563eb; --home-ink:#fff; --away-ink:#fff;
     --pad:16px; --cond:'Barlow Condensed','Arial Narrow',sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -180,9 +180,8 @@
   .lower.hot b{color:#ffd23d;}
   .lower.in{animation:slide .22s ease-out;}
   @keyframes slide{from{transform:translateX(-14px);opacity:0;}}
-  .goalcard{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:var(--home-color);line-height:1.1;animation:wipe .32s cubic-bezier(.2,.8,.2,1);text-shadow:0 1px 3px rgba(0,0,0,.45);}
-  .goalcard.away{background:var(--away-color);}
-  .goalcard::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.22);}
+  .goalcard{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--home-ink);background:var(--home-color);line-height:1.1;animation:wipe .32s cubic-bezier(.2,.8,.2,1);}
+  .goalcard.away{background:var(--away-color);color:var(--away-ink);}
   .goalcard b,.goalcard span{position:relative;}
   .goalcard b{font:italic 700 96px/.95 var(--cond);} .goalcard span{font-size:19px;font-weight:600;margin-top:8px;}
   @keyframes wipe{from{clip-path:inset(0 100% 0 0);}to{clip-path:inset(0);}}
@@ -402,11 +401,10 @@
   const UNDERDOG_BONUS=5, UNDERDOG_ODD=3;
   const PENALTY_CONVERSION=0.6;             // Anteil verwandelter Elfmeter
   const PENALTY_SHARE=0.18;                 // Anteil der Tore, die per Elfmeter fallen
-  const RED_CHANCE=0.3;                     // Chance auf eine Rote Karte pro Spiel
+  const RED_CHANCE=0.18;                    // Chance auf einen Platzverweis (2024/25: 62 in 306 Bundesligaspielen)
   const SPECIAL_CHANCE=0.45;                // nie zwei Sonderrunden nacheinander, daher real ca. jede dritte
 
   const SPECIALS={
-    double:   {title:"Doppelte Runde",text:`Gewinn und Verlust zählen doppelt (höchstens ${MAX_GAIN} Schlücke).`},
     underdog: {title:"Außenseiter-Runde",text:`Gewonnene Wetten ab Quote ${UNDERDOG_ODD},00 bringen ${UNDERDOG_BONUS} Schlücke extra zum Verteilen.`},
     secret:   {title:"Geheime Wetten",text:"Vor dem Start sieht niemand die Tipps der anderen."},
     last:     {title:"Der Letzte trinkt",text:`Wer als Letzter seine Wette bestätigt, trinkt ${LAST_SIPS} Schlücke.`}
@@ -429,60 +427,72 @@
   const newSeed=()=>Math.floor(Math.random()*2147483647);
   const pickFrom=arr=>arr[Math.floor(Math.random()*arr.length)];
 
-  /* ---------------- Teams (lambda = erwartete Tore pro Spiel) ---------------- */
+  /* ---------------- Teams ----------------
+     elo   Spielstärke. Bundesliga aus echten Wettquoten (Saison 2026/27) abgeleitet, Europapokal nach ClubElo,
+           Länder nach World Football Elo. Ein Unterschied von 100 Punkten sind etwa 0,6 Tore.
+     club  Vereinsfarben für Toranzeige und Einblendungen
+     kit   Heimtrikot 2026/27: Grundfarbe, Ärmel, Muster, Musterfarbe, Kragen
+     alt   Auswärtstrikot: Grundfarbe, Kragen */
   const LEAGUES = {
-    "Bundesliga":[
-      {name:"FC Bayern München",       lambda:2.55, colors:["#dc052d","#0066b2"]},
-      {name:"Bayer 04 Leverkusen",     lambda:2.00, colors:["#e2001a","#000000"]},
-      {name:"Borussia Dortmund",       lambda:1.95, colors:["#fde100","#000000"]},
-      {name:"VfB Stuttgart",           lambda:1.90, colors:["#e2231a","#ffffff"]},
-      {name:"RB Leipzig",              lambda:1.85, colors:["#dd0741","#001f47"]},
-      {name:"Eintracht Frankfurt",     lambda:1.80, colors:["#e1000f","#000000"]},
-      {name:"SC Freiburg",             lambda:1.50, colors:["#c8102e","#000000"]},
-      {name:"Borussia Mönchengladbach",lambda:1.40, colors:["#000000","#ffffff"]},
-      {name:"Werder Bremen",           lambda:1.40, colors:["#1d9053","#ffffff"]},
-      {name:"Hamburger SV",            lambda:1.35, colors:["#0055a4","#ffffff"]},
-      {name:"1. FC Köln",              lambda:1.35, colors:["#ed1c24","#ffffff"]},
-      {name:"1. FSV Mainz 05",         lambda:1.35, colors:["#c3141e","#ffffff"]},
-      {name:"FC Augsburg",             lambda:1.30, colors:["#ba3733","#046a38"]},
-      {name:"TSG 1899 Hoffenheim",     lambda:1.25, colors:["#1c63b7","#ffffff"]},
-      {name:"1. FC Union Berlin",      lambda:1.25, colors:["#eb1923","#fde100"]},
-      {name:"FC Schalke 04",           lambda:1.20, colors:["#004d9d","#ffffff"]},
-      {name:"SV Elversberg 07",        lambda:0.80, colors:["#004b93","#ffffff"]},
-      {name:"SC Paderborn",            lambda:0.75, colors:["#1b3f8b","#000000"]},
+    Bundesliga: [
+      {name:"FC Bayern München",        elo:2101, club:"#dc052d #0066b2", kit:"#dc052d #dc052d stripes #b80424 #d9b45b", alt:"#ffffff #dc052d"},
+      {name:"Bayer 04 Leverkusen",      elo:1976, club:"#e2001a #000000", kit:"#111111 #111111 stripes #e2001a #111111", alt:"#d8e6e6 #111111"},
+      {name:"Borussia Dortmund",        elo:1922, club:"#fde100 #000000", kit:"#fde100 #fde100 - - #111111", alt:"#111111 #fde100"},
+      {name:"RB Leipzig",               elo:1916, club:"#dd0741 #001f47", kit:"#ffffff #ffffff pin #dd0741 #dd0741", alt:"#e3002b #ffffff"},
+      {name:"Werder Bremen",            elo:1860, club:"#1d9053 #ffffff", kit:"#ffffff #1d9053 stripes #1d9053 #1d9053", alt:"#004432 #ffffff"},
+      {name:"SC Freiburg",              elo:1816, club:"#d3101f #000000", kit:"#ffffff #e30613 stripes #e30613 #e30613", alt:"#ffffff #111111"},
+      {name:"1. FSV Mainz 05",          elo:1815, club:"#d3141e #ffffff", kit:"#e2121f #e2121f - - #ffffff", alt:"#ffffff #e2121f"},
+      {name:"Eintracht Frankfurt",      elo:1810, club:"#e1000f #000000", kit:"#111111 #111111 stripes #e1000f #e1000f", alt:"#ffffff #111111"},
+      {name:"VfB Stuttgart",            elo:1779, club:"#e2231a #1d1d1b", kit:"#ffffff #e2231a band #e2231a #e2231a", alt:"#e2231a #ffffff"},
+      {name:"TSG 1899 Hoffenheim",      elo:1778, club:"#1c63b7 #ffffff", kit:"#1c63b7 #ffffff - - #ffffff", alt:"#e0d9cc #1c63b7"},
+      {name:"1. FC Köln",               elo:1743, club:"#ed1c24 #1d1d1b", kit:"#ffffff #ffffff - - #ed1c24", alt:"#ed1c24 #ffffff"},
+      {name:"1. FC Union Berlin",       elo:1718, club:"#d4011d #ffffff", kit:"#e2061c #e2061c - - #ffffff", alt:"#444444 #e2061c"},
+      {name:"FC Augsburg",              elo:1718, club:"#ba3733 #046a38", kit:"#ede6dc #ede6dc - - #8a1f1b", alt:"#016c76 #ffffff"},
+      {name:"FC Schalke 04",            elo:1693, club:"#004d9d #ffffff", kit:"#0b4ea2 #0b4ea2 - - #ffffff", alt:"#ffffff #0b4ea2"},
+      {name:"Borussia Mönchengladbach", elo:1690, club:"#0a8f4e #111111", kit:"#ffffff #ffffff - - #0a8f4e", alt:"#111111 #0a8f4e"},
+      {name:"SV Elversberg",            elo:1677, club:"#1d1d1b #8c8c8c", kit:"#ffffff #ffffff quarters #111111 #b99a5b", alt:"#111111 #b99a5b"},
+      {name:"Hamburger SV",             elo:1621, club:"#0055a4 #1d1d1b", kit:"#ffffff #ffffff - - #0055a4", alt:"#214b98 #ffffff"},
+      {name:"SC Paderborn",             elo:1617, club:"#005ca9 #111111", kit:"#111111 #111111 - - #1f6fc0", alt:"#e2061c #ffffff"}
     ],
-    "Europapokal":[
-      {name:"FC Barcelona",        lambda:2.50, colors:["#a50044","#004d98"]},
-      {name:"Real Madrid",         lambda:2.45, colors:["#febe10","#00529f"]},
-      {name:"Paris Saint-Germain", lambda:2.45, colors:["#004170","#da291c"]},
-      {name:"Manchester City",     lambda:2.40, colors:["#6cabdd","#1c2c5b"]},
-      {name:"FC Liverpool",        lambda:2.30, colors:["#c8102e","#00b2a9"]},
-      {name:"FC Arsenal",          lambda:2.20, colors:["#ef0107","#063672"]},
-      {name:"Inter Mailand",       lambda:2.10, colors:["#010e80","#000000"]},
-      {name:"Galatasaray",         lambda:1.80, colors:["#a90432","#fdb912"]},
-      {name:"Juventus Turin",      lambda:1.70, colors:["#000000","#ffffff"]},
-      {name:"Ajax Amsterdam",      lambda:1.60, colors:["#d2122e","#ffffff"]},
-      {name:"Celtic Glasgow",      lambda:1.30, colors:["#018749","#ffffff"]},
-      {name:"RB Salzburg",         lambda:1.20, colors:["#e40045","#001f47"]},
+    Europapokal: [
+      {name:"FC Barcelona",        elo:2053, club:"#a50044 #004d98", kit:"#a50044 #004d98 stripes #004d98 #004d98", alt:"#111111 #a50044"},
+      {name:"FC Arsenal",          elo:2027, club:"#e20613 #0d1b5c", kit:"#e20613 #ffffff - - #ffffff", alt:"#0d1b5c #e20613"},
+      {name:"Real Madrid",         elo:2011, club:"#00529f #febe10", kit:"#ffffff #ffffff - - #1f4a40", alt:"#162e32 #ffffff"},
+      {name:"Paris Saint-Germain", elo:1995, club:"#1f3fae #da291c", kit:"#1f3fae #1f3fae center #da291c #ffffff", alt:"#ffffff #da291c"},
+      {name:"Manchester City",     elo:1993, club:"#6cabdd #1c2c5b", kit:"#8cc0ea #8cc0ea - - #ffffff", alt:"#111111 #8cc0ea"},
+      {name:"Inter Mailand",       elo:1945, club:"#0a3fd0 #111111", kit:"#0a3fd0 #0a3fd0 stripes #111111 #111111", alt:"#ffffff #0a3fd0"},
+      {name:"FC Liverpool",        elo:1930, club:"#b5172f #00a398", kit:"#a81a30 #a81a30 - - #ffffff", alt:"#ffffff #a81a30"},
+      {name:"Juventus Turin",      elo:1835, club:"#1d1d1b #8c8c8c", kit:"#ffffff #ffffff stripes #111111 #ffffff", alt:"#fca6c4 #111111"},
+      {name:"Galatasaray",         elo:1800, club:"#a90432 #f7a600", kit:"#a90432 #a90432 halves #f7a600 #a90432", alt:"#ffffff #a90432"},
+      {name:"Ajax Amsterdam",      elo:1716, club:"#d2122e #1d1d1b", kit:"#ffffff #ffffff center #d2122e #d2122e", alt:"#111111 #d2122e"},
+      {name:"Celtic Glasgow",      elo:1662, club:"#018749 #ffffff", kit:"#ffffff #ffffff hoops #018749 #018749", alt:"#114b40 #ffffff"},
+      {name:"RB Salzburg",         elo:1657, club:"#e40045 #001f47", kit:"#ffffff #ffffff - - #e40045", alt:"#900018 #ffffff"}
     ],
-    "Länderspiele":[
-      {name:"Spanien",     lambda:2.35, colors:["#c60b1e","#ffc400"]},
-      {name:"Frankreich",  lambda:2.30, colors:["#002395","#ed2939"]},
-      {name:"Argentinien", lambda:2.20, colors:["#6cace4","#000000"]},
-      {name:"Deutschland", lambda:2.10, colors:["#000000","#dd0000"]},
-      {name:"England",     lambda:2.10, colors:["#cf081f","#00247d"]},
-      {name:"Portugal",    lambda:2.10, colors:["#c8102e","#046a38"]},
-      {name:"Brasilien",   lambda:2.00, colors:["#fedd00","#009739"]},
-      {name:"Niederlande", lambda:1.90, colors:["#f36c21","#21468b"]},
-      {name:"Italien",     lambda:1.70, colors:["#0066cc","#008c45"]},
-      {name:"Österreich",  lambda:1.45, colors:["#ed2939","#000000"]},
-      {name:"Schweiz",     lambda:1.35, colors:["#d52b1e","#ffffff"]},
-      {name:"Polen",       lambda:1.25, colors:["#dc143c","#ffffff"]},
-      {name:"Färöer",      lambda:0.60, colors:["#005eb8","#ed2939"]},
-      {name:"San Marino",  lambda:0.35, colors:["#5eb6e4","#000000"]},
+    "Länderspiele": [
+      {name:"Spanien",     elo:2258, club:"#c60b1e #ffc400", kit:"#d01124 #1a1f47 - - #ffc400", alt:"#ffffff #c60b1e"},
+      {name:"England",     elo:2182, club:"#1d2f6f #cf081f", kit:"#ffffff #ffffff - - #1d2f6f", alt:"#e30a17 #ffffff"},
+      {name:"Argentinien", elo:2158, club:"#6cace4 #1d1d1b", kit:"#ffffff #ffffff stripes #7dbbe8 #1d1d1b", alt:"#2f248e #7dbbe8"},
+      {name:"Frankreich",  elo:2069, club:"#17367f #ed2939", kit:"#1c3f94 #1c3f94 - - #c98a5b", alt:"#bde4d7 #17367f"},
+      {name:"Portugal",    elo:2005, club:"#b3202c #046a38", kit:"#b3202c #b3202c - - #1f7a5c", alt:"#ffffff #1f7a5c"},
+      {name:"Brasilien",   elo:1983, club:"#fedd00 #009739", kit:"#ffdf1b #ffdf1b - - #009739", alt:"#2a4a9f #ffdf1b"},
+      {name:"Schweiz",     elo:1976, club:"#d52b1e #ffffff", kit:"#e2231a #e2231a - - #ffffff", alt:"#d6e6e5 #e2231a"},
+      {name:"Niederlande", elo:1953, club:"#f36c21 #21468b", kit:"#ff6a13 #ff6a13 - - #111111", alt:"#ffffff #ff6a13"},
+      {name:"Deutschland", elo:1953, club:"#1d1d1b #dd0000", kit:"#ffffff #ffffff - - #111111", alt:"#00102b #ffffff"},
+      {name:"Italien",     elo:1925, club:"#0f57c0 #008c45", kit:"#0f57c0 #0f57c0 - - #ffffff", alt:"#ccd0db #0f57c0"},
+      {name:"Österreich",  elo:1818, club:"#ed2939 #1d1d1b", kit:"#e8182b #111111 - - #111111", alt:"#ffffff #e8182b"},
+      {name:"Polen",       elo:1735, club:"#dc143c #ffffff", kit:"#ffffff #ffffff - - #dc143c", alt:"#dc143c #ffffff"},
+      {name:"Färöer",      elo:1422, club:"#005eb8 #ed2939", kit:"#ffffff #ffffff - - #005eb8", alt:"#0b1a55 #ffffff"},
+      {name:"San Marino",  elo:820, club:"#5eb6e4 #0b1a55", kit:"#ffffff #ffffff pin #8fcdee #5eb6e4", alt:"#0b1a55 #5eb6e4"}
     ]
   };
-  const HOME_ADVANTAGE=1.08;
+  const HOME_BONUS=34;         // Heimvorteil in Elo-Punkten
+
+  // Erwartete Tore beider Teams. An 14 echten Bundesliga-Quoten geeicht (mittlere Abweichung unter 1 Prozentpunkt).
+  function goalRates(home,away){
+    const d=(Number(home.elo)||1800)-(Number(away.elo)||1800)+HOME_BONUS;
+    const lead=3.6*Math.tanh(0.0061*d/3.6), total=2.6+0.5*Math.abs(lead);
+    return {lh:Math.max(0.15,(total+lead)/2), la:Math.max(0.15,(total-lead)/2)};
+  }
 
   /* ---------------- Spieluhr ---------------- */
   const REGULAR_MINUTES=90, REGULAR_MIN_SECONDS=0.5, STOPPAGE_MIN_SECONDS=1.5;
@@ -513,7 +523,7 @@
   }
   function probToOdd(p){const margin=1.07;return Math.min(MAX_ODD,Math.max(1.03,Math.round((1/(p*margin))*100)/100));}
   function oddsFor(home,away){
-    const lh=home.lambda*HOME_ADVANTAGE, la=away.lambda, total=lh+la;
+    const {lh,la}=goalRates(home,away), total=lh+la;
     const p=outcomeProbs(lh,la);
     const pUnder25=poissonCdf(total,2), pUnder35=poissonCdf(total,3);
     const pBoth=(1-Math.exp(-lh))*(1-Math.exp(-la)), pAnyGoal=1-Math.exp(-total);
@@ -545,9 +555,8 @@
   function possibleGain(r,pick,stake){
     const odd=pickOdd(r,pick);
     const bonus=(r.special==="underdog" && odd>=UNDERDOG_ODD)?UNDERDOG_BONUS:0;
-    return Math.min(MAX_GAIN,Math.round(stake*odd)*(r.special==="double"?2:1)+bonus);
+    return Math.min(MAX_GAIN,Math.round(stake*odd)+bonus);
   }
-  const possibleLoss=(r,stake)=>stake*(r.special==="double"?2:1);
   function footballWon(pick,f){
     const total=f.h+f.a;
     switch(pick){
@@ -572,15 +581,14 @@
   function drawMatch(special){
     for(let i=0;;i++){
       const [home,away]=drawTeams(2,pickFrom(Object.keys(LEAGUES)));
-      const ratio=Math.max(home.lambda/away.lambda,away.lambda/home.lambda);
-      if(special!=="underdog" || ratio>=1.6 || i>200) return fixture(home,away,special);
+      if(special!=="underdog" || Math.abs(home.elo-away.elo)>=150 || i>200) return fixture(home,away,special);
     }
   }
   function buildLiveMatch(){
     for(let i=0;;i++){
       const [home,away]=drawTeams(2,pickFrom(Object.keys(LEAGUES)));
       const minute=35+Math.floor(Math.random()*41), played=minute/90;
-      const lh=home.lambda*HOME_ADVANTAGE, la=away.lambda;
+      const {lh,la}=goalRates(home,away);
       const curH=poissonSample(lh*played,Math.random), curA=poissonSample(la*played,Math.random);
       const p=outcomeProbs(lh*(1-played),la*(1-played),curH,curA);
       const odds={h:probToOdd(p.pHome), x:probToOdd(p.pDraw), a:probToOdd(p.pAway)};
@@ -603,7 +611,7 @@
     const stoppage=rnd()<0.5?3:4;
     const startM=(live?live.minute:0)*REGULAR_MIN_SECONDS, endM=REGULAR_SECONDS+stoppage*STOPPAGE_MIN_SECONDS;
     const left=live?(90-live.minute)/90:1;
-    const lh=r.home.lambda*HOME_ADVANTAGE*left, la=r.away.lambda*left;
+    const rates=goalRates(r.home,r.away), lh=rates.lh*left, la=rates.la*left;
 
     // Schlüsselszenen auslosen. Tore folgen genau der Verteilung, aus der die Quoten stammen.
     const keys=[];
@@ -832,7 +840,7 @@
     if(r.special==="last" && lastBettor(r)===pid) res.last=LAST_SIPS;
     Object.values(r.gifts||{}).forEach(g=>{ res.gifts+=(g&&g[pid])||0; });
     if(hasBet(r,pid)){
-      res.stake=possibleLoss(r,clampStake(p.stake));
+      res.stake=clampStake(p.stake);
       if(betWon(r,p.pick,tl.final)){ res.status="won"; res.amount=possibleGain(r,p.pick,clampStake(p.stake)); }
       else { res.status="lost"; res.lost=res.stake; }
     }
@@ -869,23 +877,44 @@
   }
   function buzz(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){} }
   const safeColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:"#888888";
-  function teamColors(home,away){
-    const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
-    const far=(c1,c2)=>Math.hypot(...rgb(c1).map((v,i)=>v-rgb(c2)[i]))>=120;
-    const homeColor=safeColor(home.colors[0]), a0=safeColor(away.colors[0]), a1=safeColor(away.colors[1]);
-    return {homeColor, awayColor:far(homeColor,a0)?a0:a1};
+  const palette=str=>String(str||"").split(" ").map(c=>/^#/.test(c)?safeColor(c):c);
+  const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+  const colorDist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+  const inkOn=c=>{ const [r,g,b]=rgb(c); return r*0.3+g*0.59+b*0.11>165?"#15181c":"#ffffff"; };
+  function teamColors(home,away){ // Vereinsfarben für Toranzeige und Einblendungen
+    const h=safeColor(palette(home.club)[0]), [a0,a1]=palette(away.club).map(safeColor);
+    return {homeColor:h, awayColor:colorDist(rgb(h),rgb(a0||"#888888"))>=120?a0:(a1||"#888888")};
   }
-  function shirt(main,trim,size){
-    return `<svg class="shirt" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3L4 6.5 1 14l5 2.2V29h20V16.2L31 14l-3-7.5L21 3c-1 2.2-3 3.2-5 3.2S12 5.2 11 3z" fill="${main}"/><path d="M4 6.5L1 14l5 2.2V10zM28 6.5L31 14l-5 2.2V10zM11 3c1 2.2 3 3.2 5 3.2S20 5.2 21 3l-1.6-.6C18.6 3.9 17.4 4.4 16 4.4s-2.6-.5-3.4-2z" fill="${trim}"/><path d="M11 3L4 6.5 1 14l5 2.2V29h20V16.2L31 14l-3-7.5L21 3c-1 2.2-3 3.2-5 3.2S12 5.2 11 3z" fill="none" stroke="#8a9099" stroke-width="1"/></svg>`;
+  // Muster liegen auf dem Rumpf (x 6 bis 26)
+  const KIT_PATTERNS={
+    stripes:c=>`<path d="M8 4.6h3V29H8zM14.5 6.4h3V29h-3zM21 4.6h3V29h-3z" fill="${c}"/>`,
+    pin:    c=>`<path d="M8.6 5h1V29h-1zM12.1 5.6h1V29h-1zM15.5 6.4h1V29h-1zM18.9 5.6h1V29h-1zM22.4 5h1V29h-1z" fill="${c}"/>`,
+    hoops:  c=>`<path d="M6 8.5h20v3.6H6zM6 15.7h20v3.6H6zM6 22.9h20v3.6H6z" fill="${c}"/>`,
+    band:   c=>`<path d="M6 13h20v5H6z" fill="${c}"/>`,
+    center: c=>`<path d="M11 6h10v23H11z" fill="#fff"/><path d="M12 6h8v23h-8z" fill="${c}"/>`,
+    quarters:c=>`<path d="M11 3L4 6.5 1 14l5 2.2V17.6h10V6.2c-2 0-4-1-5-3.2zM16 17.6h10V29H16z" fill="${c}"/>`,
+    halves: c=>`<path d="M16 6.2c2 0 4-1 5-3.2l7 3.5L31 14l-5 2.2V29H16z" fill="${c}"/>`
+  };
+  const kitOf=t=>{ const [main,sleeve,pattern,second,trim]=palette(t.kit); return {main:safeColor(main),sleeve:safeColor(sleeve),pattern,second,trim:safeColor(trim)}; };
+  const altOf=t=>{ const [main,trim]=palette(t.alt); return {main:safeColor(main),sleeve:safeColor(main),trim:safeColor(trim)}; };
+  const kitTone=k=>{ const a=rgb(k.main), mixed=/stripes|halves|quarters|hoops|center/.test(k.pattern); return mixed?a.map((v,i)=>(v+rgb(safeColor(k.second))[i])/2):a; };
+  function shirt(k,size){
+    const body="M11 3L4 6.5 1 14l5 2.2V29h20V16.2L31 14l-3-7.5L21 3c-1 2.2-3 3.2-5 3.2S12 5.2 11 3z", draw=KIT_PATTERNS[k.pattern];
+    const whole=/halves|quarters/.test(k.pattern), sleeves=whole?"":`<path d="M9.4 3.8L4 6.5 1 14l5 2.2V10zM22.6 3.8L28 6.5 31 14l-5 2.2V10z" fill="${k.sleeve}"/>`;
+    return `<svg class="shirt" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true"><path d="${body}" fill="${k.main}"/>${draw?draw(safeColor(k.second)):""}${sleeves}<path d="M11 3c1 2.2 3 3.2 5 3.2S20 5.2 21 3l-1.9-.8C18.4 3.7 17.3 4.3 16 4.3s-2.4-.6-3.1-2.1zM1.6 12.5L1 14l5 2.2v-1.7zM30.4 12.5L31 14l-5 2.2v-1.7z" fill="${k.trim}"/><path d="${body}" fill="none" stroke="#8a9099" stroke-width="1"/></svg>`;
   }
-  function shirts(r,size){ // Heim- und Auswärtstrikot, bei ähnlichen Farben spielt der Gast im Ausweichtrikot
-    const c=teamColors(r.home,r.away), other=(t,used)=>safeColor(t.colors[0]===used?t.colors[1]:t.colors[0]);
-    return {home:shirt(c.homeColor,other(r.home,c.homeColor),size), away:shirt(c.awayColor,other(r.away,c.awayColor),size)};
+  function shirts(r,size){ // bei ähnlichen Trikots spielt der Gast in dem, das sich am besten abhebt
+    const home=kitOf(r.home), tone=kitTone(home), far=k=>colorDist(tone,kitTone(k));
+    const club=safeColor(palette(r.away.club)[0]), away=kitOf(r.away);
+    const pick=far(away)>=110?away:[altOf(r.away),{main:club,sleeve:club,trim:"#ffffff"}].find(k=>far(k)>=110)||altOf(r.away);
+    return {home:shirt(home,size), away:shirt(pick,size)};
   }
   function applyTeamColors(r){
     const c=teamColors(r.home,r.away);
     document.documentElement.style.setProperty("--home-color",c.homeColor);
     document.documentElement.style.setProperty("--away-color",c.awayColor);
+    document.documentElement.style.setProperty("--home-ink",inkOn(c.homeColor));
+    document.documentElement.style.setProperty("--away-ink",inkOn(c.awayColor));
     return c;
   }
   function renderSpecial(id,r){
@@ -961,17 +990,17 @@
     homeTab=tab; offers=[];
     document.querySelectorAll("#sports button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
     const group=(title,list)=>`<section class="sec"><div class="sec-h"><h2>${title}</h2><div class="cols"><span>1</span><span>X</span><span>2</span></div></div>${list.map(fx=>{
-      const n=offers.push(fx)-1, sh=shirts(fx,17), s=SPECIALS[fx.special], l=fx.live;
+      const n=offers.push(fx)-1, sh=shirts(fx,17), l=fx.live;
       return `<div class="fx"><button class="info" data-n="${n}">
         <div class="tm">${sh.home}<span>${esc(fx.home.name)}</span>${l?`<b>${l.curH}</b>`:""}</div><div class="tm">${sh.away}<span>${esc(fx.away.name)}</span>${l?`<b>${l.curA}</b>`:""}</div>
-        ${l?`<div class="meta live">${l.minute}. Minute</div>`:s?`<div class="meta">${s.title}</div>`:""}</button>
+        ${l?`<div class="meta live">${l.minute}. Minute</div>`:""}</button>
         <div class="odds">${["1","X","2"].map(p=>`<button class="odd-btn c" data-n="${n}" data-p="${p}" aria-label="${PICKS[p].label}"><span class="val">${fmtOdd(pickOdd(fx,p))}</span></button>`).join("")}</div></div>`;
     }).join("")}</section>`;
     $("matchListBody").innerHTML=tab==="live"
       ? group("Gerade live",Array.from({length:6},buildLiveMatch))
       : Object.keys(LEAGUES).map(league=>{
           const teams=drawTeams(8,league);
-          return group(league,[0,2,4,6].map(i=>fixture(teams[i],teams[i+1],Math.random()<0.2?"double":null)));
+          return group(league,[0,2,4,6].map(i=>fixture(teams[i],teams[i+1])));
         }).join("");
     showScreen("s-home");
   }
@@ -981,7 +1010,7 @@
     startSingle(offers[b.dataset.n]);
     if(b.dataset.p){ selectedPick=b.dataset.p; updateBetForm(); }
   });
-  function startSingleGame(game){ startSingle(drawRound(game,Math.random()<0.2?pickFrom(["double","underdog"]):null)); }
+  function startSingleGame(game){ startSingle(drawRound(game,Math.random()<0.1?"underdog":null)); }
   function startSingle(fx){
     room=Object.assign({},fx,{round:++singleRound, host:uid, state:{phase:"lobby"}, players:{[uid]:{name:"Du",online:true}}});
     onRoomUpdate(room);
@@ -1135,7 +1164,7 @@
     if(!selectedPick) return;
     const gain=possibleGain(room,selectedPick,stake);
     $("slipPick").innerHTML=`<small>${locked?"Deine Wette ist abgegeben":"Dein Tipp zu "+fmtOdd(pickOdd(room,selectedPick))}</small><b>${pickLabel(room,selectedPick)}</b>`;
-    $("payoutHint").innerHTML=`<span>Gewonnen: <b>${gain} verteilen</b>${gain===MAX_GAIN?" (max.)":""}</span><span>Verloren: <b>${possibleLoss(room,stake)} trinken</b></span>`;
+    $("payoutHint").innerHTML=`<span>Gewonnen: <b>${gain} verteilen</b>${gain===MAX_GAIN?" (max.)":""}</span><span>Verloren: <b>${stake} trinken</b></span>`;
   }
   function marketsHtml(r){
     const btn=(p,lbl,cls)=>`<button class="odd-btn${cls||""}" data-pick="${p}">${lbl?`<span>${lbl}</span>`:""}<span class="val">${fmtOdd(pickOdd(r,p))}</span></button>`;
@@ -1214,7 +1243,7 @@
     $("revealBody").innerHTML=named(r).map(pid=>{
       const p=r.players[pid], nm=esc(p.name)+(pid===uid?" (du)":""), secret=r.special==="secret"&&pid!==uid;
       if(!hasBet(r,pid)||secret) return `<tr><td>${nm}<small>${secret?"Tipp bleibt geheim":"schaut zu"}</small></td><td></td><td></td></tr>`;
-      return `<tr><td>${nm}<small>${pickLabel(r,p.pick)}</small></td><td>${possibleLoss(r,clampStake(p.stake))}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
+      return `<tr><td>${nm}<small>${pickLabel(r,p.pick)}</small></td><td>${clampStake(p.stake)}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
     }).join("");
     const needMe=hasBet(r,uid) && !mine.confirmedReveal;
     show("revealNextBtn",needMe,"flex"); show("revealWait",!needMe);
@@ -1478,7 +1507,7 @@
   }
   function renderBetChip(){
     const p=me();
-    $("betChip").innerHTML=hasBet(room,uid)?`<span>Dein Tipp: <b>${pickLabel(room,p.pick)}</b></span><span>Einsatz <b>${possibleLoss(room,clampStake(p.stake))}</b></span>`:"Du schaust diese Runde zu.";
+    $("betChip").innerHTML=hasBet(room,uid)?`<span>Dein Tipp: <b>${pickLabel(room,p.pick)}</b></span><span>Einsatz <b>${clampStake(p.stake)}</b></span>`:"Du schaust diese Runde zu.";
   }
 
   const others=()=>online(room).filter(pid=>pid!==uid);
