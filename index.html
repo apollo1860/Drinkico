@@ -450,7 +450,7 @@
 
   const SPECIALS={
     underdog: {title:"Außenseiter-Runde",text:`Gewonnene Wetten ab Quote ${UNDERDOG_ODD},00 bringen ${UNDERDOG_BONUS} Schlücke extra zum Verteilen.`},
-    secret:   {title:"Geheime Wetten",text:"Vor dem Start sieht niemand die Tipps der anderen."},
+    secret:   {title:"Geheime Wetten",text:"Vor dem Start sieht niemand die Tipps der anderen. Sobald es losgeht, werden alle aufgedeckt."},
     last:     {title:"Der Letzte trinkt",text:`Wer als Letzter seine Wette bestätigt, trinkt ${LAST_SIPS} Schlücke.`}
   };
 
@@ -1760,7 +1760,7 @@ const own=!hasBet(r,uid)&&selectedPick&&dvdSpot(selectedPick), q=own&&dvdWritten
     renderSpecial("revealSpecial",r);
     $("revealBody").innerHTML=named(r).map(pid=>{
       const p=r.players[pid], nm=esc(p.name)+(pid===uid?" (du)":""), secret=r.special==="secret"&&pid!==uid;
-      if(!hasBet(r,pid)||secret) return `<tr><td>${nm}<small>${secret?"Tipp bleibt geheim":"schaut zu"}</small></td><td></td><td></td></tr>`;
+      if(!hasBet(r,pid)||secret) return `<tr><td>${nm}<small>${secret?"Tipp geheim bis zum Start":"schaut zu"}</small></td><td></td><td></td></tr>`;
       return `<tr><td>${nm}<small>${pickLabel(r,p.pick)}</small></td><td>${clampStake(p.stake)}</td><td>${possibleGain(r,p.pick,clampStake(p.stake))}</td></tr>`;
     }).join("");
     const needMe=hasBet(r,uid) && !mine.confirmedReveal;
@@ -3243,8 +3243,8 @@ const own=!hasBet(r,uid)&&selectedPick&&dvdSpot(selectedPick), q=own&&dvdWritten
   const renderBetList=()=>{ $("matchLog").innerHTML=betRows(); };
   function betRows(){
     return mode!=="multi"?"":bettors(room).map(pid=>{
-      const p=room.players[pid], secret=room.special==="secret"&&pid!==uid;
-      return `<div class="row"><span class="nm">${esc(p.name)}</span><span class="st">${secret?"Tipp bleibt geheim":pickLabel(room,p.pick)}</span></div>`;
+      const p=room.players[pid];
+      return `<div class="row"><span class="nm">${esc(p.name)}</span><span class="st">${pickLabel(room,p.pick)}</span></div>`;
     }).join("");
   }
   function renderBetChip(){
